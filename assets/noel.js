@@ -1213,10 +1213,15 @@
     if (Date.now() >= CONFIG.finOffre) return;   // après Noël : la neige seule
     promoAccueil();
     vivant();
+    // ?lutin dans l'adresse : le lutin revient même si le cadeau a déjà été ouvert ;
+    // ?lutin=bus (camion, tracteur...) : il arrive dans ce véhicule. Pratique pour tester.
+    var force = /[?&]lutin(=([a-z]+))?(&|$)/.exec(location.search);
+    if (force) { try { localStorage.removeItem(CLE); sessionStorage.removeItem(CLE + "-plus-tard"); } catch (e) {} }
     var etat = lire(CLE);
     if (etat === "ouvert") { badge(true); return; }
     if (lire(CLE + "-plus-tard", true)) { badge(false); return; }
-    setTimeout(function () { lutin(vehiculeDeLaPage()); }, reduit ? 400 : CONFIG.apparitionLutin);
+    var nom = force && force[2] && VEHICULES[force[2]] ? force[2] : vehiculeDeLaPage();
+    setTimeout(function () { lutin(nom); }, reduit ? 400 : (force ? 800 : CONFIG.apparitionLutin));
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer); else demarrer();
 
