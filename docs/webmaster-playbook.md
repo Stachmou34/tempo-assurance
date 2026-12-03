@@ -641,6 +641,16 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **03/12/2026 (suite)** : conditions de l'offre fixées par le propriétaire : **pas de code, 5 € offerts sur tous les
+  contrats jusqu'au jour de Noël** (lu comme le 25/12/2026 inclus, heure de Paris). Code `NOEL5` retiré partout ;
+  compte à rebours (jusqu'au 26/12 à 0 h) dans la carte cadeau et dans le badge ; sur l'accueil, ticket rouge avec
+  compte à rebours au-dessus du simulateur (ordinateur, posé dans l'espace libre, retiré s'il n'y a pas la place) ou
+  en haut du simulateur (mobile, inséré seulement s'il est encore sous la ligne de flottaison) + sceau « 5 € offerts »
+  sur le coin du simulateur. CLS 0 mesuré à 1366, 1024 et 900 px, iPhone 13 et SE. Après le 25/12, plus d'offre ni de
+  lutin, la neige reste jusqu'au 06/01. Bandeau « Préversion » retiré (`conditionsValidees: true`) ; le tout reste
+  réservé à l'IP du propriétaire tant que les lignes « Noel » du `.htaccess` sont là. Nouvel événement GA4 :
+  `noel_promo_vue`.
+
 - **03/12/2026** : animation de Noël **en préversion, réservée à l'IP du propriétaire**. `assets/noel.js` : neige
   (canvas fixe, ne capte aucun clic, s'arrête quand l'onglet est caché, coupée si « réduire les animations »), neige et
   guirlande lumineuse sous l'en-tête, bonnet sur le logo, lutin qui arrive en tirant un cadeau sur une luge ; au clic,

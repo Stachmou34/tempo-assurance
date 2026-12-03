@@ -14,17 +14,17 @@
 
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
-    code: "NOEL5",
+    // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
+    // Après cette date, il reste la neige et la guirlande jusqu'au 6 janvier, sans lutin ni offre.
+    finOffre: Date.UTC(2026, 11, 25, 23, 0, 0),
     montant: "5 €",
     apparitionLutin: 2500,                // délai avant l'arrivée du lutin (ms)
     lienDevis: "/devis-ou-souscription.html",
     email: "contact@matemporaire.com",
-    // Texte à valider par le propriétaire avant la mise en ligne publique :
-    conditionsValidees: false,
-    conditions: "Offre de Noël valable pour toute nouvelle souscription d'assurance temporaire faite sur " +
-      "tempo-assurance.com jusqu'au 31 décembre 2026 inclus, une seule fois par contrat. Après votre " +
-      "souscription, envoyez votre numéro de contrat et le code NOEL5 à contact@matemporaire.com : " +
-      "nous vous remboursons 5 € par virement sous 15 jours."
+    // Conditions fixées par le propriétaire le 03/12/2026 : sans code, tous les contrats, jusqu'à Noël.
+    conditionsValidees: true,
+    conditions: "Offre de Noël : 5 € offerts sur chaque contrat d'assurance temporaire souscrit sur " +
+      "tempo-assurance.com jusqu'au 25 décembre 2026 inclus. Sans code, rien à saisir."
   };
   if (new Date() >= CONFIG.fin) return;
 
@@ -42,9 +42,48 @@
   }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
+  /* ------------------------------------------------------------------ compte à rebours */
+  function reste() {
+    var ms = Math.max(0, CONFIG.finOffre - Date.now()), t = Math.floor(ms / 1000);
+    return { ms: ms, j: Math.floor(t / 86400), h: Math.floor(t % 86400 / 3600), m: Math.floor(t % 3600 / 60), s: t % 60 };
+  }
+  function deux(n) { return (n < 10 ? "0" : "") + n; }
+  var abonnes = [];
+  function chaqueSeconde(f) {
+    abonnes.push(f);
+    f(reste());
+    if (abonnes.length === 1) setTimeout(tic, 1000 - Date.now() % 1000 + 5);
+  }
+  function tic() {
+    var r = reste();
+    abonnes.forEach(function (f) { f(r); });
+    if (r.ms > 0) setTimeout(tic, 1000 - Date.now() % 1000 + 5);
+  }
+  function compteurHTML() {
+    return '<div class="tn-cd" aria-hidden="true">' +
+      [["j", "jours"], ["h", "heures"], ["m", "min"], ["s", "sec"]].map(function (u) {
+        return '<span class="tn-cd-b"><b data-k="' + u[0] + '">00</b><small>' + u[1] + '</small></span>';
+      }).join("") + '</div><span class="tn-invisible">Offre valable jusqu\'au 25 décembre inclus.</span>';
+  }
+  function brancherCompteur(racine) {
+    var b = {};
+    [].forEach.call(racine.querySelectorAll("[data-k]"), function (e) { b[e.getAttribute("data-k")] = e; });
+    function poser(e, v) {
+      if (e.textContent === v) return;
+      var premier = e.textContent === "00" && !e.dataset.vu;
+      e.textContent = v; e.dataset.vu = "1";
+      if (reduit || premier) return;
+      e.classList.remove("tn-tic"); void e.offsetWidth; e.classList.add("tn-tic");
+    }
+    chaqueSeconde(function (r) {
+      poser(b.j, String(r.j)); poser(b.h, deux(r.h)); poser(b.m, deux(r.m)); poser(b.s, deux(r.s));
+    });
+  }
+
   /* ------------------------------------------------------------------ styles */
   var css = [
     ".tn-neige,.tn-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}",
+    ".tn-invisible{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
     ".tn-neige{z-index:140}.tn-fx{z-index:460}",
     ".tn-cap{position:absolute;left:0;right:0;bottom:-12px;height:16px;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 2px rgba(15,23,42,.16))}",
     ".tn-cap svg{display:block;width:100%;height:100%}",
@@ -149,16 +188,46 @@
     ".tn-montant{display:block;font-size:76px;font-weight:900;line-height:1;letter-spacing:-.03em;background:linear-gradient(100deg,#B7791F 0%,#FDE68A 25%,#F5B942 45%,#FFF7D1 55%,#D69E2E 75%,#B7791F 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tn-brille 3.2s linear infinite;filter:drop-shadow(0 6px 18px rgba(245,185,66,.35))}",
     "@keyframes tn-brille{from{background-position:120% 0}to{background-position:-100% 0}}",
     ".tn-txt{margin:6px 0 16px;color:#CBD5E1;font-size:15px;line-height:1.45}",
-    ".tn-code{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 16px;padding:10px 12px;border:2px dashed rgba(253,230,138,.8);border-radius:14px;background:rgba(255,255,255,.06);max-width:300px}",
-    ".tn-code span{font-size:12px;color:#93A7C9;text-transform:uppercase;letter-spacing:.08em}",
-    ".tn-code strong{font:800 22px/1 ui-monospace,Consolas,monospace;letter-spacing:.12em;color:#fff}",
-    ".tn-copier{border:0;border-radius:9px;padding:8px 12px;background:#F5B942;color:#141414;font:700 13px/1 system-ui,sans-serif;cursor:pointer}",
+    /* compte à rebours */
+    ".tn-cd-titre{margin:0 0 7px;font-size:12px;font-weight:700;color:#FDE68A;text-transform:uppercase;letter-spacing:.1em}",
+    ".tn-cd{display:flex;justify-content:center;gap:8px;margin:0 auto 18px}",
+    ".tn-cd-b{min-width:60px;padding:9px 4px 7px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid rgba(253,230,138,.45);overflow:hidden}",
+    ".tn-cd-b b{display:inline-block;font:800 26px/1 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#fff;font-variant-numeric:tabular-nums}",
+    ".tn-cd-b small{display:block;margin-top:5px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#93A7C9}",
+    ".tn-tic{animation:tn-tic .38s cubic-bezier(.2,1.4,.4,1)}",
+    "@keyframes tn-tic{from{transform:translateY(-55%);opacity:0}to{transform:none;opacity:1}}",
+    "@media (max-width:380px){.tn-cd{gap:6px}.tn-cd-b{min-width:52px}.tn-cd-b b{font-size:22px}}",
+
+    /* ticket de l'accueil, au-dessus ou en haut du simulateur */
+    "#simulateur{position:relative}",
+    ".tn-promo{position:relative;border-radius:16px;padding:16px 14px 13px;background:linear-gradient(135deg,#991B1B 0%,#DC2626 55%,#B91C1C 100%);color:#fff;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.32),inset 0 0 0 2px rgba(253,230,138,.6);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}",
+    ".tn-promo::before{content:'';position:absolute;left:10px;right:10px;top:-7px;height:13px;background:radial-gradient(circle at 9px 13px,#fff 8px,transparent 8.6px) 0 0/18px 13px repeat-x;filter:drop-shadow(0 -1px 0 rgba(15,23,42,.12))}",
+    ".tn-promo-titre{margin:0;font-size:18px;font-weight:800;line-height:1.25}",
+    ".tn-promo-titre b{color:#FDE68A}",
+    ".tn-promo-sous{margin:3px 0 11px;font-size:13px;line-height:1.35;color:#FEE2E2}",
+    ".tn-promo .tn-cd{margin:0}",
+    ".tn-promo .tn-cd-b{min-width:56px;background:rgba(15,23,42,.38);border-color:rgba(253,230,138,.55)}",
+    ".tn-promo .tn-cd-b b{font-size:23px}",
+    ".tn-promo .tn-cd-b small{color:#FECACA}",
+    ".tn-promo-flottant{position:absolute;left:0;right:0;bottom:calc(100% + 14px);padding:12px 12px 10px}",
+    ".tn-promo-flottant .tn-promo-titre{font-size:16px}",
+    ".tn-promo-flottant .tn-promo-sous{margin:1px 0 8px;font-size:12px}",
+    ".tn-promo-flottant .tn-cd{gap:7px}",
+    ".tn-promo-flottant .tn-cd-b{min-width:50px;padding:6px 4px 5px;border-radius:9px}",
+    ".tn-promo-flottant .tn-cd-b b{font-size:20px}",
+    ".tn-promo-flottant .tn-cd-b small{font-size:9px;margin-top:3px}",
+    ".tn-promo-dedans{margin:4px 0 16px}",
+    ".tn-sceau{position:absolute;top:-24px;right:-18px;z-index:2;width:80px;height:80px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#FFF3C4 0%,#F5B942 55%,#C9861A 100%);color:#7C2D12;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.55);transform:rotate(12deg);animation:tn-sceau 3.2s ease-in-out infinite;pointer-events:none;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}",
+    ".tn-sceau b{font-size:25px;line-height:1;font-weight:900;letter-spacing:-.02em}",
+    ".tn-sceau small{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}",
+    "@keyframes tn-sceau{0%,100%{transform:rotate(12deg) scale(1)}50%{transform:rotate(5deg) scale(1.07)}}",
+    ".tn-badge-cd{font-variant-numeric:tabular-nums;color:#CBD5E1;font-weight:600}",
     ".tn-cta{display:block;margin:0 auto;max-width:320px;padding:15px 18px;border-radius:13px;background:#fff;color:#0F172A !important;font-weight:800;text-decoration:none !important;box-shadow:0 12px 30px rgba(0,0,0,.35);transition:transform .15s}",
     ".tn-cta:hover{transform:translateY(-2px)}",
     ".tn-cond{margin:14px 0 0;font-size:11.5px;line-height:1.45;color:#93A7C9}",
     ".tn-alerte{margin:10px 0 0;padding:6px 10px;border-radius:8px;background:#7F1D1D;color:#FECACA;font-size:12px;font-weight:700}",
     ".tn-x{position:absolute;top:12px;left:12px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font:700 18px/1 system-ui,sans-serif;cursor:pointer;z-index:2}",
-    ".tn-x:focus-visible,.tn-copier:focus-visible,.tn-cta:focus-visible{outline:3px solid #FDE68A;outline-offset:2px}",
+    ".tn-x:focus-visible,.tn-cta:focus-visible{outline:3px solid #FDE68A;outline-offset:2px}",
 
     /* badge sur tout le site */
     ".tn-badge{position:fixed;left:12px;bottom:12px;z-index:150;display:inline-flex;align-items:center;gap:8px;border:2px solid #F5B942;border-radius:999px;padding:7px 14px 7px 8px;background:linear-gradient(180deg,#16265c,#0F172A);color:#fff;font:700 13.5px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer;box-shadow:0 10px 26px rgba(15,23,42,.35);transform:translateY(120px);transition:transform .5s cubic-bezier(.2,1.4,.4,1)}",
@@ -167,7 +236,7 @@
     ".tn-badge b{color:#FDE68A}",
     "@media (max-width:768px){.tn-badge{bottom:calc(80px + env(safe-area-inset-bottom));left:8px;font-size:13px}}",
 
-    "@media (prefers-reduced-motion:reduce){.tn-lutin,.tn-lutin *,.tn-carte,.tn-rayons,.tn-montant,.tn-badge{animation:none !important;transition:none !important}.tn-lutin{transform:none}}"
+    "@media (prefers-reduced-motion:reduce){.tn-lutin,.tn-lutin *,.tn-carte,.tn-rayons,.tn-montant,.tn-badge,.tn-sceau,.tn-tic{animation:none !important;transition:none !important}.tn-lutin{transform:none}}"
   ].join("");
   var style = el("style");
   style.textContent = css;
@@ -452,8 +521,8 @@
       '<div class="tn-contenu">' +
       '<p class="tn-sur">Joyeux Noël !</p>' +
       '<h2 id="tn-titre"><span class="tn-montant">' + CONFIG.montant + '</span>offerts sur votre assurance</h2>' +
-      '<p class="tn-txt">Voiture, utilitaire, camping-car, remorque…<br>Le lutin vous offre ' + CONFIG.montant + ' sur votre assurance temporaire.</p>' +
-      '<div class="tn-code"><span>Code</span><strong>' + CONFIG.code + '</strong><button type="button" class="tn-copier">Copier</button></div>' +
+      '<p class="tn-txt">Voiture, utilitaire, camping-car, remorque…<br>Sur tous les contrats, sans code.</p>' +
+      '<p class="tn-cd-titre">Fin de l\'offre dans</p>' + compteurHTML() +
       '<a class="tn-cta" href="' + CONFIG.lienDevis + '">J\'en profite : je fais mon devis →</a>' +
       '<p class="tn-cond">' + CONFIG.conditions + '</p>' +
       (CONFIG.conditionsValidees ? "" : '<p class="tn-alerte">Préversion (visible par vous seul) : conditions à valider avant la mise en ligne.</p>') +
@@ -461,12 +530,7 @@
     document.body.appendChild(voile);
     voile.addEventListener("click", function (e) { if (e.target === voile) fermerCarte(); });
     voile.querySelector(".tn-x").addEventListener("click", fermerCarte);
-    voile.querySelector(".tn-copier").addEventListener("click", function () {
-      var b = this;
-      function ok() { b.textContent = "Copié !"; setTimeout(function () { b.textContent = "Copier"; }, 1800); }
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(CONFIG.code).then(ok, ok); else ok();
-      suivre("noel_code_copie");
-    });
+    brancherCompteur(voile);
     voile.querySelector(".tn-cta").addEventListener("click", function () { suivre("noel_cta_devis"); });
     voile.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { fermerCarte(); return; }
@@ -494,13 +558,21 @@
   }
 
   /* ------------------------------------------------------------------ badge */
-  var leBadge;
+  var leBadge, badgeCd;
+  function contenuBadge(ouvert) {
+    return GIFT_SVG + (ouvert ? '<span><b>' + CONFIG.montant + ' offerts</b> · <span class="tn-badge-cd"></span></span>' : '<span>Un cadeau vous attend</span>');
+  }
+  function majBadge(r) {
+    var c = leBadge && leBadge.querySelector(".tn-badge-cd");
+    if (c) c.textContent = (r.j ? r.j + " j " : "") + deux(r.h) + ":" + deux(r.m) + ":" + deux(r.s);
+  }
   function badge(ouvert) {
-    if (leBadge) { leBadge.innerHTML = GIFT_SVG + (ouvert ? '<span><b>' + CONFIG.montant + ' offerts</b> · code ' + CONFIG.code + '</span>' : '<span>Un cadeau vous attend</span>'); return; }
+    if (leBadge) { leBadge.innerHTML = contenuBadge(ouvert); majBadge(reste()); return; }
     leBadge = el("button", "tn-badge");
     leBadge.type = "button";
-    leBadge.setAttribute("aria-label", "Voir mon cadeau de Noël");
-    leBadge.innerHTML = GIFT_SVG + (ouvert ? '<span><b>' + CONFIG.montant + ' offerts</b> · code ' + CONFIG.code + '</span>' : '<span>Un cadeau vous attend</span>');
+    leBadge.setAttribute("aria-label", "Voir mon cadeau de Noël : " + CONFIG.montant + " offerts jusqu'au 25 décembre inclus");
+    leBadge.innerHTML = contenuBadge(ouvert);
+    if (!badgeCd) { badgeCd = true; chaqueSeconde(majBadge); }
     leBadge.addEventListener("click", function () {
       if (!lire(CLE)) { ecrire(CLE, "ouvert"); suivre("noel_cadeau_ouvert", { origine: "badge" }); badge(true); }
       var r = leBadge.getBoundingClientRect();
@@ -565,10 +637,40 @@
     scene = null;
   }
 
+  /* ------------------------------------------------------------------ offre sur l'accueil */
+  // Ordinateur : ticket posé dans l'espace libre au-dessus du simulateur + sceau « 5 € » sur son coin.
+  // Mobile : le simulateur est sous la ligne de flottaison, le ticket entre en haut de la carte
+  // sans rien décaler de visible (si le simulateur est déjà à l'écran, on s'abstient).
+  function promoAccueil() {
+    var sim = document.getElementById("simulateur");
+    if (!sim) return;
+    var p = el("div", "tn-promo",
+      '<p class="tn-promo-titre"><span aria-hidden="true">\u{1F381}</span> Noël : <b>' + CONFIG.montant + ' offerts</b> sur tous les contrats</p>' +
+      '<p class="tn-promo-sous">Sans code, jusqu\'au 25 décembre inclus</p>' + compteurHTML());
+    if (window.matchMedia("(min-width: 881px)").matches) {
+      p.classList.add("tn-promo-flottant");
+      sim.appendChild(p);
+      // place réelle au-dessus du simulateur (dépend de la hauteur du texte à gauche)
+      var hero = sim.closest(".hero"), hautHero = hero ? hero.getBoundingClientRect().top + 12 : -1e9;
+      if (p.getBoundingClientRect().top < hautHero) p.style.bottom = "calc(100% + 12px)";
+      if (p.getBoundingClientRect().top < hautHero) { p.remove(); p = null; }
+      var sceau = el("div", "tn-sceau", "<b>" + CONFIG.montant + "</b><small>offerts</small>");
+      sceau.setAttribute("aria-hidden", "true");
+      sim.appendChild(sceau);
+    } else {
+      if (sim.getBoundingClientRect().top < window.innerHeight + 40) return;
+      p.classList.add("tn-promo-dedans");
+      sim.insertBefore(p, sim.firstChild);
+    }
+    if (p) { brancherCompteur(p); suivre("noel_promo_vue"); }
+  }
+
   /* ------------------------------------------------------------------ démarrage */
   function demarrer() {
     decor();
     neige();
+    if (Date.now() >= CONFIG.finOffre) return;   // après Noël : la neige seule
+    promoAccueil();
     var etat = lire(CLE);
     if (etat === "ouvert") { badge(true); return; }
     if (lire(CLE + "-plus-tard", true)) { badge(false); return; }
