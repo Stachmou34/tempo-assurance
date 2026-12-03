@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04b";
+  var VERSION = "2026-12-04c";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -85,6 +85,30 @@
       poser(b.j, String(r.j)); poser(b.h, deux(r.h)); poser(b.m, deux(r.m)); poser(b.s, deux(r.s));
     });
   }
+
+  /* ------------------------------------------------------------------ habit de Noël : motifs */
+  function svgUrl(t) { return 'url("data:image/svg+xml,' + encodeURIComponent(t) + '")'; }
+  function tuile(w, h, contenu) { return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + contenu + '</svg>'; }
+  var FLOCONS = tuile(140, 140, '<g fill="none" stroke="#7C93B5" stroke-width="1.4" stroke-linecap="round" opacity=".22">' +
+    [[30, 32, 7], [100, 70, 5], [52, 112, 6]].map(function (f) {
+      var d = "";
+      for (var i = 0; i < 3; i++) { var a = i * Math.PI / 3, x = Math.cos(a) * f[2], y = Math.sin(a) * f[2]; d += "M" + (f[0] - x).toFixed(1) + " " + (f[1] - y).toFixed(1) + "L" + (f[0] + x).toFixed(1) + " " + (f[1] + y).toFixed(1); }
+      return '<path d="' + d + '"/>';
+    }).join("") + '</g>');
+  function etoilesTuile(pts) {
+    return tuile(180, 130, pts.map(function (e) { return e[3] ? '<path transform="translate(' + e[0] + ' ' + e[1] + ') scale(' + e[2] + ')" d="M0 -4l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" fill="#FDE68A"/>' : '<circle cx="' + e[0] + '" cy="' + e[1] + '" r="' + e[2] + '" fill="#fff"/>'; }).join(""));
+  }
+  var ETOILES_A = etoilesTuile([[12, 18, 1.3], [58, 40, 1], [96, 12, 1.6], [140, 30, 1.1], [30, 74, 1], [118, 82, 1.4], [164, 104, 1], [72, 112, 1.2], [150, 64, 1, 1]]);
+  var ETOILES_B = etoilesTuile([[36, 26, 1.1, 1], [84, 60, .9, 1], [128, 14, 1.2], [8, 98, 1.3, 1], [170, 76, 1], [104, 120, 1.1, 1], [50, 8, 1]]);
+  var SAPINS = tuile(260, 64, [[24, 1], [70, .75], [118, 1.15], [176, .85], [226, 1]].map(function (t) {
+    var x = t[0], k = t[1];
+    return '<g transform="translate(' + x + ' 64) scale(' + k + ')"><path d="M0 -52 L14 -26 L7 -26 L18 -8 L9 -8 L20 6 L-20 6 L-9 -8 L-18 -8 L-7 -26 L-14 -26 Z" fill="#0B3B2E"/>' +
+      '<path d="M0 -52 L5 -42 L-5 -42 Z M-7 -26 L-3 -22 L0 -26 L4 -22 L7 -26 Z M-9 -8 L-5 -4 L0 -8 L5 -4 L9 -8 Z" fill="#fff" opacity=".85"/></g>';
+  }).join("") + '<rect y="58" width="260" height="6" fill="#fff" opacity=".85"/>');
+  var FOND_NOEL = "radial-gradient(80% 55% at 50% -10%,rgba(220,38,38,.08),transparent 60%),radial-gradient(70% 50% at 100% 100%,rgba(22,163,74,.09),transparent 60%)," + svgUrl(FLOCONS) + " 0 0/140px 140px";
+  var CIEL_NOEL = svgUrl(SAPINS) + " repeat-x left bottom/260px 64px," + svgUrl(ETOILES_A) + " 0 0/180px 130px," +
+    "radial-gradient(55% 45% at 18% 6%,rgba(52,211,153,.32),transparent 70%),radial-gradient(45% 40% at 88% 0%,rgba(239,68,68,.40),transparent 70%),linear-gradient(165deg,#0A1633 0%,#14204C 48%,#0D2B3A 100%)";
+  var NOEUD = '<svg class="tn-noeud" viewBox="0 0 44 38" aria-hidden="true"><path d="M22 20 C12 4 0 8 6 18 C9 22 16 22 22 20 Z" fill="#DC2626" stroke="#991B1B" stroke-width="1"/><path d="M22 20 C32 4 44 8 38 18 C35 22 28 22 22 20 Z" fill="#DC2626" stroke="#991B1B" stroke-width="1"/><path d="M20 21 L13 36 L18 33 L21 37 Z M24 21 L31 36 L26 33 L23 37 Z" fill="#B91C1C"/><circle cx="22" cy="20" r="4.5" fill="#F5B942" stroke="#B7791F"/></svg>';
 
   /* ------------------------------------------------------------------ styles */
   var POLICE = "system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
@@ -270,7 +294,21 @@
     ".tn-badge b{color:#FDE68A}",
     "@media (max-width:768px){.tn-badge{bottom:calc(80px + env(safe-area-inset-bottom));left:8px;font-size:13px}}",
 
-    "@media (prefers-reduced-motion:reduce){.tn-lutin,.tn-lutin *,.tn-carte,.tn-rayons,.tn-montant,.tn-badge,.tn-sceau,.tn-tic{animation:none !important;transition:none !important}.tn-lutin{transform:none}}"
+    /* habit de Noël : fond de page, ciel du bandeau, nœuds sur les cartes, boutons rouge et or */
+    ".tn-fond{position:fixed;inset:0;z-index:-1;pointer-events:none;background:" + FOND_NOEL + "}",
+    ".tn-ciel{position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;background:" + CIEL_NOEL + "}",
+    ".tn-ciel::after{content:'';position:absolute;inset:0;background:" + svgUrl(ETOILES_B) + " 40px 20px/180px 130px;animation:tn-scintille 2.8s ease-in-out infinite alternate}",
+    "@keyframes tn-scintille{from{opacity:.15}to{opacity:1}}",
+    ".veh-card,.card{position:relative}",
+    ".tn-noeud{position:absolute;top:-13px;right:-7px;width:44px;height:38px;pointer-events:none;transform:rotate(14deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.2));z-index:2}",
+    ".tn-peau{position:relative;isolation:isolate}",
+    ".tn-peau::before{content:'';position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#E53935 0%,#B91C1C 100%);box-shadow:inset 0 0 0 2px rgba(253,230,138,.8),inset 0 -3px 0 rgba(0,0,0,.18);clip-path:inset(0 var(--tn-d,0px) 0 0)}",
+    ".tn-peau:hover::before{background:linear-gradient(180deg,#EF4444 0%,#C81E1E 100%)}",
+    /* rideau : la page de Noël tirée par le lutin, comme un curseur avant/après */
+    ".tn-rideau{position:fixed;top:0;bottom:0;left:0;width:3px;z-index:149;pointer-events:none;background:linear-gradient(180deg,#FFF7D1,#F5B942 40%,#FDE68A);box-shadow:0 0 14px 3px rgba(245,185,66,.65),8px 0 22px rgba(15,23,42,.25)}",
+    ".tn-corde{position:fixed;left:0;top:0;width:100px;height:3px;z-index:149;pointer-events:none;background:#92400E;border-radius:2px;transform-origin:0 50%}",
+
+    "@media (prefers-reduced-motion:reduce){.tn-lutin,.tn-lutin *,.tn-carte,.tn-rayons,.tn-montant,.tn-badge,.tn-sceau,.tn-tic,.tn-ciel::after{animation:none !important;transition:none !important}.tn-lutin{transform:none}}"
   ].join("");
   var style = el("style");
   style.textContent = css;
@@ -563,6 +601,59 @@
     dessiner();
     var t;
     window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(dessiner, 200); }, { passive: true });
+  }
+
+  /* ------------------------------------------------------------------ habit de Noël */
+  var peaux = [], noeuds = [];
+  function habiller() {
+    var fond = el("div", "tn-fond");
+    fond.setAttribute("aria-hidden", "true");
+    document.body.appendChild(fond);
+    var hero = document.querySelector(".hero");
+    if (hero) { var ciel = el("div", "tn-ciel"); ciel.setAttribute("aria-hidden", "true"); hero.insertBefore(ciel, hero.firstChild); }
+    [].forEach.call(document.querySelectorAll(".veh-card, .card"), function (c) {
+      if (c.closest(".tn-voile, .msheet, .nav")) return;
+      c.insertAdjacentHTML("beforeend", NOEUD);
+      noeuds.push(c.lastElementChild);
+    });
+    // boutons foncés seulement : ils passent au rouge et or (couche sous le texte, sans toucher à la mise en page)
+    [].forEach.call(document.querySelectorAll(".btn, .cta-btn, .cta-btn-modal, .sticky-cta a"), function (b) {
+      if (b.closest(".tn-voile, .tn-lutin, .msheet, .nav")) return;
+      var cs = getComputedStyle(b), m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(cs.backgroundColor);
+      if (!m || (m[4] !== undefined && +m[4] < .5) || cs.position !== "static") return;
+      if ((.299 * m[1] + .587 * m[2] + .114 * m[3]) / 255 > .4) return;
+      b.classList.add("tn-peau");
+      peaux.push(b);
+    });
+  }
+
+  // Le rideau : à la première page de la visite, le lutin traverse l'écran en tirant la page de Noël.
+  // Tout ce qui est « Noël » n'est visible qu'à gauche de la ligne dorée (clip-path : aucun décalage).
+  var R = null;
+  function preparerRideau() {
+    var calques = [].slice.call(document.querySelectorAll(".tn-fond, .tn-ciel, .tn-cap, .tn-guirlande, .tn-bonnet, .tn-promo, .tn-sceau, .tn-neige")).concat(noeuds);
+    var ligne = el("div", "tn-rideau"), corde = el("div", "tn-corde");
+    ligne.setAttribute("aria-hidden", "true"); corde.setAttribute("aria-hidden", "true");
+    document.body.appendChild(ligne); document.body.appendChild(corde);
+    R = { fini: false, calques: calques, ligne: ligne, corde: corde };
+    avancerRideau(-20);
+  }
+  function avancerRideau(X, ax, ay) {
+    if (!R || R.fini) return;
+    function reste(r) { return fx(Math.max(0, Math.min(r.width, r.right - X))); }
+    R.calques.forEach(function (c) { c.style.clipPath = "inset(0 " + reste(c.getBoundingClientRect()) + "px 0 0)"; });
+    peaux.forEach(function (b) { b.style.setProperty("--tn-d", reste(b.getBoundingClientRect()) + "px"); });
+    R.ligne.style.transform = "translateX(" + fx(X - 1) + "px)";
+    if (ax != null) R.corde.style.transform = "translate(" + fx(X) + "px," + fx(ay) + "px) scaleX(" + fx(Math.max(0, ax - X) / 100) + ")";
+  }
+  function finirRideau() {
+    if (!R || R.fini) return;
+    R.fini = true;
+    R.calques.forEach(function (c) { c.style.clipPath = ""; });
+    peaux.forEach(function (b) { b.style.removeProperty("--tn-d"); });
+    R.ligne.remove(); R.corde.remove();
+    ecrire(CLE + "-rideau", "1", true);
+    suivre("noel_rideau_vu");
   }
 
   /* ------------------------------------------------------------------ confettis et poudreuse */
@@ -1105,7 +1196,25 @@
       if (!document.contains(B.s)) return;
       var dt = Math.min(.05, Math.max(0, (now - B.t) / 1000)), s = B.s;
       B.t = now;
-      if (B.etat === "route" || B.etat === "sortie") {
+      if (B.etat === "rideau") {
+        // il traverse tout l'écran en tirant la page de Noël, la ligne dorée suit son pare-chocs arrière
+        B.x += B.v * dt;
+        var sr = s.getBoundingClientRect(), k = echelle(), arr = sr.left + B.arriere * k;
+        avancerRideau(arr - 24, arr + 1, sr.bottom - 27 * k);
+        if (semerEtoiles && Math.random() < .7) semerEtoiles(arr - 24, Math.random() * innerHeight);
+        if (arr - 24 > innerWidth + 2) {
+          finirRideau();
+          if (lire(CLE) === "ouvert" || lire(CLE + "-plus-tard", true)) {
+            s.remove(); if (balade === B) balade = null; if (scene === s) scene = null;
+            badge(lire(CLE) === "ouvert");
+            return;
+          }
+          // puis il revient par la droite et commence sa tournée
+          B.x = innerWidth + 20; tourner(B, -1);
+          B.etat = "route"; B.v = mobile ? 110 : 170;
+          B.cible = Math.round(xMax(250) * (.45 + Math.random() * .45));
+        }
+      } else if (B.etat === "route" || B.etat === "sortie") {
         var d = B.cible - B.x, pas = B.v * dt;
         tourner(B, d < 0 ? -1 : 1);
         if (Math.abs(d) <= pas) {
@@ -1137,7 +1246,7 @@
     }
     requestAnimationFrame(image);
   }
-  function lutin(nom, vite) {
+  function lutin(nom, vite, rideau) {
     nom = VEHICULES[nom] ? nom : "voiture";
     vehiculeActuel = nom;
     var v = VEHICULES[nom]();
@@ -1183,14 +1292,22 @@
       B.fin = Math.max(B.fin || 0, performance.now() + 1500);
     });
     balade = B;
-    B.cible = Math.round(xMax(250) * (.1 + Math.random() * .4));
-    B.v = (B.cible - B.x) / (vite ? 2.4 : 3.6);
+    // position du pare-chocs arrière dans le dessin (pour accrocher la corde du rideau)
+    B.arriere = (B.veh.getBoundingClientRect().left - s.getBoundingClientRect().left) / echelle();
+    if (rideau) {
+      B.etat = "rideau";
+      B.v = (innerWidth + 250 * echelle() + 80) / (mobile ? 3.4 : 5.2);
+    } else {
+      B.cible = Math.round(xMax(250) * (.1 + Math.random() * .4));
+      B.v = (B.cible - B.x) / (vite ? 2.4 : 3.6);
+    }
     s.classList.add("tn-roule");
     animer(B);
   }
   function ouvrir() {
     if (!scene) return;
     if (scene.classList.contains("tn-ouvert")) { ouvrirCarte(); return; }
+    finirRideau();
     if (balade && balade.s === scene) balade.etat = balade.etat === "vol" ? "chute" : "fini";
     scene.classList.remove("tn-roule", "tn-dort", "tn-montre");
     scene.classList.add("tn-arrive", "tn-ouvert");
@@ -1204,6 +1321,7 @@
     if (!scene) return;
     var s = scene, B = balade && balade.s === s ? balade : null;
     scene = null;
+    finirRideau();
     if (!B) { s.remove(); return; }
     s.classList.remove("tn-arrive", "tn-pose", "tn-dort", "tn-montre", "tn-salue", "tn-vole");
     s.classList.add("tn-roule", "tn-sort");
@@ -1356,23 +1474,30 @@
     neige();
     if (Date.now() >= CONFIG.finOffre) return;   // après Noël : la neige seule
     promoAccueil();
+    habiller();
     vivant();
     // ?lutin dans l'adresse : le lutin revient même si le cadeau a déjà été ouvert ;
     // ?lutin=bus (camion, tracteur...) : il arrive dans ce véhicule. Pratique pour tester.
     var force = /[?&]lutin(=([a-z]+))?(&|$)/.exec(location.search);
     if (force) {
-      try { localStorage.removeItem(CLE); sessionStorage.removeItem(CLE + "-plus-tard"); } catch (e) {}
+      try { localStorage.removeItem(CLE); sessionStorage.removeItem(CLE + "-plus-tard"); sessionStorage.removeItem(CLE + "-rideau"); } catch (e) {}
       // confirmation visible pour le propriétaire : IP reconnue et version en ligne
       var ok = el("div", "", "Préversion de Noël\u00a0: connexion reconnue \u2713 · lutin version " + VERSION);
       ok.setAttribute("role", "status");
-      ok.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#14532D;color:#fff;font:600 14px/1.3 system-ui,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap";
+      ok.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#14532D;color:#fff;font:600 14px/1.3 system-ui,sans-serif;padding:10px 16px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center;width:max-content;max-width:calc(100vw - 24px)";
       document.body.appendChild(ok);
       setTimeout(function () { ok.remove(); }, 7000);
     }
-    var etat = lire(CLE);
-    if (etat === "ouvert") { badge(true); return; }
-    if (lire(CLE + "-plus-tard", true)) { badge(false); return; }
+    var etat = lire(CLE), plusTard = lire(CLE + "-plus-tard", true);
     var nom = force && force[2] && VEHICULES[force[2]] ? force[2] : vehiculeDeLaPage();
+    // première page de la visite : le lutin tire la page de Noël à travers l'écran
+    if (!reduit && !plusTard && !lire(CLE + "-rideau", true)) {
+      preparerRideau();
+      setTimeout(function () { if (!scene) lutin(nom, false, true); else finirRideau(); }, 700);
+      return;
+    }
+    if (etat === "ouvert") { badge(true); return; }
+    if (plusTard) { badge(false); return; }
     setTimeout(function () { if (!scene && !lire(CLE)) lutin(nom); }, reduit ? 400 : (force ? 800 : CONFIG.apparitionLutin));
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer); else demarrer();

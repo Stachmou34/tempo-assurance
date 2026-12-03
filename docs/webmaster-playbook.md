@@ -641,6 +641,17 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (suite)** : **le lutin tire la page de Noël** (idée du propriétaire : un curseur avant/après animé).
+  À la première page de chaque visite, la page s'affiche normale ; le lutin entre à gauche et traverse tout l'écran
+  en tirant une ligne dorée (corde accrochée à son pare-chocs arrière, étoiles qui tombent le long de la ligne) :
+  à gauche de la ligne, la page habillée pour Noël, à droite l'ancienne. Puis il revient par la droite et commence
+  sa tournée (ou s'en va si le cadeau est déjà ouvert). Une seule fois par visite (`sessionStorage`), rejoué par
+  `?lutin`, absent si « réduire les animations ». **Habit de Noël** ajouté pour que l'avant/après se voie : ciel de
+  nuit étoilé avec aurore et sapins enneigés dans le bandeau de l'accueil, fond de page teinté avec des flocons,
+  nœuds rouges sur les cartes de véhicules, boutons foncés en rouge et or (couche `::before` sous le texte,
+  `isolation:isolate`). Révélation par `clip-path` sur chaque calque et une variable CSS sur les boutons : rien ne
+  bouge dans la mise en page, CLS 0 mesuré (ordinateur et iPhone). Version `2026-12-04c`.
+
 - **04/12/2026** : le lutin **se balade sur tout l'écran** (demande du propriétaire, qui l'imaginait se promener plutôt
   que se garer). Il roule vers un point au hasard, s'arrête 4 à 8 s avec une bulle qui change (« Psst ! 5 € déduits
   jusqu'au 25/12 », « Je fais ma tournée ! »…), fait demi-tour (dessin retourné), et environ une fois sur trois
