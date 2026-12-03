@@ -392,3 +392,14 @@
   }
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
 })();
+
+/* Noël : la neige et le lutin (assets/noel.js) du 1er décembre au 6 janvier.
+   Pendant la préversion, le .htaccess sert un fichier vide aux autres visiteurs. */
+(function () {
+  var d = new Date();
+  if (d < new Date(2026, 11, 1) || d >= new Date(2027, 0, 7)) return;
+  var s = document.createElement('script');
+  s.src = '/assets/noel.js?v=1';
+  s.async = true;
+  document.head.appendChild(s);
+})();
