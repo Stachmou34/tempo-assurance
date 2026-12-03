@@ -641,6 +641,21 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **03/12/2026** : animation de Noël **en préversion, réservée à l'IP du propriétaire**. `assets/noel.js` : neige
+  (canvas fixe, ne capte aucun clic, s'arrête quand l'onglet est caché, coupée si « réduire les animations »), neige et
+  guirlande lumineuse sous l'en-tête, bonnet sur le logo, lutin qui arrive en tirant un cadeau sur une luge ; au clic,
+  confettis puis carte « 5 € offerts » (code `NOEL5`) et badge qui reste sur tout le site (localStorage
+  `tempo-noel-2026`). Chargé par `site.js` (v=18) du 01/12 au 06/01 seulement. Le `.htaccess` sert
+  `assets/noel-vide.js` (vide) à toute autre IP, sans cache (`no-store`) pour que l'ouverture au public soit
+  immédiate. Tout est en position fixe ou absolue : CLS 0 mesuré en local, bureau et mobile. Événements GA4 :
+  `noel_lutin_vu`, `noel_cadeau_ouvert` (`origine` lutin ou badge), `noel_code_copie`, `noel_cta_devis`,
+  `noel_lutin_ferme`. **Avant toute ouverture au public** : le propriétaire valide le mécanisme des 5 € (texte actuel :
+  remboursement par virement sur envoi du numéro de contrat et du code, une fois par contrat, jusqu'au 31/12/2026) et
+  s'engage à l'honorer ; puis `conditionsValidees: true` dans `noel.js` (retire le bandeau « Préversion ») et
+  suppression des deux lignes `RewriteCond`/`RewriteRule` « Noel » du `.htaccess`. Le tunnel JL Assure ne connaît pas
+  de code promo : le code sert uniquement à la demande de remboursement. Pour revoir le lutin :
+  `tempoNoel.reset()` dans la console. Retrait après les fêtes : le chargeur de `site.js` s'arrête seul le 07/01.
+
 - **26/11/2026** : page 1 mois remise à son titre d'avant le 16/10 (« Assurance auto temporaire 1 mois (30 jours) :
   189,15 € »). Le titre du 16/10 n'a pas atteint sa cible : « assurance temporaire 1 mois » est passée de la position
   15,7 à 30,5, et les trois autres requêtes de tête (« auto », « voiture », « auto pour 1 mois ») ont reculé aussi.
