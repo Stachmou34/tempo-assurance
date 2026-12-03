@@ -641,6 +641,19 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026** : le lutin **se balade sur tout l'écran** (demande du propriétaire, qui l'imaginait se promener plutôt
+  que se garer). Il roule vers un point au hasard, s'arrête 4 à 8 s avec une bulle qui change (« Psst ! 5 € déduits
+  jusqu'au 25/12 », « Je fais ma tournée ! »…), fait demi-tour (dessin retourné), et environ une fois sur trois
+  (une sur cinq sur mobile) **s'envole en arc** au-dessus de la page avec une traînée d'étoiles, puis atterrit dans
+  une poudreuse. Il s'arrête quand la souris approche (pour qu'on puisse cliquer le cadeau), quand il montre un bouton
+  de devis (en se tournant vers lui) et quand il dort. Position pilotée en JavaScript par `transform` uniquement ; la
+  bulle se recale à chaque arrêt (dans l'écran, au-dessus du cadeau) par variables CSS dans un `transform` : CLS 0
+  mesuré. Vérifié : 11 véhicules × 2 sens × 2 bords d'écran, bulle jamais hors écran ni sur le cadeau. Corrigé au
+  passage : l'arrivée automatique ne crée plus un second lutin si un autre est déjà là. Diagnostic pour le
+  propriétaire : `?lutin` (bandeau vert « connexion reconnue · version », ou rouge si l'IP n'est pas reconnue) ;
+  `noel-vide.js` porte la version pour vérifier le déploiement de l'extérieur (`2026-12-04b`). Rappel : merger ne
+  déploie pas, il faut lancer la commande `git pull` en tempoass.
+
 - **03/12/2026 (fin)** : réponses du propriétaire. Les 5 € sont **déduits au paiement** (texte de la carte, du ticket
   et des conditions mis à jour ; la carte dit « assurance temporaire » pour ne pas laisser croire à une remise sur la
   moto annuelle APRIL). Ouverture au public **avec** le nouveau lutin, pas avant. Nouveau lutin (`assets/noel.js`

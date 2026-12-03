@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04a";
+  var VERSION = "2026-12-04b";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -106,24 +106,21 @@
     "@media (max-width:959.9px){.tn-bonnet{width:30px;left:-5px;top:-11px}}",
 
     /* scène du lutin : conteneur, entrée, sortie */
-    ".tn-lutin{position:fixed;left:10px;bottom:10px;z-index:150;width:250px;height:150px;transform:translateX(-330px);pointer-events:none}",
-    ".tn-lutin.tn-entre{animation:tn-entree 4.4s cubic-bezier(.25,.1,.25,1) forwards}",
-    ".tn-lutin.tn-entre-vite{animation:tn-entree 2.6s cubic-bezier(.25,.1,.25,1) forwards}",
+    ".tn-lutin{position:fixed;left:10px;bottom:10px;z-index:150;width:250px;height:150px;pointer-events:none;will-change:transform}",
     ".tn-lutin.tn-pose{transform:none}",
-    ".tn-lutin.tn-sort{animation:tn-sortie 2.2s cubic-bezier(.5,0,.9,.6) forwards}",
-    ".tn-lutin.tn-sort-vite{animation-duration:1.2s}",
-    "@keyframes tn-entree{from{transform:translateX(-330px)}to{transform:translateX(0)}}",
-    "@keyframes tn-sortie{from{transform:translateX(0)}to{transform:translateX(-360px)}}",
+    ".tn-bulle-zone{transform:translate(var(--decal,0px),var(--monte,0px))}",
+    ".tn-gauche .tn-bulle-zone{transform:translate(calc(var(--bdx,0px) + var(--decal,0px)),var(--monte,0px))}",
+    ".tn-vole .tn-ombre,.tn-vole .tn-poudre{opacity:0}",
     ".tn-echelle{position:absolute;inset:0;transform-origin:0 100%}",
     "@media (min-width:1280px){.tn-echelle{transform:scale(1.12)}}",
     "@media (max-width:768px){.tn-lutin{bottom:calc(78px + env(safe-area-inset-bottom));left:4px}.tn-echelle{transform:scale(.74)}}",
-    ".tn-scene{position:absolute;inset:0;border:0;background:none;padding:0;margin:0;cursor:pointer;pointer-events:none;-webkit-tap-highlight-color:transparent;font:inherit}",
+    ".tn-scene{position:absolute;inset:0;border:0;background:none;padding:0;margin:0;cursor:pointer;pointer-events:none;transform-origin:50% 75%;-webkit-tap-highlight-color:transparent;font:inherit}",
     ".tn-scene:focus-visible{outline:3px solid #F5B942;outline-offset:4px;border-radius:14px}",
     ".tn-scene svg{width:100%;height:100%;overflow:visible;display:block}",
     ".tn-scene svg *{pointer-events:visiblePainted}",
     ".tn-scene .tn-vitre,.tn-scene .tn-vitre *,.tn-scene .tn-ombre,.tn-scene .tn-poudre,.tn-scene .tn-fumee,.tn-scene .tn-etincelle,.tn-scene .tn-faisceau,.tn-scene .tn-zzz,.tn-scene .tn-zzz *{pointer-events:none}",
     ".tn-sens{transform-box:view-box;transform-origin:125px 75px}",
-    ".tn-sort .tn-sens{transform:scaleX(-1)}",
+    ".tn-gauche .tn-sens{transform:scaleX(-1)}",
 
     /* véhicule : roues, suspension, fumée, neige soulevée, phares */
     ".tn-roue{transform-box:fill-box;transform-origin:center}",
@@ -281,6 +278,7 @@
 
   /* ------------------------------------------------------------------ neige */
   // Les éléments sur lesquels la neige tient (elle se dépose sur leur bord haut).
+  var semerEtoiles = null;   // fourni par la neige : traînée d'étoiles quand le lutin vole
   var SEL_TAS = ".btn, .cta-btn, .cta-btn-modal, .veh-card, .card, .sim, .reassure-item, .steps li, .callout, .maillage, .tldr, .sticky-cta a, .quote, .hero-pill, .faq-cta a";
   function neige() {
     if (reduit) return;
@@ -335,7 +333,11 @@
     }
 
     /* --- la neige qui tient : un profil de hauteurs (une colonne tous les 5 px) par élément */
-    var tas = [], bouffees = [];
+    var tas = [], bouffees = [], etoiles = [];
+    semerEtoiles = function (x, y) {
+      for (var i = 0; i < 2; i++) etoiles.push({ x: x + (Math.random() - .5) * 12, y: y + (Math.random() - .5) * 10, vx: (Math.random() - .5) * 40,
+        vy: 8 + Math.random() * 30, r: 1.6 + Math.random() * 2.6, vie: .9 + Math.random() * .6, c: Math.random() < .55 ? "#FCD34D" : "#ffffff" });
+    };
     function listerTas() {
       var garde = [];
       [].forEach.call(document.querySelectorAll(SEL_TAS), function (e) {
@@ -485,6 +487,21 @@
         }
         ctx.globalAlpha = 1;
       }
+      // traînée d'étoiles du lutin volant
+      for (i = etoiles.length - 1; i >= 0; i--) {
+        var st = etoiles[i];
+        st.vie -= dt;
+        if (st.vie <= 0) { etoiles.splice(i, 1); continue; }
+        st.x += st.vx * dt; st.y += st.vy * dt;
+        var rs = st.r * Math.min(1, st.vie + .2);
+        ctx.globalAlpha = Math.min(1, st.vie);
+        ctx.fillStyle = st.c; ctx.strokeStyle = "rgba(180,83,9,.35)"; ctx.lineWidth = .6;
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y - rs * 2); ctx.lineTo(st.x + rs * .5, st.y - rs * .5); ctx.lineTo(st.x + rs * 2, st.y); ctx.lineTo(st.x + rs * .5, st.y + rs * .5);
+        ctx.lineTo(st.x, st.y + rs * 2); ctx.lineTo(st.x - rs * .5, st.y + rs * .5); ctx.lineTo(st.x - rs * 2, st.y); ctx.lineTo(st.x - rs * .5, st.y - rs * .5);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
       requestAnimationFrame(image);
     }
     document.addEventListener("visibilitychange", function () {
@@ -1001,23 +1018,134 @@
     setTimeout(function () { leBadge.classList.add("tn-vu"); }, 60);
   }
 
-  /* ------------------------------------------------------------------ le lutin au volant */
+  /* ------------------------------------------------------------------ le lutin au volant, en balade */
+  // Il roule d'un bout à l'autre de l'écran, s'arrête, fait demi-tour, et de temps en temps
+  // s'envole en arc au-dessus de la page en semant des étoiles. Tout passe par transform :
+  // aucun décalage de mise en page.
   var BULLE = 'Un cadeau pour vous ! <small>Cliquez pour l\'ouvrir \u{1F381}</small>';
-  var scene = null, vehiculeActuel = null, tDire = 0;
+  var ESCALES = [BULLE,
+    'Psst ! <small>5 € déduits jusqu\'au 25/12 \u{1F384}</small>',
+    'Je fais ma tournée ! <small>Ce cadeau est pour vous \u{1F381}</small>',
+    'Coucou ! <small>Attrapez le cadeau \u{1F381}</small>',
+    'Joyeux Noël ! <small>Cliquez sur le cadeau \u{1F381}</small>'];
+  var scene = null, vehiculeActuel = null, tDire = 0, balade = null;
   function dire(html, ms) {
     if (!scene) return;
     var b = scene.querySelector(".tn-bulle"), s = scene;
     b.innerHTML = html;
+    recaler(s);
     clearTimeout(tDire);
-    if (ms) tDire = setTimeout(function () { if (s === scene) b.innerHTML = BULLE; }, ms);
+    if (ms) tDire = setTimeout(function () { if (s === scene) { b.innerHTML = BULLE; recaler(s); } }, ms);
+  }
+  function recaler(s) { if (balade && balade.s === s && s.classList.contains("tn-arrive")) placerBulle(balade); }
+  function echelle() { return innerWidth <= 768 ? .74 : innerWidth >= 1280 ? 1.12 : 1; }
+  // abscisse maximale pour que la scène (et sa bulle, d'une largeur « etendue ») reste à l'écran
+  function xMax(etendue) { return Math.max(0, innerWidth - (innerWidth <= 768 ? 4 : 10) - (etendue || 250) * echelle() - 10); }
+  function tourner(B, dir) {
+    if (dir === B.dir) return;
+    B.dir = dir;
+    B.s.classList.toggle("tn-gauche", dir < 0);
+  }
+  function placer(B) {
+    var t = "translate3d(" + fx(B.x) + "px," + fx(-B.y) + "px,0)", r = B.rot ? "rotate(" + fx(B.rot) + "deg)" : "";
+    if (t !== B.dernierT) { B.s.style.transform = t; B.dernierT = t; }
+    if (r !== B.dernierR) { B.sc.style.transform = r; B.dernierR = r; }
+  }
+  function libre(B) {
+    var c = B.s.classList;
+    return !c.contains("tn-ouvert") && !c.contains("tn-dort") && !c.contains("tn-montre") && !c.contains("tn-salto") && !B.survol && (!voile || voile.hidden);
+  }
+  // À chaque arrêt : la bulle reste dans l'écran et passe au-dessus du cadeau si elle le touche.
+  function placerBulle(B) {
+    var s = B.s, z = s.querySelector(".tn-bulle-zone"), k = echelle();
+    s.style.setProperty("--decal", "0px"); s.style.setProperty("--monte", "0px");
+    var zr = z.getBoundingClientRect(), dx = 0, dy = 0;
+    if (zr.right > innerWidth - 6) dx = innerWidth - 6 - zr.right;
+    if (zr.left + dx < 6) dx = 6 - zr.left;
+    var g = s.querySelector(".tn-cadeau"), gr = g && !s.classList.contains("tn-ouvert") ? g.getBoundingClientRect() : null;
+    if (gr && zr.left + dx < gr.right + 4 && zr.right + dx > gr.left - 4 && zr.bottom > gr.top - 6) dy = gr.top - 6 - zr.bottom;
+    s.style.setProperty("--decal", fx(dx / k) + "px"); s.style.setProperty("--monte", fx(dy / k) + "px");
+  }
+  function escale(B, now) {
+    var s = B.s;
+    B.etat = "pause"; B.rot = 0;
+    B.fin = now + (mobile ? 4500 : 3500) + Math.random() * 4000;
+    s.classList.remove("tn-roule", "tn-vole");
+    s.classList.add("tn-arrive");
+    if (B.premier) {
+      B.premier = false;
+      s.classList.add("tn-salue");
+      setTimeout(function () { s.classList.remove("tn-salue"); }, 1900);
+      if (B.vite) dire('Me voilà ' + NOMS[vehiculeActuel] + ' ! <small>Cliquez sur le cadeau \u{1F381}</small>');
+      suivre("noel_lutin_vu", { vehicule: vehiculeActuel });
+    } else if (s === scene) {
+      B.escale = (B.escale + 1) % ESCALES.length;
+      dire(ESCALES[B.escale]);
+    }
+    placerBulle(B);
+  }
+  function repartir(B, envol) {
+    var s = B.s, k = echelle(), xm = xMax(250), c, essais = 0;
+    do { c = Math.random() * xm; } while (Math.abs(c - B.x) < Math.min(220, xm * .35) && ++essais < 8);
+    s.classList.remove("tn-arrive", "tn-salue");
+    s.classList.add("tn-roule");
+    tourner(B, c < B.x ? -1 : 1);
+    var haut = innerHeight - 150 * k - (innerWidth <= 768 ? 78 : 10) - 90;
+    if (semerEtoiles && haut > 160 && (envol || Math.random() < (mobile ? .2 : .32))) {
+      B.etat = "vol"; B.p = 0; B.x0 = B.x; B.x1 = c;
+      B.h = haut * (.55 + Math.random() * .4);
+      B.duree = 2.4 + Math.abs(c - B.x) / 700;
+      s.classList.add("tn-vole");
+    } else {
+      B.etat = "route"; B.cible = c; B.v = mobile ? 75 : 120;
+    }
+  }
+  function animer(B) {
+    function image(now) {
+      if (!document.contains(B.s)) return;
+      var dt = Math.min(.05, Math.max(0, (now - B.t) / 1000)), s = B.s;
+      B.t = now;
+      if (B.etat === "route" || B.etat === "sortie") {
+        var d = B.cible - B.x, pas = B.v * dt;
+        tourner(B, d < 0 ? -1 : 1);
+        if (Math.abs(d) <= pas) {
+          B.x = B.cible;
+          if (B.etat === "sortie") { s.remove(); if (balade === B) balade = null; return; }
+          escale(B, now);
+        } else B.x += (d < 0 ? -1 : 1) * pas;
+      } else if (B.etat === "vol") {
+        B.p = Math.min(1, B.p + dt / B.duree);
+        var e = B.p * B.p * (3 - 2 * B.p), nx = B.x0 + (B.x1 - B.x0) * e, ny = 4 * B.h * e * (1 - e);
+        var vx = Math.abs(nx - B.x), vy = -(ny - B.y);
+        if (vx + Math.abs(vy) > .01) B.rot = Math.max(-38, Math.min(38, Math.atan2(vy, vx) * 180 / Math.PI * B.dir));
+        B.x = nx; B.y = ny;
+        var r = B.veh.getBoundingClientRect();
+        if (semerEtoiles) semerEtoiles(B.dir > 0 ? r.left + r.width * .12 : r.right - r.width * .12, r.top + r.height * .75);
+        if (B.p >= 1) {
+          B.y = 0; B.rot = 0;
+          confettis(r.left + r.width / 2, r.bottom - 4, 28, true);
+          escale(B, now);
+        }
+      } else if (B.etat === "chute") {   // cadeau ouvert en plein vol : il redescend doucement
+        B.y = Math.max(0, B.y - 520 * dt); B.rot *= .85;
+        if (!B.y) { B.rot = 0; B.etat = "fini"; s.classList.remove("tn-vole"); }
+      } else if (B.etat === "pause") {
+        if (now > B.fin && libre(B)) repartir(B);
+      }
+      placer(B);
+      requestAnimationFrame(image);
+    }
+    requestAnimationFrame(image);
   }
   function lutin(nom, vite) {
     nom = VEHICULES[nom] ? nom : "voiture";
     vehiculeActuel = nom;
     var v = VEHICULES[nom]();
-    var bx = Math.max(0, v.bulle[0] - 40), bb = Math.round(150 - v.bulle[1] + 8);
+    var bx = Math.max(0, v.bulle[0] - 40), bb = Math.round(150 - v.bulle[1] + 8), bxG = Math.max(0, 250 - v.bulle[0] - 40);
     scene = el("div", "tn-lutin" + (v.cache ? " tn-bras-cache" : ""));
     scene.setAttribute("data-vehicule", nom);
+    // quand il roule vers la gauche, le dessin est retourné : la bulle passe au-dessus de la tête retournée
+    scene.style.setProperty("--bdx", (bxG - bx) + "px");
     scene.innerHTML =
       '<div class="tn-echelle">' +
       '<button type="button" class="tn-scene" aria-label="Le lutin vous apporte un cadeau de Noël : cliquez pour l\'ouvrir">' +
@@ -1026,8 +1154,11 @@
       '<div class="tn-bulle-zone" style="left:' + bx + 'px;bottom:' + bb + 'px"><span class="tn-bulle" aria-hidden="true">' + BULLE + '</span>' +
       '<button type="button" class="tn-fermer" aria-label="Plus tard">✕</button></div>' +
       '</div>';
-    document.body.appendChild(scene);
     var s = scene, bouton = s.querySelector(".tn-scene");
+    var B = reduit ? null : { s: s, sc: bouton, veh: s.querySelector(".tn-vehicule"), x: -250 * echelle() - 40, y: 0, rot: 0, dir: 1, etat: "route",
+      t: performance.now(), premier: true, vite: vite, escale: 0 };
+    if (B) placer(B);
+    document.body.appendChild(s);
     bouton.addEventListener("click", function (e) {
       // clic à la souris ou au doigt sur le lutin lui-même : il rit (3 clics rapides : salto)
       if (e.detail > 0 && e.target.closest && e.target.closest(".tn-elfe") && !s.classList.contains("tn-ouvert")) { chatouiller(e.detail); return; }
@@ -1040,21 +1171,27 @@
       partir();
       badge(false);
     });
-    if (reduit) { s.classList.add("tn-pose", "tn-arrive"); suivre("noel_lutin_vu", { vehicule: nom }); return; }
+    if (!B) { s.classList.add("tn-pose", "tn-arrive"); suivre("noel_lutin_vu", { vehicule: nom }); return; }
+    // la souris s'approche : il s'arrête pour qu'on puisse cliquer sur le cadeau
+    s.addEventListener("pointerover", function () {
+      B.survol = true;
+      if (B.etat === "route") escale(B, performance.now());
+    });
+    s.addEventListener("pointerout", function (e) {
+      if (e.relatedTarget && s.contains(e.relatedTarget)) return;
+      B.survol = false;
+      B.fin = Math.max(B.fin || 0, performance.now() + 1500);
+    });
+    balade = B;
+    B.cible = Math.round(xMax(250) * (.1 + Math.random() * .4));
+    B.v = (B.cible - B.x) / (vite ? 2.4 : 3.6);
     s.classList.add("tn-roule");
-    requestAnimationFrame(function () { s.classList.add(vite ? "tn-entre-vite" : "tn-entre"); });
-    setTimeout(function () {
-      if (s !== scene) return;
-      s.classList.remove("tn-roule");
-      s.classList.add("tn-arrive", "tn-salue");
-      setTimeout(function () { s.classList.remove("tn-salue"); }, 1900);
-      if (vite) dire('Me voilà ' + NOMS[nom] + ' ! <small>Cliquez sur le cadeau \u{1F381}</small>', 3500);
-      suivre("noel_lutin_vu", { vehicule: nom });
-    }, vite ? 2600 : 4400);
+    animer(B);
   }
   function ouvrir() {
     if (!scene) return;
     if (scene.classList.contains("tn-ouvert")) { ouvrirCarte(); return; }
+    if (balade && balade.s === scene) balade.etat = balade.etat === "vol" ? "chute" : "fini";
     scene.classList.remove("tn-roule", "tn-dort", "tn-montre");
     scene.classList.add("tn-arrive", "tn-ouvert");
     ecrire(CLE, "ouvert");
@@ -1065,21 +1202,20 @@
   }
   function partir(vite) {
     if (!scene) return;
-    var s = scene;
+    var s = scene, B = balade && balade.s === s ? balade : null;
     scene = null;
-    if (reduit) { s.remove(); return; }
-    s.classList.remove("tn-arrive", "tn-entre", "tn-entre-vite", "tn-pose", "tn-dort", "tn-montre", "tn-salue");
-    s.style.transform = "translateX(0)";
-    void s.offsetWidth;
-    s.style.transform = "";
+    if (!B) { s.remove(); return; }
+    s.classList.remove("tn-arrive", "tn-pose", "tn-dort", "tn-montre", "tn-salue", "tn-vole");
     s.classList.add("tn-roule", "tn-sort");
-    if (vite) s.classList.add("tn-sort-vite");
-    setTimeout(function () { s.remove(); }, vite ? 1300 : 2300);
+    B.y = 0; B.rot = 0;
+    B.cible = B.x < xMax(250) / 2 ? -250 * echelle() - 60 : innerWidth + 20;
+    B.v = vite ? 560 : 320;
+    B.etat = "sortie";
   }
   function changerVehicule(nom) {
     if (!scene || nom === vehiculeActuel || scene.classList.contains("tn-ouvert")) return;
     partir(true);
-    setTimeout(function () { if (!scene) lutin(nom, true); }, reduit ? 0 : 1350);
+    setTimeout(function () { if (!scene) lutin(nom, true); }, reduit ? 0 : 900);
   }
   function chatouiller(n) {
     if (!scene) return;
@@ -1109,20 +1245,25 @@
   function vivant() {
     var sx = 0, sy = 0, raf = 0, cta = null, activiteA = Date.now();
     function q(sel) { return scene && scene.querySelector(sel); }
-    function gare() { return scene && scene.classList.contains("tn-arrive") && !scene.classList.contains("tn-ouvert") && !scene.classList.contains("tn-sort"); }
+    function gare() { return scene && scene.classList.contains("tn-arrive") && !scene.classList.contains("tn-ouvert") && !scene.classList.contains("tn-sort") && !scene.classList.contains("tn-roule"); }
     function regarder(x, y) {
       var v = q(".tn-visage"), p = q(".tn-pupilles");
       if (!v || !p) return;
       var r = v.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.min(1, d / 70);
-      p.setAttribute("transform", "translate(" + fx(dx / d * 2.1 * k) + " " + fx(dy / d * 1.8 * k) + ")");
+      var sens = scene.classList.contains("tn-gauche") ? -1 : 1;   // dessin retourné : le regard aussi
+      p.setAttribute("transform", "translate(" + fx(sens * dx / d * 2.1 * k) + " " + fx(dy / d * 1.8 * k) + ")");
     }
     function montrer(b) {
       if (!gare() || scene.classList.contains("tn-dort")) return;
       var ep = q(".tn-epaule"), bras = q(".tn-bras-v");
       if (!ep || !bras) return;
-      var r = ep.getBoundingClientRect(), rb = b.getBoundingClientRect();
-      var tx = rb.left + rb.width / 2, ty = rb.top + rb.height / 2;
+      var rb = b.getBoundingClientRect(), tx = rb.left + rb.width / 2, ty = rb.top + rb.height / 2;
+      // il se tourne vers le bouton avant de le montrer
+      var rs = q(".tn-vehicule").getBoundingClientRect();
+      if (balade && balade.s === scene) { tourner(balade, tx < rs.left + rs.width / 2 ? -1 : 1); placerBulle(balade); }
+      var r = ep.getBoundingClientRect();
       var a = Math.atan2(ty - (r.top + r.height / 2), tx - (r.left + r.width / 2)) * 180 / Math.PI;
+      if (scene.classList.contains("tn-gauche")) { a = 180 - a; if (a > 180) a -= 360; }
       bras.style.transform = "rotate(" + fx(Math.max(-165, Math.min(35, a))) + "deg)";
       scene.classList.add("tn-montre");
       regarder(tx, ty);
@@ -1132,6 +1273,7 @@
       var bras = q(".tn-bras-v");
       if (bras) bras.style.transform = "";
       if (scene) { scene.classList.remove("tn-montre"); if (gare()) dire(BULLE); }
+      if (balade && balade.s === scene) balade.fin = Math.max(balade.fin || 0, performance.now() + 1500);
     }
     function dormir() { scene.classList.add("tn-dort"); lacher(); suivre("noel_lutin_dort"); }
     function reveil() {
@@ -1140,6 +1282,7 @@
       s.classList.add("tn-sursaut");
       setTimeout(function () { s.classList.remove("tn-sursaut"); }, 700);
       dire('Oh ! Je m\'étais assoupi… <small>Votre cadeau vous attend \u{1F381}</small>', 3200);
+      if (balade && balade.s === s) balade.fin = performance.now() + 3000;
     }
     function activite() {
       activiteA = Date.now();
@@ -1230,7 +1373,7 @@
     if (etat === "ouvert") { badge(true); return; }
     if (lire(CLE + "-plus-tard", true)) { badge(false); return; }
     var nom = force && force[2] && VEHICULES[force[2]] ? force[2] : vehiculeDeLaPage();
-    setTimeout(function () { lutin(nom); }, reduit ? 400 : (force ? 800 : CONFIG.apparitionLutin));
+    setTimeout(function () { if (!scene && !lire(CLE)) lutin(nom); }, reduit ? 400 : (force ? 800 : CONFIG.apparitionLutin));
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer); else demarrer();
 
@@ -1240,6 +1383,10 @@
     vehicule: function (nom) { if (!VEHICULES[nom]) return Object.keys(VEHICULES); if (scene) changerVehicule(nom); else lutin(nom, true); return nom; },
     _scene: function (nom) { return dessinerScene(VEHICULES[nom]()); },
     _liste: Object.keys(VEHICULES),
+    _envol: function () { if (balade && balade.etat === "pause") repartir(balade, true); },
+    _balade: function () { return balade; },
+    _xmax: function () { return xMax(250); },
+    _placerBulle: function () { if (balade) placerBulle(balade); },
     version: VERSION
   };
 })();
