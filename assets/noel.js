@@ -15,6 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
+  var VERSION = "2026-12-04a";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -1216,7 +1217,15 @@
     // ?lutin dans l'adresse : le lutin revient même si le cadeau a déjà été ouvert ;
     // ?lutin=bus (camion, tracteur...) : il arrive dans ce véhicule. Pratique pour tester.
     var force = /[?&]lutin(=([a-z]+))?(&|$)/.exec(location.search);
-    if (force) { try { localStorage.removeItem(CLE); sessionStorage.removeItem(CLE + "-plus-tard"); } catch (e) {} }
+    if (force) {
+      try { localStorage.removeItem(CLE); sessionStorage.removeItem(CLE + "-plus-tard"); } catch (e) {}
+      // confirmation visible pour le propriétaire : IP reconnue et version en ligne
+      var ok = el("div", "", "Préversion de Noël\u00a0: connexion reconnue \u2713 · lutin version " + VERSION);
+      ok.setAttribute("role", "status");
+      ok.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#14532D;color:#fff;font:600 14px/1.3 system-ui,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap";
+      document.body.appendChild(ok);
+      setTimeout(function () { ok.remove(); }, 7000);
+    }
     var etat = lire(CLE);
     if (etat === "ouvert") { badge(true); return; }
     if (lire(CLE + "-plus-tard", true)) { badge(false); return; }
@@ -1230,6 +1239,7 @@
     reset: function () { try { localStorage.removeItem(CLE); sessionStorage.removeItem(CLE + "-plus-tard"); } catch (e) {} location.reload(); },
     vehicule: function (nom) { if (!VEHICULES[nom]) return Object.keys(VEHICULES); if (scene) changerVehicule(nom); else lutin(nom, true); return nom; },
     _scene: function (nom) { return dessinerScene(VEHICULES[nom]()); },
-    _liste: Object.keys(VEHICULES)
+    _liste: Object.keys(VEHICULES),
+    version: VERSION
   };
 })();
