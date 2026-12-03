@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04c";
+  var VERSION = "2026-12-04d";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -89,24 +89,13 @@
   /* ------------------------------------------------------------------ habit de Noël : motifs */
   function svgUrl(t) { return 'url("data:image/svg+xml,' + encodeURIComponent(t) + '")'; }
   function tuile(w, h, contenu) { return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + contenu + '</svg>'; }
-  var FLOCONS = tuile(140, 140, '<g fill="none" stroke="#7C93B5" stroke-width="1.4" stroke-linecap="round" opacity=".22">' +
-    [[30, 32, 7], [100, 70, 5], [52, 112, 6]].map(function (f) {
-      var d = "";
-      for (var i = 0; i < 3; i++) { var a = i * Math.PI / 3, x = Math.cos(a) * f[2], y = Math.sin(a) * f[2]; d += "M" + (f[0] - x).toFixed(1) + " " + (f[1] - y).toFixed(1) + "L" + (f[0] + x).toFixed(1) + " " + (f[1] + y).toFixed(1); }
-      return '<path d="' + d + '"/>';
-    }).join("") + '</g>');
   function etoilesTuile(pts) {
     return tuile(180, 130, pts.map(function (e) { return e[3] ? '<path transform="translate(' + e[0] + ' ' + e[1] + ') scale(' + e[2] + ')" d="M0 -4l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" fill="#FDE68A"/>' : '<circle cx="' + e[0] + '" cy="' + e[1] + '" r="' + e[2] + '" fill="#fff"/>'; }).join(""));
   }
-  var ETOILES_A = etoilesTuile([[12, 18, 1.3], [58, 40, 1], [96, 12, 1.6], [140, 30, 1.1], [30, 74, 1], [118, 82, 1.4], [164, 104, 1], [72, 112, 1.2], [150, 64, 1, 1]]);
-  var ETOILES_B = etoilesTuile([[36, 26, 1.1, 1], [84, 60, .9, 1], [128, 14, 1.2], [8, 98, 1.3, 1], [170, 76, 1], [104, 120, 1.1, 1], [50, 8, 1]]);
-  var SAPINS = tuile(260, 64, [[24, 1], [70, .75], [118, 1.15], [176, .85], [226, 1]].map(function (t) {
-    var x = t[0], k = t[1];
-    return '<g transform="translate(' + x + ' 64) scale(' + k + ')"><path d="M0 -52 L14 -26 L7 -26 L18 -8 L9 -8 L20 6 L-20 6 L-9 -8 L-18 -8 L-7 -26 L-14 -26 Z" fill="#0B3B2E"/>' +
-      '<path d="M0 -52 L5 -42 L-5 -42 Z M-7 -26 L-3 -22 L0 -26 L4 -22 L7 -26 Z M-9 -8 L-5 -4 L0 -8 L5 -4 L9 -8 Z" fill="#fff" opacity=".85"/></g>';
-  }).join("") + '<rect y="58" width="260" height="6" fill="#fff" opacity=".85"/>');
-  var FOND_NOEL = "radial-gradient(80% 55% at 50% -10%,rgba(220,38,38,.08),transparent 60%),radial-gradient(70% 50% at 100% 100%,rgba(22,163,74,.09),transparent 60%)," + svgUrl(FLOCONS) + " 0 0/140px 140px";
-  var CIEL_NOEL = svgUrl(SAPINS) + " repeat-x left bottom/260px 64px," + svgUrl(ETOILES_A) + " 0 0/180px 130px," +
+  var ETOILES_A = etoilesTuile([[12, 18, 1.1], [96, 12, 1.3], [140, 40, .9], [44, 80, .9], [122, 96, 1.1]]);
+  var ETOILES_B = etoilesTuile([[60, 30, 1], [160, 70, .9], [20, 110, 1]]);
+  var FOND_NOEL = "radial-gradient(80% 55% at 50% -10%,rgba(220,38,38,.07),transparent 60%),radial-gradient(70% 50% at 100% 100%,rgba(22,163,74,.07),transparent 60%)";
+  var CIEL_NOEL = svgUrl(ETOILES_A) + " 0 0/180px 130px," +
     "radial-gradient(55% 45% at 18% 6%,rgba(52,211,153,.32),transparent 70%),radial-gradient(45% 40% at 88% 0%,rgba(239,68,68,.40),transparent 70%),linear-gradient(165deg,#0A1633 0%,#14204C 48%,#0D2B3A 100%)";
   var NOEUD = '<svg class="tn-noeud" viewBox="0 0 44 38" aria-hidden="true"><path d="M22 20 C12 4 0 8 6 18 C9 22 16 22 22 20 Z" fill="#DC2626" stroke="#991B1B" stroke-width="1"/><path d="M22 20 C32 4 44 8 38 18 C35 22 28 22 22 20 Z" fill="#DC2626" stroke="#991B1B" stroke-width="1"/><path d="M20 21 L13 36 L18 33 L21 37 Z M24 21 L31 36 L26 33 L23 37 Z" fill="#B91C1C"/><circle cx="22" cy="20" r="4.5" fill="#F5B942" stroke="#B7791F"/></svg>';
 
@@ -137,7 +126,7 @@
     ".tn-vole .tn-ombre,.tn-vole .tn-poudre{opacity:0}",
     ".tn-echelle{position:absolute;inset:0;transform-origin:0 100%}",
     "@media (min-width:1280px){.tn-echelle{transform:scale(1.12)}}",
-    "@media (max-width:768px){.tn-lutin{bottom:calc(78px + env(safe-area-inset-bottom));left:4px}.tn-echelle{transform:scale(.74)}}",
+    "@media (max-width:768px){.tn-lutin{bottom:var(--tn-bas,calc(78px + env(safe-area-inset-bottom)));left:4px}.tn-echelle{transform:scale(.74)}}",
     ".tn-scene{position:absolute;inset:0;border:0;background:none;padding:0;margin:0;cursor:pointer;pointer-events:none;transform-origin:50% 75%;-webkit-tap-highlight-color:transparent;font:inherit}",
     ".tn-scene:focus-visible{outline:3px solid #F5B942;outline-offset:4px;border-radius:14px}",
     ".tn-scene svg{width:100%;height:100%;overflow:visible;display:block}",
@@ -298,12 +287,17 @@
     ".tn-fond{position:fixed;inset:0;z-index:-1;pointer-events:none;background:" + FOND_NOEL + "}",
     ".tn-ciel{position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;background:" + CIEL_NOEL + "}",
     ".tn-ciel::after{content:'';position:absolute;inset:0;background:" + svgUrl(ETOILES_B) + " 40px 20px/180px 130px;animation:tn-scintille 2.8s ease-in-out infinite alternate}",
-    "@keyframes tn-scintille{from{opacity:.15}to{opacity:1}}",
+    "@keyframes tn-scintille{from{opacity:.1}to{opacity:.7}}",
     ".veh-card,.card{position:relative}",
     ".tn-noeud{position:absolute;top:-13px;right:-7px;width:44px;height:38px;pointer-events:none;transform:rotate(14deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.2));z-index:2}",
     ".tn-peau{position:relative;isolation:isolate}",
     ".tn-peau::before{content:'';position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#E53935 0%,#B91C1C 100%);box-shadow:inset 0 0 0 2px rgba(253,230,138,.8),inset 0 -3px 0 rgba(0,0,0,.18);clip-path:inset(0 var(--tn-d,0px) 0 0)}",
     ".tn-peau:hover::before{background:linear-gradient(180deg,#EF4444 0%,#C81E1E 100%)}",
+    /* mobile : bandeau rouge de l'offre, posé sur le bouton collant du bas */
+    ".tn-bandeau{position:fixed;left:0;right:0;bottom:0;z-index:81;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:8px 14px;border:0;border-radius:14px 14px 0 0;background:linear-gradient(90deg,#B91C1C,#DC2626 55%,#B91C1C);color:#fff;font:700 13px/1.2 " + POLICE + ";text-align:left;cursor:pointer;box-shadow:0 -6px 16px rgba(127,29,29,.3);-webkit-tap-highlight-color:transparent}",
+    ".tn-bandeau .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".tn-bandeau b{color:#FDE68A}",
+    ".tn-bandeau .cd{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap;background:rgba(0,0,0,.22);border-radius:7px;padding:4px 7px;font-weight:800}",
     /* rideau : la page de Noël tirée par le lutin, comme un curseur avant/après */
     ".tn-rideau{position:fixed;top:0;bottom:0;left:0;width:3px;z-index:149;pointer-events:none;background:linear-gradient(180deg,#FFF7D1,#F5B942 40%,#FDE68A);box-shadow:0 0 14px 3px rgba(245,185,66,.65),8px 0 22px rgba(15,23,42,.25)}",
     ".tn-corde{position:fixed;left:0;top:0;width:100px;height:3px;z-index:149;pointer-events:none;background:#92400E;border-radius:2px;transform-origin:0 50%}",
@@ -371,7 +365,8 @@
     }
 
     /* --- la neige qui tient : un profil de hauteurs (une colonne tous les 5 px) par élément */
-    var tas = [], bouffees = [], etoiles = [];
+    var tas = [], bouffees = [], etoiles = [], defile = -1e9;
+    window.addEventListener("scroll", function () { defile = performance.now(); }, { passive: true, capture: true });
     semerEtoiles = function (x, y) {
       for (var i = 0; i < 2; i++) etoiles.push({ x: x + (Math.random() - .5) * 12, y: y + (Math.random() - .5) * 10, vx: (Math.random() - .5) * 40,
         vy: 8 + Math.random() * 30, r: 1.6 + Math.random() * 2.6, vie: .9 + Math.random() * .6, c: Math.random() < .55 ? "#FCD34D" : "#ffffff" });
@@ -379,7 +374,7 @@
     function listerTas() {
       var garde = [];
       [].forEach.call(document.querySelectorAll(SEL_TAS), function (e) {
-        if (garde.length >= 60 || e.closest(".tn-lutin, .tn-voile, .tn-badge, .msheet, .nav, .modal-overlay, .tn-promo")) return;
+        if (garde.length >= 60 || e.closest(".tn-lutin, .tn-voile, .tn-badge, .msheet, .nav, .modal-overlay, .tn-promo") || (leBandeau && e.closest(".sticky-cta"))) return;
         var w = e.offsetWidth;
         if (w < 40) return;
         var n = Math.max(6, Math.round(w / 5)), ancien = null;
@@ -449,8 +444,10 @@
       vent += (cibleVent - vent) * dt * .6;
       ctx.clearRect(0, 0, W, H);
 
-      // éléments enneigés visibles à l'écran (et pas recouverts par un menu ou une fenêtre)
-      var verifier = image0 % 20 === 1, visibles = [];
+      // éléments enneigés visibles à l'écran (et pas recouverts par un menu ou une fenêtre) ;
+      // pendant un défilement, les tas disparaissent (sinon ils traînent derrière la page) et reviennent en fondu
+      var calme = now - defile > 280, fondu = calme ? Math.min(1, (now - defile - 280) / 300) : 0;
+      var verifier = image0 % 20 === 1 || (calme && fondu < .1), visibles = [];
       for (var j = 0; j < tas.length; j++) {
         var T = tas[j], r = T.el.getBoundingClientRect();
         if (!r.width || r.top < -10 || r.top > H + 10) { T.r = null; continue; }
@@ -459,7 +456,7 @@
           var dessus = document.elementFromPoint(Math.min(W - 1, Math.max(0, r.left + r.width / 2)), r.top + 3);
           T.couvert = !dessus || !(dessus === T.el || T.el.contains(dessus));
         }
-        if (!T.couvert) visibles.push(T);
+        if (!T.couvert && calme) visibles.push(T);
       }
 
       for (var i = 0; i < flocons.length; i++) {
@@ -494,7 +491,7 @@
       ctx.globalAlpha = 1;
 
       // tas de neige : croissance douce, lissage, plafond en dôme, dessin
-      ctx.fillStyle = "#fff"; ctx.strokeStyle = "rgba(100,116,139,.55)"; ctx.lineWidth = 1;
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "rgba(100,116,139,.55)"; ctx.lineWidth = 1; ctx.globalAlpha = fondu;
       for (j = 0; j < visibles.length; j++) {
         var Tv = visibles[j], h = Tv.h, n = Tv.n, cap = Tv.cap;
         h[(Math.random() * (n + 1)) | 0] += .35 * (dt * 60);
@@ -510,6 +507,7 @@
         for (m = 0; m <= n; m++) { if (h[m] < .4) continue; ctx.moveTo(rr.left + m * pas - pas / 2, rr.top - (m ? h[m - 1] : h[m])); ctx.lineTo(rr.left + m * pas + pas / 2, rr.top - (m < n ? h[m + 1] : h[m])); }
         ctx.stroke();
       }
+      ctx.globalAlpha = 1;
 
       // neige balayée par la souris
       if (bouffees.length) {
@@ -631,7 +629,7 @@
   // Tout ce qui est « Noël » n'est visible qu'à gauche de la ligne dorée (clip-path : aucun décalage).
   var R = null;
   function preparerRideau() {
-    var calques = [].slice.call(document.querySelectorAll(".tn-fond, .tn-ciel, .tn-cap, .tn-guirlande, .tn-bonnet, .tn-promo, .tn-sceau, .tn-neige")).concat(noeuds);
+    var calques = [].slice.call(document.querySelectorAll(".tn-fond, .tn-ciel, .tn-cap, .tn-guirlande, .tn-bonnet, .tn-promo, .tn-sceau, .tn-neige, .tn-bandeau")).concat(noeuds);
     var ligne = el("div", "tn-rideau"), corde = el("div", "tn-corde");
     ligne.setAttribute("aria-hidden", "true"); corde.setAttribute("aria-hidden", "true");
     document.body.appendChild(ligne); document.body.appendChild(corde);
@@ -1093,6 +1091,7 @@
     if (c) c.textContent = (r.j ? r.j + " j " : "") + deux(r.h) + ":" + deux(r.m) + ":" + deux(r.s);
   }
   function badge(ouvert) {
+    if (leBandeau) return;   // sur mobile, le bandeau rouge joue ce rôle
     if (leBadge) { leBadge.innerHTML = contenuBadge(ouvert); majBadge(reste()); return; }
     leBadge = el("button", "tn-badge");
     leBadge.type = "button";
@@ -1107,6 +1106,29 @@
     });
     document.body.appendChild(leBadge);
     setTimeout(function () { leBadge.classList.add("tn-vu"); }, 60);
+  }
+
+  var leBandeau = null;
+  function bandeauMobile() {
+    if (!window.matchMedia("(max-width: 768px)").matches) return;
+    var sticky = document.querySelector(".sticky-cta"), h = 0;
+    if (sticky && getComputedStyle(sticky).display !== "none") h = sticky.offsetHeight;
+    var b = el("button", "tn-bandeau", '<span class="t"><span aria-hidden="true">\u{1F381}</span> <b>' + CONFIG.montant + ' offerts</b> · tous les contrats</span><span class="cd"></span>');
+    b.type = "button";
+    b.setAttribute("aria-label", "Offre de Noël\u00a0: " + CONFIG.montant + " offerts sur tous les contrats jusqu'au 25 décembre inclus. Voir le détail");
+    b.style.bottom = h + "px";
+    document.body.appendChild(b);
+    leBandeau = b;
+    // le lutin roule juste au-dessus du bandeau
+    document.documentElement.style.setProperty("--tn-bas", (h + b.offsetHeight + 6) + "px");
+    var cd = b.querySelector(".cd");
+    chaqueSeconde(function (r) { cd.textContent = (r.j ? r.j + "\u00a0j " : "") + deux(r.h) + ":" + deux(r.m) + ":" + deux(r.s); });
+    b.addEventListener("click", function () {
+      if (!lire(CLE)) { ecrire(CLE, "ouvert"); suivre("noel_cadeau_ouvert", { origine: "bandeau" }); }
+      var r = b.getBoundingClientRect();
+      confettis(r.left + r.width / 2, r.top, 80);
+      ouvrirCarte();
+    });
   }
 
   /* ------------------------------------------------------------------ le lutin au volant, en balade */
@@ -1181,7 +1203,8 @@
     s.classList.remove("tn-arrive", "tn-salue");
     s.classList.add("tn-roule");
     tourner(B, c < B.x ? -1 : 1);
-    var haut = innerHeight - 150 * k - (innerWidth <= 768 ? 78 : 10) - 90;
+    var bas = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tn-bas")) || (innerWidth <= 768 ? 78 : 10);
+    var haut = innerHeight - 150 * k - bas - 90;
     if (semerEtoiles && haut > 160 && (envol || Math.random() < (mobile ? .2 : .32))) {
       B.etat = "vol"; B.p = 0; B.x0 = B.x; B.x1 = c;
       B.h = haut * (.55 + Math.random() * .4);
@@ -1284,7 +1307,8 @@
     // la souris s'approche : il s'arrête pour qu'on puisse cliquer sur le cadeau
     s.addEventListener("pointerover", function () {
       B.survol = true;
-      if (B.etat === "route") escale(B, performance.now());
+      // il ne s'arrête que s'il est entièrement à l'écran (pas à moitié dehors en entrant)
+      if (B.etat === "route" && B.x >= 0 && B.x <= xMax(250)) escale(B, performance.now());
     });
     s.addEventListener("pointerout", function (e) {
       if (e.relatedTarget && s.contains(e.relatedTarget)) return;
@@ -1471,8 +1495,10 @@
   /* ------------------------------------------------------------------ démarrage */
   function demarrer() {
     decor();
+    var finie = Date.now() >= CONFIG.finOffre;
+    if (!finie) bandeauMobile();
     neige();
-    if (Date.now() >= CONFIG.finOffre) return;   // après Noël : la neige seule
+    if (finie) return;   // après Noël : la neige seule
     promoAccueil();
     habiller();
     vivant();
