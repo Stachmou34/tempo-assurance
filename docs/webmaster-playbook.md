@@ -641,6 +641,15 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (allègement)** : retour du propriétaire, « trop chargé ». Retirés : les flocons fixes du fond de page
+  et les sapins du bandeau ; étoiles du ciel réduites à quelques points. **Mobile** : bandeau rouge « 5 € offerts ·
+  tous les contrats » avec compte à rebours, posé sur le bouton collant du bas (élément fixe ajouté, rien ne bouge),
+  qui ouvre la carte cadeau et remplace le badge ; le lutin roule au-dessus (`--tn-bas`). **Tas de neige** : ils
+  « traînaient » derrière la page pendant le défilement (le canvas fixe a une image de retard sur le scroll) ; ils
+  sont maintenant masqués pendant le défilement et reviennent en fondu 0,3 s après (mesuré : pixels de tas au repos,
+  zéro pendant, de retour après). Le lutin ne s'arrête plus au survol de la souris s'il est à moitié hors de l'écran.
+  Version `2026-12-04d`.
+
 - **04/12/2026 (suite)** : **le lutin tire la page de Noël** (idée du propriétaire : un curseur avant/après animé).
   À la première page de chaque visite, la page s'affiche normale ; le lutin entre à gauche et traverse tout l'écran
   en tirant une ligne dorée (corde accrochée à son pare-chocs arrière, étoiles qui tombent le long de la ligne) :
