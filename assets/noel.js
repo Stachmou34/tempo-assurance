@@ -1,9 +1,12 @@
 /* Noël 2026 sur tempo-assurance.com
-   - neige qui tombe sur les pages (canvas, ne bloque aucun clic, s'arrête quand l'onglet est caché) ;
-   - neige qui pend sous l'en-tête et bonnet de Noël sur le logo ;
-   - un lutin arrive en tirant un cadeau sur sa luge ; au clic, le cadeau s'ouvre (confettis)
-     et une carte annonce « 5 € offerts » avec le code ;
-   - le cadeau ouvert reste accessible sur tout le site par un petit badge.
+   - neige qui tombe sur les pages et qui tient sur les boutons et les cartes (la souris la balaie) ;
+   - neige et guirlande lumineuse sous l'en-tête, bonnet de Noël sur le logo ;
+   - un lutin arrive au volant du véhicule de la page (voiture, utilitaire, camping-car, camion, bus,
+     tracteur, quad, scooter, remorque, caravane, voiturette) avec un cadeau ; il est vivant : ses yeux
+     suivent la souris, il montre du doigt les boutons de devis, s'endort si on ne bouge plus, rit quand
+     on le chatouille et fait un salto au triple clic ;
+   - au clic sur le cadeau : confettis, carte « 5 € offerts » avec compte à rebours jusqu'au 25/12 ;
+   - sur l'accueil : ticket avec compte à rebours et sceau « 5 € offerts » sur le simulateur.
    Chargé par site.js pendant les fêtes. Préversion : le .htaccess ne sert ce fichier qu'à l'IP du
    propriétaire, les autres visiteurs reçoivent noel-vide.js.
    Tout est en position fixe ou absolue : aucun décalage de mise en page (CLS). */
@@ -19,17 +22,19 @@
     finOffre: Date.UTC(2026, 11, 25, 23, 0, 0),
     montant: "5 €",
     apparitionLutin: 2500,                // délai avant l'arrivée du lutin (ms)
+    dodo: 20000,                          // le lutin s'endort après 20 s sans activité
     lienDevis: "/devis-ou-souscription.html",
-    email: "contact@matemporaire.com",
-    // Conditions fixées par le propriétaire le 03/12/2026 : sans code, tous les contrats, jusqu'à Noël.
+    // Conditions fixées par le propriétaire le 03/12/2026 : sans code, tous les contrats,
+    // jusqu'à Noël, 5 € déduits au paiement.
     conditionsValidees: true,
-    conditions: "Offre de Noël : 5 € offerts sur chaque contrat d'assurance temporaire souscrit sur " +
-      "tempo-assurance.com jusqu'au 25 décembre 2026 inclus. Sans code, rien à saisir."
+    conditions: "Offre de Noël : 5 € déduits au paiement de chaque contrat d'assurance temporaire " +
+      "souscrit sur tempo-assurance.com jusqu'au 25 décembre 2026 inclus. Sans code, rien à saisir."
   };
   if (new Date() >= CONFIG.fin) return;
 
   var reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var mobile = window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
+  var survol = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var CLE = "tempo-noel-2026";
 
   function lire(k, session) { try { return (session ? sessionStorage : localStorage).getItem(k); } catch (e) { return null; } }
@@ -81,6 +86,7 @@
   }
 
   /* ------------------------------------------------------------------ styles */
+  var POLICE = "system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
   var css = [
     ".tn-neige,.tn-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}",
     ".tn-invisible{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
@@ -98,85 +104,114 @@
     ".tn-bonnet{position:absolute;left:-6px;top:-9px;width:40px;height:auto;pointer-events:none;transform:rotate(-24deg);z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.28))}",
     "@media (max-width:959.9px){.tn-bonnet{width:30px;left:-5px;top:-11px}}",
 
-    /* scène du lutin */
-    ".tn-lutin{position:fixed;left:10px;bottom:10px;z-index:150;width:250px;height:150px;transform:translateX(-320px);pointer-events:none}",
-    ".tn-lutin.tn-entre{animation:tn-entree 4.6s cubic-bezier(.33,.05,.3,1) forwards}",
+    /* scène du lutin : conteneur, entrée, sortie */
+    ".tn-lutin{position:fixed;left:10px;bottom:10px;z-index:150;width:250px;height:150px;transform:translateX(-330px);pointer-events:none}",
+    ".tn-lutin.tn-entre{animation:tn-entree 4.4s cubic-bezier(.25,.1,.25,1) forwards}",
+    ".tn-lutin.tn-entre-vite{animation:tn-entree 2.6s cubic-bezier(.25,.1,.25,1) forwards}",
     ".tn-lutin.tn-pose{transform:none}",
-    ".tn-lutin.tn-sort{animation:tn-sortie 2.4s ease-in forwards}",
-    "@keyframes tn-entree{from{transform:translateX(-320px)}to{transform:translateX(0)}}",
-    "@keyframes tn-sortie{from{transform:translateX(0)}to{transform:translateX(-340px)}}",
+    ".tn-lutin.tn-sort{animation:tn-sortie 2.2s cubic-bezier(.5,0,.9,.6) forwards}",
+    ".tn-lutin.tn-sort-vite{animation-duration:1.2s}",
+    "@keyframes tn-entree{from{transform:translateX(-330px)}to{transform:translateX(0)}}",
+    "@keyframes tn-sortie{from{transform:translateX(0)}to{transform:translateX(-360px)}}",
     ".tn-echelle{position:absolute;inset:0;transform-origin:0 100%}",
+    "@media (min-width:1280px){.tn-echelle{transform:scale(1.12)}}",
     "@media (max-width:768px){.tn-lutin{bottom:calc(78px + env(safe-area-inset-bottom));left:4px}.tn-echelle{transform:scale(.74)}}",
     ".tn-scene{position:absolute;inset:0;border:0;background:none;padding:0;margin:0;cursor:pointer;pointer-events:none;-webkit-tap-highlight-color:transparent;font:inherit}",
     ".tn-scene:focus-visible{outline:3px solid #F5B942;outline-offset:4px;border-radius:14px}",
     ".tn-scene svg{width:100%;height:100%;overflow:visible;display:block}",
     ".tn-scene svg *{pointer-events:visiblePainted}",
-    ".tn-scene .tn-poudre,.tn-scene .tn-etincelle{pointer-events:none}",
-    "@media (min-width:1280px){.tn-echelle{transform:scale(1.12)}}",
+    ".tn-scene .tn-vitre,.tn-scene .tn-vitre *,.tn-scene .tn-ombre,.tn-scene .tn-poudre,.tn-scene .tn-fumee,.tn-scene .tn-etincelle,.tn-scene .tn-faisceau,.tn-scene .tn-zzz,.tn-scene .tn-zzz *{pointer-events:none}",
     ".tn-sens{transform-box:view-box;transform-origin:125px 75px}",
     ".tn-sort .tn-sens{transform:scaleX(-1)}",
 
-    /* mouvements du lutin (transform-origin en unités du dessin) */
-    ".tn-jambe-a,.tn-jambe-b{transform-box:view-box}",
-    ".tn-jambe-a{transform-origin:177px 104px}.tn-jambe-b{transform-origin:167px 104px}",
-    ".tn-marche .tn-jambe-a{animation:tn-pas .42s ease-in-out infinite alternate}",
-    ".tn-marche .tn-jambe-b{animation:tn-pas .42s ease-in-out infinite alternate-reverse}",
-    "@keyframes tn-pas{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}",
-    ".tn-haut{transform-box:view-box;transform-origin:172px 104px}",
-    ".tn-marche .tn-haut{animation:tn-balance .42s ease-in-out infinite alternate}",
-    "@keyframes tn-balance{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-3px) rotate(1deg)}}",
-    ".tn-bras-a{transform-box:view-box;transform-origin:183px 73px}",
-    ".tn-marche .tn-bras-a{animation:tn-bras .42s ease-in-out infinite alternate}",
-    "@keyframes tn-bras{from{transform:rotate(-26deg)}to{transform:rotate(18deg)}}",
-    ".tn-arrive .tn-bras-a{animation:tn-salut 1.1s ease-in-out 3}",
-    "@keyframes tn-salut{0%,100%{transform:rotate(0)}25%,75%{transform:rotate(-150deg)}50%{transform:rotate(-125deg)}}",
-    ".tn-pompon{transform-box:view-box;transform-origin:147px 19px;animation:tn-pompon 1.6s ease-in-out infinite alternate}",
-    "@keyframes tn-pompon{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}",
-    ".tn-oeil{transform-box:fill-box;transform-origin:center;animation:tn-cligne 4.2s infinite}",
-    "@keyframes tn-cligne{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}",
-    ".tn-luge{transform-box:view-box;transform-origin:60px 134px}",
-    ".tn-marche .tn-luge{animation:tn-glisse .84s ease-in-out infinite}",
-    "@keyframes tn-glisse{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.5px) rotate(-1.2deg)}}",
-    ".tn-poudre{opacity:0}",
-    ".tn-marche .tn-poudre{animation:tn-poudre .84s ease-out infinite}",
-    ".tn-marche .tn-poudre.p2{animation-delay:.28s}.tn-marche .tn-poudre.p3{animation-delay:.56s}",
-    "@keyframes tn-poudre{0%{opacity:.9;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(-16px,-10px) scale(1.4)}}",
-    ".tn-poudre{transform-box:fill-box;transform-origin:center}",
+    /* véhicule : roues, suspension, fumée, neige soulevée, phares */
+    ".tn-roue{transform-box:fill-box;transform-origin:center}",
+    ".tn-roule .tn-roue{animation:tn-roue .42s linear infinite}",
+    "@keyframes tn-roue{to{transform:rotate(360deg)}}",
+    ".tn-roule .tn-caisse{animation:tn-cahot .3s ease-in-out infinite alternate}",
+    "@keyframes tn-cahot{from{transform:translateY(0)}to{transform:translateY(-1.8px)}}",
+    ".tn-arrive .tn-caisse{animation:tn-ralenti .16s ease-in-out infinite alternate}",
+    "@keyframes tn-ralenti{to{transform:translateY(-.6px)}}",
+    ".tn-dort .tn-caisse,.tn-ouvert .tn-caisse{animation:none}",
+    ".tn-fumee{opacity:0;transform-box:fill-box;transform-origin:center}",
+    ".tn-roule .tn-fumee,.tn-arrive:not(.tn-dort) .tn-fumee{animation:tn-fumee 1.3s ease-out infinite}",
+    ".tn-fumee.f2{animation-delay:.43s !important}.tn-fumee.f3{animation-delay:.86s !important}",
+    "@keyframes tn-fumee{0%{opacity:.75;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(-16px,-9px) scale(1.9)}}",
+    ".tn-fumee-haut .tn-fumee{animation-name:tn-fumee-h !important}",
+    "@keyframes tn-fumee-h{0%{opacity:.75;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(-7px,-20px) scale(2)}}",
+    ".tn-poudre{opacity:0;transform-box:fill-box;transform-origin:center}",
+    ".tn-roule .tn-poudre{animation:tn-poudre .5s ease-out infinite}",
+    ".tn-roule .tn-poudre.p2{animation-delay:.17s}.tn-roule .tn-poudre.p3{animation-delay:.34s}",
+    "@keyframes tn-poudre{0%{opacity:.95;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(-18px,-12px) scale(1.5)}}",
+    ".tn-faisceau{opacity:.32}",
+    ".tn-arrive .tn-faisceau{animation:tn-appel .22s ease-in-out .2s 4 alternate}",
+    "@keyframes tn-appel{to{opacity:.85}}",
+    ".tn-dort .tn-faisceau{opacity:.08}",
+
+    /* le lutin vivant */
+    ".tn-paupieres{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:tn-cligne 4.6s infinite}",
+    "@keyframes tn-cligne{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}",
+    ".tn-dort .tn-paupieres{animation:none;transform:scaleY(1)}",
+    ".tn-pompon{animation:tn-pompon 1.6s ease-in-out infinite alternate}",
+    ".tn-roule .tn-pompon{animation-duration:.4s}",
+    ".tn-dort .tn-pompon{animation:none;transform:rotate(14deg)}",
+    "@keyframes tn-pompon{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}",
+    ".tn-rire{opacity:0}.tn-rit .tn-rire{opacity:1}.tn-rit .tn-sourire{opacity:0}",
+    ".tn-tete-g{transform-box:fill-box;transform-origin:50% 100%}",
+    ".tn-rit .tn-tete-g{animation:tn-hihi .14s ease-in-out 6 alternate}",
+    "@keyframes tn-hihi{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-1px)}}",
+    ".tn-dort .tn-tete-g{transform:rotate(8deg) translateY(1.5px)}",
+    ".tn-elfe{transform-box:fill-box;transform-origin:50% 100%}",
+    ".tn-sursaut .tn-elfe{animation:tn-sursaut .5s cubic-bezier(.3,1.6,.5,1)}",
+    "@keyframes tn-sursaut{40%{transform:translateY(-7px)}}",
+    ".tn-ouvert .tn-elfe{animation:tn-sursaut .6s cubic-bezier(.3,1.6,.5,1) .2s 2}",
+    ".tn-zzz text{opacity:0}",
+    ".tn-dort .tn-zzz text{animation:tn-z 2.6s ease-in-out infinite}",
+    ".tn-dort .tn-zzz text:nth-child(2){animation-delay:.7s}.tn-dort .tn-zzz text:nth-child(3){animation-delay:1.4s}",
+    "@keyframes tn-z{0%{opacity:0;transform:translate(0,4px)}30%{opacity:1}100%{opacity:0;transform:translate(7px,-9px)}}",
+    ".tn-bras-v{transform:rotate(var(--repos,0deg));transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .2s}",
+    ".tn-bras-cache .tn-bras-v{opacity:0}",
+    ".tn-bras-cache.tn-montre .tn-bras-v,.tn-bras-cache.tn-salue .tn-bras-v{opacity:1}",
+    ".tn-salue .tn-bras-v{animation:tn-salut .45s ease-in-out 4 alternate}",
+    "@keyframes tn-salut{from{transform:rotate(-70deg)}to{transform:rotate(-120deg)}}",
+    ".tn-vehicule{transform-box:fill-box;transform-origin:50% 60%}",
+    ".tn-salto .tn-vehicule{animation:tn-salto 1.1s cubic-bezier(.35,.1,.35,1)}",
+    "@keyframes tn-salto{0%{transform:none}12%{transform:translateY(3px) scaleY(.9)}50%{transform:translateY(-78px) rotate(-200deg)}82%{transform:translateY(0) rotate(-360deg)}90%{transform:translateY(2px) rotate(-360deg) scaleY(.93)}100%{transform:rotate(-360deg)}}",
+
+    /* cadeau */
     ".tn-halo{opacity:0;transform-box:fill-box;transform-origin:center}",
     ".tn-arrive .tn-halo{animation:tn-halo 1.8s ease-in-out infinite}",
+    ".tn-ouvert .tn-halo{animation:none;opacity:0}",
     "@keyframes tn-halo{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:.85;transform:scale(1.08)}}",
-    ".tn-cadeau{transform-box:view-box;transform-origin:56px 118px}",
+    ".tn-cadeau{transform-box:fill-box;transform-origin:50% 100%}",
     ".tn-arrive .tn-cadeau{animation:tn-tremble 2.6s ease-in-out 1s infinite}",
     "@keyframes tn-tremble{0%,82%,100%{transform:rotate(0)}85%{transform:rotate(-5deg)}88%{transform:rotate(5deg)}91%{transform:rotate(-4deg)}94%{transform:rotate(3deg)}}",
-    ".tn-scene:hover .tn-cadeau{animation:tn-tremble .9s ease-in-out infinite}",
     ".tn-etincelle{opacity:0;transform-box:fill-box;transform-origin:center}",
     ".tn-arrive .tn-etincelle{animation:tn-etincelle 2.2s ease-in-out infinite}",
     ".tn-arrive .tn-etincelle.e2{animation-delay:.7s}.tn-arrive .tn-etincelle.e3{animation-delay:1.4s}",
     "@keyframes tn-etincelle{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}",
-    ".tn-couvercle{transform-box:view-box;transform-origin:56px 80px;transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .9s}",
+    ".tn-couvercle{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .9s}",
     ".tn-ouvert .tn-couvercle{transform:translate(-26px,-70px) rotate(-38deg);opacity:0}",
     ".tn-ouvert .tn-cadeau{animation:tn-secoue .35s linear}",
     "@keyframes tn-secoue{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}",
-    ".tn-ouvert .tn-haut{animation:tn-saut .6s ease-out .25s}",
-    "@keyframes tn-saut{0%,100%{transform:translateY(0)}45%{transform:translateY(-14px)}}",
 
     /* bulle */
-    ".tn-bulle-zone{position:absolute;left:118px;bottom:150px}",
-    ".tn-bulle{position:relative;display:block;width:max-content;max-width:190px;cursor:pointer;background:#fff;color:#0F172A;border-radius:14px;padding:8px 12px;font:700 13.5px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;box-shadow:0 10px 30px rgba(15,23,42,.25);border:2px solid #F5B942;opacity:0;transform:translateY(8px) scale(.9);transform-origin:20% 100%;transition:opacity .35s,transform .35s cubic-bezier(.3,1.6,.5,1);text-align:left}",
+    ".tn-bulle-zone{position:absolute;left:80px;bottom:114px}",
+    ".tn-bulle{position:relative;display:block;width:max-content;height:56px;box-sizing:border-box;white-space:nowrap;cursor:pointer;background:#fff;color:#0F172A;border-radius:14px;padding:8px 12px;font:700 13.5px/1.3 " + POLICE + ";box-shadow:0 10px 30px rgba(15,23,42,.25);border:2px solid #F5B942;opacity:0;transform:translateY(8px) scale(.9);transform-origin:20% 100%;transition:opacity .35s,transform .35s cubic-bezier(.3,1.6,.5,1);text-align:left}",
     ".tn-bulle::after{content:'';position:absolute;left:34px;bottom:-9px;width:14px;height:14px;background:#fff;border-right:2px solid #F5B942;border-bottom:2px solid #F5B942;transform:rotate(45deg)}",
-    ".tn-bulle small{display:block;font-weight:600;color:#B45309;font-size:12px;margin-top:2px}",
+    ".tn-bulle small{display:block;font-weight:600;color:#B45309;font-size:12px;line-height:16px;margin-top:2px}",
     ".tn-arrive .tn-bulle{opacity:1;transform:none;pointer-events:auto}",
-    ".tn-ouvert .tn-bulle{opacity:0}",
-    ".tn-fermer{position:absolute;right:-13px;top:-13px;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid #CBD5E1;background:#fff;color:#334155;font:700 16px/1 system-ui,sans-serif;cursor:pointer;pointer-events:auto;opacity:0;transition:opacity .3s;box-shadow:0 4px 12px rgba(15,23,42,.18)}",
+    ".tn-ouvert .tn-bulle,.tn-dort .tn-bulle,.tn-sort .tn-bulle{opacity:0;pointer-events:none}",
+    ".tn-fermer{position:absolute;left:-13px;top:-13px;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid #CBD5E1;background:#fff;color:#334155;font:700 16px/1 system-ui,sans-serif;cursor:pointer;pointer-events:auto;opacity:0;transition:opacity .3s;box-shadow:0 4px 12px rgba(15,23,42,.18)}",
     ".tn-arrive .tn-fermer{opacity:1}",
-    ".tn-ouvert .tn-fermer{display:none}",
-    "@media (max-width:768px){.tn-fermer{width:38px;height:38px;right:-17px;top:-17px}}",
+    ".tn-ouvert .tn-fermer,.tn-sort .tn-fermer{display:none}",
+    "@media (max-width:768px){.tn-fermer{width:38px;height:38px;left:-17px;top:-17px}}",
 
     /* carte du cadeau */
     ".tn-voile{position:fixed;inset:0;z-index:450;background:rgba(7,11,20,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .35s}",
     ".tn-voile.tn-vu{opacity:1}",
     ".tn-voile[hidden]{display:none}",
-    ".tn-carte{position:relative;overflow-x:hidden;overflow-y:auto;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);width:100%;max-width:420px;border-radius:24px;padding:34px 26px 22px;color:#fff;text-align:center;background:radial-gradient(120% 90% at 80% 0%,#2563EB 0%,#16265c 45%,#0B1226 80%);border:2px solid rgba(245,185,66,.85);box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 0 6px rgba(245,185,66,.12);transform:scale(.6) translateY(30px);transition:transform .6s cubic-bezier(.2,1.5,.4,1);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}",
+    ".tn-carte{position:relative;overflow-x:hidden;overflow-y:auto;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);width:100%;max-width:420px;border-radius:24px;padding:34px 26px 22px;color:#fff;text-align:center;background:radial-gradient(120% 90% at 80% 0%,#2563EB 0%,#16265c 45%,#0B1226 80%);border:2px solid rgba(245,185,66,.85);box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 0 6px rgba(245,185,66,.12);transform:scale(.6) translateY(30px);transition:transform .6s cubic-bezier(.2,1.5,.4,1);font-family:" + POLICE + "}",
     ".tn-vu .tn-carte{transform:none}",
     ".tn-fond{position:absolute;left:0;top:0;right:0;height:100%;min-height:420px;overflow:hidden;border-radius:22px;pointer-events:none}",
     ".tn-rayons{position:absolute;left:50%;top:180px;width:760px;height:760px;margin:-380px 0 0 -380px;background:repeating-conic-gradient(from 0deg,rgba(255,226,140,.16) 0 9deg,transparent 9deg 24deg);border-radius:50%;animation:tn-tourne 26s linear infinite;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 20%,transparent 62%);mask:radial-gradient(circle,#000 20%,transparent 62%)}",
@@ -184,15 +219,16 @@
     ".tn-ruban{position:absolute;top:22px;right:-46px;width:180px;padding:5px 0;background:linear-gradient(90deg,#B91C1C,#EF4444,#B91C1C);transform:rotate(38deg);font:800 11px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.35)}",
     ".tn-contenu{position:relative}",
     ".tn-sur{margin:0 0 4px;font:italic 700 26px/1.1 Georgia,'Times New Roman',serif;color:#FDE68A;text-shadow:0 2px 10px rgba(245,185,66,.45)}",
-    ".tn-carte h2{margin:6px 0 2px;color:#fff;font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.1}",
+    ".tn-carte h2{margin:6px 0 2px;color:#fff;font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.15}",
     ".tn-montant{display:block;font-size:76px;font-weight:900;line-height:1;letter-spacing:-.03em;background:linear-gradient(100deg,#B7791F 0%,#FDE68A 25%,#F5B942 45%,#FFF7D1 55%,#D69E2E 75%,#B7791F 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tn-brille 3.2s linear infinite;filter:drop-shadow(0 6px 18px rgba(245,185,66,.35))}",
     "@keyframes tn-brille{from{background-position:120% 0}to{background-position:-100% 0}}",
-    ".tn-txt{margin:6px 0 16px;color:#CBD5E1;font-size:15px;line-height:1.45}",
+    ".tn-txt{margin:8px 0 16px;color:#CBD5E1;font-size:15px;line-height:1.45}",
+    ".tn-txt b{color:#FDE68A}",
     /* compte à rebours */
     ".tn-cd-titre{margin:0 0 7px;font-size:12px;font-weight:700;color:#FDE68A;text-transform:uppercase;letter-spacing:.1em}",
     ".tn-cd{display:flex;justify-content:center;gap:8px;margin:0 auto 18px}",
     ".tn-cd-b{min-width:60px;padding:9px 4px 7px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid rgba(253,230,138,.45);overflow:hidden}",
-    ".tn-cd-b b{display:inline-block;font:800 26px/1 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#fff;font-variant-numeric:tabular-nums}",
+    ".tn-cd-b b{display:inline-block;font:800 26px/1 " + POLICE + ";color:#fff;font-variant-numeric:tabular-nums}",
     ".tn-cd-b small{display:block;margin-top:5px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#93A7C9}",
     ".tn-tic{animation:tn-tic .38s cubic-bezier(.2,1.4,.4,1)}",
     "@keyframes tn-tic{from{transform:translateY(-55%);opacity:0}to{transform:none;opacity:1}}",
@@ -200,7 +236,7 @@
 
     /* ticket de l'accueil, au-dessus ou en haut du simulateur */
     "#simulateur{position:relative}",
-    ".tn-promo{position:relative;border-radius:16px;padding:16px 14px 13px;background:linear-gradient(135deg,#991B1B 0%,#DC2626 55%,#B91C1C 100%);color:#fff;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.32),inset 0 0 0 2px rgba(253,230,138,.6);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}",
+    ".tn-promo{position:relative;border-radius:16px;padding:16px 14px 13px;background:linear-gradient(135deg,#991B1B 0%,#DC2626 55%,#B91C1C 100%);color:#fff;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.32),inset 0 0 0 2px rgba(253,230,138,.6);font-family:" + POLICE + "}",
     ".tn-promo::before{content:'';position:absolute;left:10px;right:10px;top:-7px;height:13px;background:radial-gradient(circle at 9px 13px,#fff 8px,transparent 8.6px) 0 0/18px 13px repeat-x;filter:drop-shadow(0 -1px 0 rgba(15,23,42,.12))}",
     ".tn-promo-titre{margin:0;font-size:18px;font-weight:800;line-height:1.25}",
     ".tn-promo-titre b{color:#FDE68A}",
@@ -217,7 +253,7 @@
     ".tn-promo-flottant .tn-cd-b b{font-size:20px}",
     ".tn-promo-flottant .tn-cd-b small{font-size:9px;margin-top:3px}",
     ".tn-promo-dedans{margin:4px 0 16px}",
-    ".tn-sceau{position:absolute;top:-24px;right:-18px;z-index:2;width:80px;height:80px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#FFF3C4 0%,#F5B942 55%,#C9861A 100%);color:#7C2D12;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.55);transform:rotate(12deg);animation:tn-sceau 3.2s ease-in-out infinite;pointer-events:none;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}",
+    ".tn-sceau{position:absolute;top:-24px;right:-18px;z-index:2;width:80px;height:80px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#FFF3C4 0%,#F5B942 55%,#C9861A 100%);color:#7C2D12;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.55);transform:rotate(12deg);animation:tn-sceau 3.2s ease-in-out infinite;pointer-events:none;font-family:" + POLICE + "}",
     ".tn-sceau b{font-size:25px;line-height:1;font-weight:900;letter-spacing:-.02em}",
     ".tn-sceau small{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}",
     "@keyframes tn-sceau{0%,100%{transform:rotate(12deg) scale(1)}50%{transform:rotate(5deg) scale(1.07)}}",
@@ -230,7 +266,7 @@
     ".tn-x:focus-visible,.tn-cta:focus-visible{outline:3px solid #FDE68A;outline-offset:2px}",
 
     /* badge sur tout le site */
-    ".tn-badge{position:fixed;left:12px;bottom:12px;z-index:150;display:inline-flex;align-items:center;gap:8px;border:2px solid #F5B942;border-radius:999px;padding:7px 14px 7px 8px;background:linear-gradient(180deg,#16265c,#0F172A);color:#fff;font:700 13.5px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer;box-shadow:0 10px 26px rgba(15,23,42,.35);transform:translateY(120px);transition:transform .5s cubic-bezier(.2,1.4,.4,1)}",
+    ".tn-badge{position:fixed;left:12px;bottom:12px;z-index:150;display:inline-flex;align-items:center;gap:8px;border:2px solid #F5B942;border-radius:999px;padding:7px 14px 7px 8px;background:linear-gradient(180deg,#16265c,#0F172A);color:#fff;font:700 13.5px/1.2 " + POLICE + ";cursor:pointer;box-shadow:0 10px 26px rgba(15,23,42,.35);transform:translateY(120px);transition:transform .5s cubic-bezier(.2,1.4,.4,1)}",
     ".tn-badge.tn-vu{transform:none}",
     ".tn-badge svg{width:26px;height:26px;flex:0 0 auto}",
     ".tn-badge b{color:#FDE68A}",
@@ -243,6 +279,8 @@
   document.head.appendChild(style);
 
   /* ------------------------------------------------------------------ neige */
+  // Les éléments sur lesquels la neige tient (elle se dépose sur leur bord haut).
+  var SEL_TAS = ".btn, .cta-btn, .cta-btn-modal, .veh-card, .card, .sim, .reassure-item, .steps li, .callout, .maillage, .tldr, .sticky-cta a, .quote, .hero-pill, .faq-cta a";
   function neige() {
     if (reduit) return;
     var c = el("canvas", "tn-neige");
@@ -253,7 +291,7 @@
     var W = 0, H = 0, flocons = [], vent = 0, cibleVent = 0, souris = { x: -999, y: -999 };
 
     // Flocons pré-dessinés : un liseré gris très doux les rend visibles sur fond clair comme sur fond foncé.
-    function lutinFlocon(r, cristal) {
+    function dessinFlocon(r, cristal) {
       var s = document.createElement("canvas"), t = Math.ceil((r * 2 + 4) * dpr);
       s.width = s.height = t;
       var g = s.getContext("2d");
@@ -280,8 +318,8 @@
       return s;
     }
     var formes = [];
-    [1.3, 1.8, 2.4, 3].forEach(function (r) { formes.push({ img: lutinFlocon(r, false), r: r }); });
-    [4.5, 6].forEach(function (r) { formes.push({ img: lutinFlocon(r, true), r: r, cristal: true }); });
+    [1.3, 1.8, 2.4, 3].forEach(function (r) { formes.push({ img: dessinFlocon(r, false), r: r }); });
+    [4.5, 6].forEach(function (r) { formes.push({ img: dessinFlocon(r, true), r: r, cristal: true }); });
 
     function nouveau(y) {
       var proche = Math.random();
@@ -294,6 +332,50 @@
         a: .55 + proche * .45
       };
     }
+
+    /* --- la neige qui tient : un profil de hauteurs (une colonne tous les 5 px) par élément */
+    var tas = [], bouffees = [];
+    function listerTas() {
+      var garde = [];
+      [].forEach.call(document.querySelectorAll(SEL_TAS), function (e) {
+        if (garde.length >= 60 || e.closest(".tn-lutin, .tn-voile, .tn-badge, .msheet, .nav, .modal-overlay, .tn-promo")) return;
+        var w = e.offsetWidth;
+        if (w < 40) return;
+        var n = Math.max(6, Math.round(w / 5)), ancien = null;
+        tas.forEach(function (t) { if (t.el === e && t.n === n) ancien = t; });
+        if (ancien) { garde.push(ancien); return; }
+        var rayon = parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0;
+        var marge = Math.min(rayon * .75, w * .2), max = Math.min(16, 6 + w / 35);
+        var cap = new Float32Array(n + 1);
+        for (var m = 0; m <= n; m++) {
+          var x = m / n * w;
+          if (x < marge || x > w - marge) continue;
+          cap[m] = max * Math.pow(Math.sin(Math.PI * (x - marge) / (w - 2 * marge)), .4);
+        }
+        garde.push({ el: e, n: n, h: new Float32Array(n + 1), cap: cap, max: max, r: null, couvert: false });
+      });
+      tas = garde;
+    }
+    function deposer(T, k, rr) {
+      var a = rr * .6, l = Math.max(2, Math.round(rr * 1.4));
+      for (var q = -l; q <= l; q++) { var m = k + q; if (m >= 0 && m <= T.n) T.h[m] += a * (1 - Math.abs(q) / (l + 1)); }
+    }
+    function balayer(x, y, vx) {
+      tas.forEach(function (T) {
+        var r = T.r;
+        if (!r || x < r.left - 6 || x > r.right + 6 || y < r.top - T.max - 18 || y > r.top + 14) return;
+        var pas = r.width / T.n, k = Math.round((x - r.left) / pas), l = Math.ceil(16 / pas), total = 0;
+        for (var q = -l; q <= l; q++) {
+          var m = k + q;
+          if (m < 0 || m > T.n) continue;
+          var enleve = T.h[m] * .88; T.h[m] -= enleve; total += enleve;
+        }
+        var nb = Math.min(12, Math.round(total * pas / 5));
+        for (var b = 0; b < nb; b++) bouffees.push({ x: x + (Math.random() - .5) * 24, y: r.top - Math.random() * 7,
+          vx: vx * .35 + (Math.random() - .5) * 130, vy: -50 - Math.random() * 130, r: 1 + Math.random() * 2.2, vie: .6 + Math.random() * .5 });
+      });
+    }
+
     function taille() {
       W = window.innerWidth; H = window.innerHeight;
       c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
@@ -301,20 +383,44 @@
       var n = Math.round(Math.min(W * H / (mobile ? 15000 : 9500), mobile ? 70 : 170));
       while (flocons.length < n) flocons.push(nouveau());
       flocons.length = n;
+      listerTas();
     }
     taille();
     var tAttente;
     window.addEventListener("resize", function () { clearTimeout(tAttente); tAttente = setTimeout(taille, 150); }, { passive: true });
-    if (!mobile) window.addEventListener("pointermove", function (e) { souris.x = e.clientX; souris.y = e.clientY; }, { passive: true });
+    var px = null;
+    function suivrePointeur(e) {
+      if (e.pointerType === "mouse") { souris.x = e.clientX; souris.y = e.clientY; }
+      var vx = px === null ? 0 : (e.clientX - px) * 30;
+      px = e.clientX;
+      balayer(e.clientX, e.clientY, vx);
+    }
+    window.addEventListener("pointermove", suivrePointeur, { passive: true });
+    window.addEventListener("pointerdown", suivrePointeur, { passive: true });
+    setTimeout(listerTas, 2500);   // après l'insertion du ticket de l'accueil et le rendu final
 
-    var der = 0, actif = true, t = 0;
+    var der = 0, actif = true, t = 0, image0 = 0;
     function image(now) {
       if (!actif) return;
       var dt = Math.min(.05, der ? (now - der) / 1000 : .016);
-      der = now; t += dt;
+      der = now; t += dt; image0++;
       if (Math.random() < dt * .25) cibleVent = (Math.random() - .45) * 38;   // rafales douces
       vent += (cibleVent - vent) * dt * .6;
       ctx.clearRect(0, 0, W, H);
+
+      // éléments enneigés visibles à l'écran (et pas recouverts par un menu ou une fenêtre)
+      var verifier = image0 % 20 === 1, visibles = [];
+      for (var j = 0; j < tas.length; j++) {
+        var T = tas[j], r = T.el.getBoundingClientRect();
+        if (!r.width || r.top < -10 || r.top > H + 10) { T.r = null; continue; }
+        T.r = r;
+        if (verifier) {
+          var dessus = document.elementFromPoint(Math.min(W - 1, Math.max(0, r.left + r.width / 2)), r.top + 3);
+          T.couvert = !dessus || !(dessus === T.el || T.el.contains(dessus));
+        }
+        if (!T.couvert) visibles.push(T);
+      }
+
       for (var i = 0; i < flocons.length; i++) {
         var p = flocons[i];
         p.y += p.vy * dt;
@@ -323,6 +429,17 @@
         if (d2 < 6400) { var d = Math.sqrt(d2) || 1, k = (80 - d) / 80 * 140 * dt; p.x += dx / d * k; p.y += dy / d * k * .4; }
         if (p.y > H + 12) { flocons[i] = nouveau(-12); continue; }
         if (p.x > W + 12) p.x = -12; else if (p.x < -12) p.x = W + 12;
+        // un flocon proche qui touche le haut d'un bouton ou d'une carte s'y dépose
+        if (p.prof > .45) {
+          var pose = false;
+          for (j = 0; j < visibles.length; j++) {
+            var V = visibles[j], rv = V.r;
+            if (p.x < rv.left || p.x > rv.right) continue;
+            var kk = (p.x - rv.left) / rv.width * V.n | 0, haut = rv.top - V.h[kk];
+            if (V.cap[kk] > 0 && p.y >= haut && p.y - p.vy * dt * 1.5 <= haut + 2) { deposer(V, kk, p.f.r); pose = true; break; }
+          }
+          if (pose) { flocons[i] = nouveau(-12); continue; }
+        }
         ctx.globalAlpha = p.a;
         if (p.f.cristal) {
           p.rot += p.vr * dt;
@@ -334,6 +451,39 @@
         }
       }
       ctx.globalAlpha = 1;
+
+      // tas de neige : croissance douce, lissage, plafond en dôme, dessin
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "rgba(100,116,139,.55)"; ctx.lineWidth = 1;
+      for (j = 0; j < visibles.length; j++) {
+        var Tv = visibles[j], h = Tv.h, n = Tv.n, cap = Tv.cap;
+        h[(Math.random() * (n + 1)) | 0] += .35 * (dt * 60);
+        for (var m = 1; m < n; m++) h[m] = h[m] * .92 + (h[m - 1] + h[m + 1]) * .04;
+        var somme = 0;
+        for (m = 0; m <= n; m++) { if (h[m] > cap[m]) h[m] = cap[m]; somme += h[m]; }
+        if (somme < n * .2) continue;
+        var rr = Tv.r, pas = rr.width / n;
+        ctx.beginPath(); ctx.moveTo(rr.left, rr.top);
+        for (m = 0; m <= n; m++) ctx.lineTo(rr.left + m * pas, rr.top - h[m]);
+        ctx.lineTo(rr.right, rr.top); ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        for (m = 0; m <= n; m++) { if (h[m] < .4) continue; ctx.moveTo(rr.left + m * pas - pas / 2, rr.top - (m ? h[m - 1] : h[m])); ctx.lineTo(rr.left + m * pas + pas / 2, rr.top - (m < n ? h[m + 1] : h[m])); }
+        ctx.stroke();
+      }
+
+      // neige balayée par la souris
+      if (bouffees.length) {
+        ctx.fillStyle = "#fff";
+        for (i = bouffees.length - 1; i >= 0; i--) {
+          var b = bouffees[i];
+          b.vie -= dt;
+          if (b.vie <= 0) { bouffees.splice(i, 1); continue; }
+          b.vy += 520 * dt; b.vx *= (1 - 2 * dt);
+          b.x += b.vx * dt; b.y += b.vy * dt;
+          ctx.globalAlpha = Math.min(1, b.vie * 2);
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.2832); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
       requestAnimationFrame(image);
     }
     document.addEventListener("visibilitychange", function () {
@@ -397,8 +547,8 @@
     window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(dessiner, 200); }, { passive: true });
   }
 
-  /* ------------------------------------------------------------------ confettis */
-  function confettis(x, y, n) {
+  /* ------------------------------------------------------------------ confettis et poudreuse */
+  function confettis(x, y, n, poudreuse) {
     if (reduit) return;
     var c = el("canvas", "tn-fx");
     c.setAttribute("aria-hidden", "true");
@@ -406,13 +556,15 @@
     var ctx = c.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2);
     var W = window.innerWidth, H = window.innerHeight;
     c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var couleurs = ["#F5B942", "#FDE68A", "#DC2626", "#16A34A", "#ffffff", "#60A5FA"];
+    var couleurs = poudreuse ? ["#ffffff", "#F1F5F9", "#E2E8F0"] : ["#F5B942", "#FDE68A", "#DC2626", "#16A34A", "#ffffff", "#60A5FA"];
     var parts = [];
     for (var i = 0; i < n; i++) {
-      var ang = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 260 + Math.random() * 520;
-      parts.push({ x: x, y: y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: 3 + Math.random() * 5,
+      var ang = -Math.PI / 2 + (Math.random() - .5) * (poudreuse ? 3 : 2.2), v = poudreuse ? 70 + Math.random() * 190 : 260 + Math.random() * 520;
+      parts.push({ x: x + (poudreuse ? (Math.random() - .5) * 120 : 0), y: y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v,
+        r: poudreuse ? 1.5 + Math.random() * 2.5 : 3 + Math.random() * 5,
         rot: Math.random() * 6.28, vr: (Math.random() - .5) * 14, c: couleurs[i % couleurs.length],
-        f: Math.random() < .25 ? "e" : (Math.random() < .5 ? "r" : "o"), vie: 1.6 + Math.random() * 1.2 });
+        f: poudreuse ? "o" : (Math.random() < .25 ? "e" : (Math.random() < .5 ? "r" : "o")),
+        vie: poudreuse ? .6 + Math.random() * .5 : 1.6 + Math.random() * 1.2 });
     }
     var der = 0;
     function etoile(r) {
@@ -429,9 +581,10 @@
         p.vy += 620 * dt; p.vx *= (1 - 1.4 * dt); p.vy *= (1 - .9 * dt);
         p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
         ctx.save(); ctx.globalAlpha = Math.min(1, p.vie * 1.5); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c;
+        if (poudreuse) { ctx.strokeStyle = "rgba(100,116,139,.35)"; ctx.lineWidth = .8; }
         if (p.f === "e") etoile(p.r * 1.3);
         else if (p.f === "r") ctx.fillRect(-p.r, -p.r * .45, p.r * 2, p.r * .9);
-        else { ctx.beginPath(); ctx.arc(0, 0, p.r * .7, 0, 6.2832); ctx.fill(); }
+        else { ctx.beginPath(); ctx.arc(0, 0, p.r * .7, 0, 6.2832); ctx.fill(); if (poudreuse) ctx.stroke(); }
         ctx.restore();
       });
       if (vivants) requestAnimationFrame(image); else c.remove();
@@ -439,72 +592,336 @@
     requestAnimationFrame(image);
   }
 
-  /* ------------------------------------------------------------------ dessin du lutin */
-  var SCENE_SVG =
-    '<svg viewBox="0 0 250 150" aria-hidden="true">' +
-    '<defs>' +
-    '<pattern id="tn-rayures" width="8" height="6" patternUnits="userSpaceOnUse"><rect width="8" height="3" fill="#DC2626"/><rect y="3" width="8" height="3" fill="#fff"/></pattern>' +
-    '<radialGradient id="tn-lueur"><stop offset="0" stop-color="#FDE68A" stop-opacity=".95"/><stop offset=".55" stop-color="#F5B942" stop-opacity=".35"/><stop offset="1" stop-color="#F5B942" stop-opacity="0"/></radialGradient>' +
-    '<linearGradient id="tn-boite" x1="0" x2="1"><stop offset="0" stop-color="#EF4444"/><stop offset=".7" stop-color="#DC2626"/><stop offset="1" stop-color="#B91C1C"/></linearGradient>' +
-    '</defs>' +
-    '<g class="tn-sens">' +
-    '<ellipse cx="60" cy="141" rx="54" ry="5" fill="rgba(15,23,42,.16)"/><ellipse cx="172" cy="141" rx="24" ry="4" fill="rgba(15,23,42,.18)"/>' +
-    // halo et étincelles autour du cadeau
-    '<circle class="tn-halo" cx="56" cy="96" r="50" fill="url(#tn-lueur)"/>' +
-    '<path class="tn-etincelle" d="M18 70l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#FDE68A"/>' +
-    '<path class="tn-etincelle e2" d="M96 58l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>' +
-    '<path class="tn-etincelle e3" d="M88 104l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#FDE68A"/>' +
-    // poudre de neige derrière la luge
-    '<circle class="tn-poudre" cx="10" cy="134" r="5" fill="#fff" stroke="#E2E8F0"/><circle class="tn-poudre p2" cx="14" cy="136" r="4" fill="#fff" stroke="#E2E8F0"/><circle class="tn-poudre p3" cx="8" cy="137" r="3.5" fill="#fff" stroke="#E2E8F0"/>' +
-    // luge et cadeaux
-    '<g class="tn-luge">' +
-    '<path d="M12 137 H98 Q110 137 108 125" fill="none" stroke="#7C2D12" stroke-width="3.4" stroke-linecap="round"/>' +
-    '<path d="M24 127 V137 M84 127 V137" stroke="#7C2D12" stroke-width="3" stroke-linecap="round"/>' +
-    '<rect x="14" y="120" width="84" height="8" rx="3" fill="#B45309" stroke="#7C2D12" stroke-width="1.5"/>' +
-    '<rect x="78" y="96" width="20" height="24" rx="2" fill="#16A34A"/><rect x="86" y="96" width="4" height="24" fill="#F5B942"/><rect x="78" y="105" width="20" height="4" fill="#F5B942"/>' +
-    '<g class="tn-cadeau">' +
-    '<rect x="26" y="82" width="60" height="39" rx="3" fill="url(#tn-boite)"/>' +
-    '<rect x="51" y="82" width="10" height="39" fill="#F5B942"/><rect x="51" y="82" width="3" height="39" fill="#FDE68A" opacity=".7"/>' +
-    '<g class="tn-couvercle">' +
-    '<rect x="22" y="72" width="68" height="13" rx="3" fill="#EF4444" stroke="#B91C1C" stroke-width="1"/>' +
-    '<rect x="51" y="72" width="10" height="13" fill="#F5B942"/>' +
-    '<path d="M56 70 C44 52 30 58 40 68 C44 72 50 71 56 70 Z" fill="#F5B942" stroke="#D69E2E" stroke-width="1.2"/>' +
-    '<path d="M56 70 C68 52 82 58 72 68 C68 72 62 71 56 70 Z" fill="#F5B942" stroke="#D69E2E" stroke-width="1.2"/>' +
-    '<circle cx="56" cy="70" r="4.4" fill="#FDE68A" stroke="#D69E2E" stroke-width="1.2"/>' +
-    '</g></g></g>' +
-    // corde
-    '<path d="M106 126 Q124 128 143 99" fill="none" stroke="#A16207" stroke-width="2.2" stroke-linecap="round"/>' +
-    // jambes
-    '<g class="tn-jambe-b"><rect x="163" y="103" width="9" height="26" rx="3" fill="url(#tn-rayures)"/><path d="M162 126h11c7 0 10-4 13-8 3 2 3 6-1 9-4 4-9 5-14 5h-9z" fill="#15803D"/></g>' +
-    '<g class="tn-haut">' +
-    // bras arrière qui tient la corde
-    '<path d="M163 73 L146 95" stroke="#15803D" stroke-width="8" stroke-linecap="round"/><circle cx="143" cy="98" r="5" fill="#F8D1AC"/>' +
-    // tunique
-    '<path d="M160 66 Q172 59 184 66 L196 105 L190 100 L184 107 L178 100 L172 107 L166 100 L160 107 L154 100 L148 105 Z" fill="#16A34A"/>' +
-    '<path d="M184 66 L196 105 L190 100 L186 104 Z" fill="#15803D"/>' +
-    '<path d="M160 66 Q172 74 184 66 L181 72 Q172 78 163 72 Z" fill="#DC2626"/>' +
-    '<rect x="151" y="88" width="42" height="6" rx="2" fill="#1F2937"/><rect x="168" y="86.5" width="9" height="9" rx="1.5" fill="none" stroke="#F5B942" stroke-width="2.2"/>' +
-    // tête
-    '<g class="tn-tete">' +
-    '<path d="M160 49 L146 41 L159 56 Z" fill="#F4C09A"/><path d="M158 50 L150 45 L158 54 Z" fill="#F9A8A8" opacity=".7"/>' +
-    '<circle cx="173" cy="51" r="15.5" fill="#F8D1AC"/>' +
-    '<path d="M159 44 Q157 54 162 58 Q160 50 164 46 Z" fill="#C2410C"/>' +
-    '<ellipse class="tn-oeil" cx="175" cy="49" rx="2" ry="2.6" fill="#1F2937"/><ellipse class="tn-oeil" cx="183.5" cy="48.5" rx="1.9" ry="2.5" fill="#1F2937"/>' +
-    '<circle cx="176" cy="48" r=".7" fill="#fff"/><circle cx="184.4" cy="47.5" r=".6" fill="#fff"/>' +
-    '<circle cx="186" cy="56" r="3.6" fill="#FCA5A5" opacity=".75"/><circle cx="169" cy="57" r="3.4" fill="#FCA5A5" opacity=".6"/>' +
-    '<circle cx="188.5" cy="52.5" r="2.4" fill="#F4A58A"/>' +
-    '<path d="M175 58 Q180.5 62.5 186 58" fill="none" stroke="#7C2D12" stroke-width="1.6" stroke-linecap="round"/>' +
-    // bonnet
-    '<path d="M156 40 C153 28 149 20 142 18 C157 15 175 25 190 40 Z" fill="#DC2626"/>' +
-    '<path d="M147 18.5 C160 19 174 28 186 40 L176 40 C167 30 158 23 147 18.5 Z" fill="#B91C1C" opacity=".45"/>' +
-    '<rect x="155" y="36" width="37" height="8" rx="4" fill="#fff" stroke="#E2E8F0"/>' +
-    '<circle class="tn-pompon" cx="141" cy="17.5" r="6" fill="#fff" stroke="#E2E8F0"/>' +
-    '</g>' +
-    // bras avant (balancier, puis salut)
-    '<g class="tn-bras-a"><path d="M183 73 L194 92" stroke="#16A34A" stroke-width="8" stroke-linecap="round"/><circle cx="195.5" cy="94.5" r="5" fill="#F8D1AC"/></g>' +
-    '</g>' +
-    '<g class="tn-jambe-a"><rect x="173" y="103" width="9" height="26" rx="3" fill="url(#tn-rayures)"/><path d="M172 126h11c7 0 10-4 13-8 3 2 3 6-1 9-4 4-9 5-14 5h-9z" fill="#16A34A"/></g>' +
-    '</g></svg>';
+  /* ------------------------------------------------------------------ dessins : lutin, cadeau, véhicules */
+  // Toutes les coordonnées sont dans un dessin de 250 × 150, sol à y = 140, véhicule tourné vers la droite.
+  function fx(n) { return Math.round(n * 10) / 10; }
+  function roue(cx, cy, r, crampons) {
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#1F2937"/>' +
+      (crampons ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + fx(r - 2) + '" fill="none" stroke="#111827" stroke-width="4" stroke-dasharray="5 4"/>' : '') +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + fx(r * .58) + '" fill="#CBD5E1"/>' +
+      '<g class="tn-roue"><path d="M' + fx(cx - r * .5) + ' ' + cy + 'H' + fx(cx + r * .5) + 'M' + cx + ' ' + fx(cy - r * .5) + 'V' + fx(cy + r * .5) + '" stroke="#64748B" stroke-width="' + fx(r * .14) + '" stroke-linecap="round"/>' +
+      '<circle cx="' + cx + '" cy="' + fx(cy - r * .36) + '" r="' + fx(r * .1) + '" fill="#fff"/><circle cx="' + cx + '" cy="' + fx(cy + r * .36) + '" r="' + fx(r * .1) + '" fill="#fff"/></g>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + fx(r * .18) + '" fill="#94A3B8"/>';
+  }
+  function phare(x, y) {
+    return '<path class="tn-faisceau" d="M' + (x + 3) + ' ' + (y - 2) + ' L' + (x + 40) + ' ' + (y - 13) + ' L' + (x + 40) + ' ' + (y + 15) + ' L' + (x + 3) + ' ' + (y + 3) + ' Z" fill="url(#tn-faisceau)"/>' +
+      '<ellipse cx="' + x + '" cy="' + y + '" rx="3.5" ry="4.2" fill="#FDE68A" stroke="#F59E0B"/>';
+  }
+  function neigeToit(x1, x2, y) {
+    var d = "M" + x1 + " " + (y + 2), n = Math.max(2, Math.round((x2 - x1) / 18)), pas = (x2 - x1) / n;
+    for (var i = 0; i < n; i++) d += " Q" + fx(x1 + pas * (i + .5)) + " " + (y - 7 - (i % 2) * 2) + " " + fx(x1 + pas * (i + 1)) + " " + (y + (i === n - 1 ? 2 : -1));
+    return '<path d="' + d + ' Z" fill="#fff" stroke="#E2E8F0" stroke-width=".8"/>';
+  }
+  function sapin(x, y, k) {   // petit sapin, pied en (x, y)
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><path d="M0 0 L-12 0 L-4 -12 L-10 -12 L0 -30 L10 -12 L4 -12 L12 0 Z" fill="#15803D"/><circle cy="-31" r="2.2" fill="#F59E0B"/><circle cx="-4" cy="-8" r="1.4" fill="#EF4444"/><circle cx="5" cy="-15" r="1.4" fill="#60A5FA"/></g>';
+  }
+  function cadeau(x, y, w, h) {
+    var cx = x + w / 2, lh = Math.max(7, h * .3), ly = y - lh * .7, rw = Math.max(5, w * .16), k = w / 60;
+    return '<g class="tn-cadeau">' +
+      '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="url(#tn-boite)"/>' +
+      '<rect x="' + fx(cx - rw / 2) + '" y="' + y + '" width="' + fx(rw) + '" height="' + h + '" fill="#F5B942"/>' +
+      '<rect x="' + fx(cx - rw / 2) + '" y="' + y + '" width="' + fx(rw * .3) + '" height="' + h + '" fill="#FDE68A" opacity=".7"/>' +
+      '<g class="tn-couvercle">' +
+      '<rect x="' + (x - 4) + '" y="' + fx(ly) + '" width="' + (w + 8) + '" height="' + fx(lh) + '" rx="3" fill="#EF4444" stroke="#B91C1C" stroke-width="1"/>' +
+      '<rect x="' + fx(cx - rw / 2) + '" y="' + fx(ly) + '" width="' + fx(rw) + '" height="' + fx(lh) + '" fill="#F5B942"/>' +
+      '<g transform="translate(' + fx(cx) + ' ' + fx(ly) + ') scale(' + fx(k * 100) / 100 + ')">' +
+      '<path d="M0 0 C-12 -18 -26 -12 -16 -2 C-12 2 -6 1 0 0 Z" fill="#F5B942" stroke="#D69E2E" stroke-width="1.2"/>' +
+      '<path d="M0 0 C12 -18 26 -12 16 -2 C12 2 6 1 0 0 Z" fill="#F5B942" stroke="#D69E2E" stroke-width="1.2"/>' +
+      '<circle r="4.4" fill="#FDE68A" stroke="#D69E2E" stroke-width="1.2"/></g>' +
+      '</g></g>';
+  }
+  // Le lutin, tête centrée en (0, 0), tourné vers la droite. jambes : [genou, pied] s'il est assis à découvert.
+  function elfe(jambes) {
+    var s = '';
+    if (jambes) {
+      var g = jambes[0], p = jambes[1];
+      s += '<path d="M-3 40 L' + g[0] + ' ' + g[1] + '" stroke="url(#tn-rayures)" stroke-width="9" stroke-linecap="round"/>' +
+        '<path d="M' + g[0] + ' ' + g[1] + ' L' + p[0] + ' ' + p[1] + '" stroke="url(#tn-rayures)" stroke-width="8" stroke-linecap="round"/>' +
+        '<path d="M' + (p[0] - 5) + ' ' + (p[1] - 1) + 'h9c6 0 8-3 11-6 2 2 2 5-1 7-3 3-7 4-11 4h-9z" fill="#15803D"/>';
+    }
+    s += '<path d="M-15 44 L-12 17 Q0 10 12 17 L15 44 Z" fill="#16A34A"/>' +
+      '<path d="M-11 16 Q0 25 11 16 L9 21.5 Q0 29 -9 21.5 Z" fill="#DC2626"/>' +
+      '<rect x="-15" y="34" width="30" height="5" rx="1.5" fill="#1F2937"/><rect x="-3.5" y="33" width="7" height="7" rx="1.2" fill="none" stroke="#F5B942" stroke-width="1.8"/>' +
+      '<g class="tn-tete-g">' +
+      '<path d="M-12 -3 L-27 -11 L-13 7 Z" fill="#F4C09A"/><path d="M-14 -2 L-22 -7 L-14 4 Z" fill="#F9A8A8" opacity=".7"/>' +
+      '<circle class="tn-visage" r="14.5" fill="#F8D1AC"/>' +
+      '<path d="M-13 -5 Q-15 5 -9 10 Q-11 2 -7 -3 Z" fill="#C2410C"/>' +
+      '<ellipse cx="3.5" cy="-2.5" rx="3.6" ry="4.3" fill="#fff"/><ellipse cx="11.5" cy="-3" rx="3.2" ry="4" fill="#fff"/>' +
+      '<g class="tn-pupilles"><circle cx="4.3" cy="-2.2" r="2.1" fill="#1F2937"/><circle cx="12.2" cy="-2.6" r="1.9" fill="#1F2937"/><circle cx="5" cy="-3.1" r=".7" fill="#fff"/><circle cx="12.8" cy="-3.4" r=".6" fill="#fff"/></g>' +
+      '<g class="tn-paupieres"><ellipse cx="3.5" cy="-2.5" rx="4" ry="4.7" fill="#F8D1AC"/><ellipse cx="11.5" cy="-3" rx="3.6" ry="4.4" fill="#F8D1AC"/><path d="M-.3 .4 Q3.5 2.4 7.3 .4 M8.2 -.2 Q11.5 1.8 14.8 -.2" stroke="#7C2D12" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>' +
+      '<circle cx="14" cy="6" r="3.4" fill="#FCA5A5" opacity=".7"/><circle cx="-3" cy="7" r="3" fill="#FCA5A5" opacity=".5"/>' +
+      '<circle cx="16.5" cy="2" r="2.4" fill="#F4A58A"/>' +
+      '<path class="tn-sourire" d="M4 8 Q9.5 12.5 15 8" fill="none" stroke="#7C2D12" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<ellipse class="tn-rire" cx="9.5" cy="9.5" rx="3.6" ry="2.8" fill="#7C2D12"/>' +
+      '<path d="M-17 -10 C-20 -22 -24 -30 -31 -32 C-15 -35 4 -25 18 -10 Z" fill="#DC2626"/>' +
+      '<path d="M-26 -31.5 C-12 -31 2 -22 14 -10 L4 -10 C-5 -20 -14 -27 -26 -31.5 Z" fill="#B91C1C" opacity=".45"/>' +
+      '<rect x="-19" y="-14" width="38" height="8" rx="4" fill="#fff" stroke="#E2E8F0"/>' +
+      '<g transform="translate(-27 -31)"><g class="tn-pompon"><circle cx="-5" cy="-1.5" r="6" fill="#fff" stroke="#E2E8F0"/></g></g>' +
+      '</g>';
+    return s;
+  }
+  function brasDessin(l) {
+    var L = fx(16 * (l || 1));
+    return '<path d="M0 0 L' + L + ' 0" stroke="#16A34A" stroke-width="7.5" stroke-linecap="round"/>' +
+      '<circle cx="' + fx(L + 3) + '" cy="0" r="4.6" fill="#F8D1AC"/><rect x="' + fx(L + 5) + '" y="-1.6" width="5.5" height="3.2" rx="1.6" fill="#F8D1AC"/>';
+  }
+  var ZZZ = '<g class="tn-zzz" fill="#1D4ED8" font-weight="800" font-family="system-ui,sans-serif"><text x="14" y="-26" font-size="9">z</text><text x="21" y="-35" font-size="11">z</text><text x="29" y="-46" font-size="13">Z</text></g>';
+
+  // Chaque véhicule : des « parties » (calques arrière, carrosserie, vitres, avant, roues), la place du
+  // lutin, de son bras, du cadeau, et les points d'effets (halo, fumée, neige soulevée, bulle).
+  var VEHICULES = {
+    voiture: function (o) {
+      o = o || {};
+      var corps = '<path d="M18 120 L18 108 Q18 99 30 98 L150 97 Q196 98 214 104 Q226 108 226 117 L226 122 Q226 128 220 128 L195 128 A21 21 0 0 0 153 128 L81 128 A21 21 0 0 0 39 128 L24 128 Q18 128 18 120 Z" fill="' + (o.teinte || "#DC2626") + '"/>' +
+        '<path d="M32 101.5 L146 100.5" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>' +
+        '<path d="M22 112 H222" stroke="#F5B942" stroke-width="2"/>' +
+        '<path d="M104 100 V122 M146 100 V116" stroke="#7F1D1D" stroke-opacity=".6" stroke-width="1.2" fill="none"/><rect x="132" y="105" width="9" height="2.6" rx="1.3" fill="#7F1D1D"/>' +
+        '<rect x="17" y="103" width="4" height="7" rx="1.5" fill="#F87171"/>' +
+        '<path d="M158 99.5 Q168 94 182 97 Q200 99.5 212 104 Q196 102 180 101 Q168 100.5 158 99.5 Z" fill="#fff" stroke="#E2E8F0" stroke-width=".8"/>' +
+        '<ellipse cx="141" cy="90" rx="2.6" ry="8" transform="rotate(-18 141 90)" fill="none" stroke="#1F2937" stroke-width="2.6"/><path d="M141 94 L149 100" stroke="#1F2937" stroke-width="2"/>';
+      var arriere = '<path d="M94 99 L96 76 Q98 70 105 72 L108 99 Z" fill="#7F1D1D"/>' + (o.sapin ? sapin(58, 100, 1.1) : '');
+      return {
+        parts: [{
+          arriere: arriere, corps: corps,
+          vitre: '<path d="M138 98 L149 74 L155 75 L146 98 Z" fill="#DBEAFE" fill-opacity=".6" stroke="#94A3B8" stroke-width="1.2"/>',
+          avant: phare(221, 109) + '<rect x="14" y="118" width="8" height="7" rx="2" fill="#94A3B8"/><rect x="222" y="118" width="8" height="7" rx="2" fill="#94A3B8"/>',
+          roues: roue(60, 124, 16) + roue(174, 124, 16)
+        }],
+        elfe: { x: 120, y: 72, s: .9 }, bras: { x: 128.1, y: 90, repos: -8 },
+        cadeau: o.sansCadeau ? null : { x: 34, y: 66, w: 46, h: 36, couche: "arriere" },
+        halo: [57, 80, 44], fumee: [14, 123], poudre: [44, 139], ombre: [[60, 20], [174, 20], [120, 96]], bulle: [120, 42]
+      };
+    },
+    utilitaire: function () {
+      return {
+        parts: [{
+          corps: '<path fill-rule="evenodd" d="M14 122 L14 58 Q14 50 22 50 L170 50 Q182 50 188 58 L208 84 Q226 88 230 100 L230 122 Q230 128 224 128 L203 128 A21 21 0 0 0 161 128 L81 128 A21 21 0 0 0 39 128 L20 128 Q14 128 14 122 Z M156 56 L180 56 Q184 56 186 59 L206 92 L156 92 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>' +
+            '<text x="28" y="90" font-family="' + POLICE + '" font-size="22" font-weight="900" font-style="italic" fill="#0F172A">TEMPO</text>' +
+            '<text x="30" y="102" font-family="' + POLICE + '" font-size="8.5" font-weight="700" letter-spacing="3" fill="#B7791F">ASSURANCE</text>' +
+            '<path d="M22 110 Q90 104 148 110" stroke="#F5B942" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+            '<circle cx="128" cy="76" r="9" fill="none" stroke="#15803D" stroke-width="4.5"/><circle cx="122" cy="70" r="1.6" fill="#EF4444"/><circle cx="135" cy="79" r="1.6" fill="#EF4444"/><path d="M124 85 L128 82 L132 85 L128 88 Z" fill="#DC2626"/>' +
+            '<path d="M150 54 V122" stroke="#CBD5E1" stroke-width="1.2"/><rect x="160" y="98" width="10" height="2.6" rx="1.3" fill="#94A3B8"/>' +
+            '<rect x="12" y="64" width="3" height="8" rx="1" fill="#F87171"/>' + neigeToit(16, 182, 50),
+          vitre: '<path d="M156 56 L180 56 Q184 56 186 59 L206 92 L156 92 Z" fill="#DBEAFE" fill-opacity=".35"/><path d="M162 60 L172 60 L162 74 Z" fill="#fff" opacity=".5"/>',
+          avant: phare(225, 104) + '<rect x="10" y="118" width="8" height="7" rx="2" fill="#94A3B8"/><rect x="226" y="118" width="8" height="7" rx="2" fill="#94A3B8"/>',
+          roues: roue(60, 124, 16) + roue(182, 124, 16)
+        }],
+        elfe: { x: 182, y: 80, s: .8 }, bras: { x: 192, y: 90, repos: 0 }, cache: true,
+        cadeau: { x: 66, y: 24, w: 46, h: 26, couche: "dessus" },
+        halo: [89, 36, 40], fumee: [12, 125], poudre: [44, 139], ombre: [[60, 20], [182, 20], [122, 104]], bulle: [182, 56]
+      };
+    },
+    campingcar: function () {
+      return {
+        parts: [{
+          arriere: '<path d="M8 42 V118 M8 52 H13 M8 64 H13 M8 76 H13 M8 88 H13" stroke="#94A3B8" stroke-width="1.5"/>',
+          corps: '<path fill-rule="evenodd" d="M12 122 L12 44 Q12 36 20 36 L196 36 Q210 36 210 48 L210 58 Q210 62 205 62 L202 62 L214 88 Q230 92 232 104 L232 122 Q232 128 226 128 L205 128 A21 21 0 0 0 163 128 L83 128 A21 21 0 0 0 41 128 L18 128 Q12 128 12 122 Z M160 64 L196 64 L210 94 L160 94 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>' +
+            '<path d="M12 100 H231 V106 H12 Z" fill="#2563EB"/><path d="M12 108 H231 V111 H12 Z" fill="#F5B942"/>' +
+            '<rect x="32" y="50" width="48" height="30" rx="5" fill="#FDE68A" stroke="#94A3B8" stroke-width="1.5"/>' + sapin(56, 78, .75) +
+            '<rect x="96" y="48" width="28" height="70" rx="4" fill="none" stroke="#CBD5E1" stroke-width="1.5"/><rect x="102" y="54" width="16" height="18" rx="3" fill="#DBEAFE" stroke="#94A3B8"/><circle cx="120" cy="88" r="1.6" fill="#64748B"/>' +
+            '<rect x="134" y="50" width="18" height="18" rx="3" fill="#FDE68A" stroke="#94A3B8" stroke-width="1.2"/>' +
+            '<rect x="174" y="43" width="24" height="10" rx="3" fill="#DBEAFE" stroke="#94A3B8"/>' + neigeToit(14, 206, 36),
+          vitre: '<path d="M160 64 L196 64 L210 94 L160 94 Z" fill="#DBEAFE" fill-opacity=".35"/><path d="M166 67 L176 67 L166 80 Z" fill="#fff" opacity=".5"/>',
+          avant: phare(228, 107) + '<rect x="8" y="118" width="8" height="7" rx="2" fill="#94A3B8"/><rect x="228" y="118" width="8" height="7" rx="2" fill="#94A3B8"/>',
+          roues: roue(62, 124, 16) + roue(184, 124, 16)
+        }],
+        elfe: { x: 184, y: 84, s: .74 }, bras: { x: 193, y: 93, repos: 0 }, cache: true,
+        cadeau: { x: 44, y: 14, w: 40, h: 22, couche: "dessus" },
+        halo: [64, 24, 36], fumee: [10, 125], poudre: [46, 139], ombre: [[62, 20], [184, 20], [122, 108]], bulle: [184, 62]
+      };
+    },
+    camion: function () {
+      return {
+        parts: [{
+          arriere: '<rect x="152" y="28" width="5" height="54" rx="2" fill="#9CA3AF"/>',
+          corps: '<rect x="8" y="106" width="166" height="10" rx="2" fill="#374151"/>' +
+            '<rect x="6" y="98" width="150" height="9" rx="2" fill="#B45309" stroke="#7C2D12" stroke-width="1.2"/>' +
+            '<path d="M10 98 V80 M58 98 V80 M106 98 V80 M152 98 V80" stroke="#7C2D12" stroke-width="3" stroke-linecap="round"/><path d="M8 84 H154" stroke="#92400E" stroke-width="3"/>' +
+            '<path fill-rule="evenodd" d="M158 108 L158 56 Q158 48 166 48 L204 48 Q212 48 216 56 L228 86 Q236 90 236 100 L236 122 Q236 128 230 128 L213 128 A19 19 0 0 0 179 128 L164 128 Q158 128 158 122 Z M166 56 L202 56 L216 90 L166 90 Z" fill="#1D4ED8"/>' +
+            '<path d="M158 101 H236" stroke="#fff" stroke-width="3"/><path d="M158 106 H236" stroke="#F5B942" stroke-width="2"/>' +
+            '<rect x="170" y="40" width="34" height="9" rx="2" fill="#F5B942"/><text x="187" y="47" text-anchor="middle" font-size="7" font-weight="900" font-family="system-ui,sans-serif" fill="#0F172A">TEMPO</text>' +
+            '<rect x="4" y="100" width="3" height="7" rx="1" fill="#F87171"/>',
+          vitre: '<path d="M166 56 L202 56 L216 90 L166 90 Z" fill="#DBEAFE" fill-opacity=".35"/><path d="M171 59 L181 59 L171 72 Z" fill="#fff" opacity=".5"/>',
+          avant: phare(232, 110) + '<rect x="232" y="118" width="8" height="7" rx="2" fill="#94A3B8"/>',
+          roues: roue(44, 126, 14) + roue(78, 126, 14) + roue(196, 126, 14)
+        }],
+        elfe: { x: 188, y: 78, s: .8 }, bras: { x: 198, y: 89, repos: 0 }, cache: true,
+        cadeau: { x: 36, y: 46, w: 76, h: 52, couche: "arriere" },
+        halo: [74, 64, 52], fumee: [154, 28], fumeeHaut: true, poudre: [30, 139], ombre: [[61, 36], [196, 18]], bulle: [188, 54]
+      };
+    },
+    bus: function () {
+      var fenetres = '';
+      [16, 48, 80, 112, 144].forEach(function (x, i) {
+        fenetres += '<rect x="' + x + '" y="54" width="26" height="26" rx="3" fill="#DBEAFE" stroke="#1E3A8A"/>';
+        if (i === 1 || i === 3) fenetres += '<circle cx="' + (x + 13) + '" cy="72" r="5" fill="#F8D1AC"/><path d="M' + (x + 7) + ' 69 Q' + (x + 13) + ' 58 ' + (x + 21) + ' 62 L' + (x + 19) + ' 69 Z" fill="#DC2626"/><circle cx="' + (x + 21) + '" cy="62" r="1.8" fill="#fff"/>';
+      });
+      return {
+        parts: [{
+          corps: '<path fill-rule="evenodd" d="M8 122 L8 52 Q8 44 16 44 L222 44 Q232 44 233 56 L236 120 Q236 128 228 128 L213 128 A21 21 0 0 0 171 128 L75 128 A21 21 0 0 0 33 128 L14 128 Q8 128 8 122 Z M200 54 L226 54 L229 92 L200 92 Z" fill="#2563EB"/>' +
+            fenetres + '<rect x="8" y="86" width="188" height="5" fill="#fff"/>' +
+            '<text x="18" y="110" font-size="12" font-weight="900" font-style="italic" font-family="system-ui,sans-serif" fill="#FDE68A">NOËL EXPRESS</text>' +
+            '<rect x="176" y="56" width="18" height="64" rx="2" fill="#1E40AF" stroke="#1E3A8A"/><path d="M185 58 V118" stroke="#93C5FD" stroke-width="1"/>' +
+            '<rect x="198" y="45.5" width="32" height="7" rx="1.5" fill="#111827"/><text x="214" y="51" text-anchor="middle" font-size="5" font-weight="800" font-family="system-ui,sans-serif" fill="#FBBF24">PÔLE NORD</text>' +
+            '<rect x="6" y="60" width="3" height="10" rx="1" fill="#F87171"/>' + neigeToit(10, 196, 44),
+          vitre: '<path d="M200 54 L226 54 L229 92 L200 92 Z" fill="#DBEAFE" fill-opacity=".3"/><path d="M204 57 L212 57 L204 70 Z" fill="#fff" opacity=".5"/>',
+          avant: phare(232, 110) + '<rect x="4" y="118" width="8" height="7" rx="2" fill="#94A3B8"/><rect x="232" y="118" width="8" height="7" rx="2" fill="#94A3B8"/>',
+          roues: roue(54, 124, 16) + roue(192, 124, 16)
+        }],
+        elfe: { x: 214, y: 78, s: .72 }, bras: { x: 221, y: 91, repos: 0 }, cache: true,
+        cadeau: { x: 92, y: 22, w: 42, h: 22, couche: "dessus" },
+        halo: [113, 32, 36], fumee: [8, 125], poudre: [38, 139], ombre: [[54, 20], [192, 20], [122, 110]], bulle: [210, 54]
+      };
+    },
+    tracteur: function () {
+      return {
+        parts: [{
+          arriere: '<path d="M68 90 V40 H118 V88" fill="none" stroke="#DC2626" stroke-width="4" stroke-linejoin="round"/><rect x="62" y="34" width="62" height="8" rx="3" fill="#DC2626"/>' + neigeToit(62, 124, 34) +
+            '<path d="M70 84 L66 64 L75 64 L79 84 Z" fill="#1F2937"/><path d="M70 90 L98 90 L100 84 L72 84 Z" fill="#1F2937"/>',
+          corps: '<path d="M110 118 L110 92 Q110 86 116 86 L206 86 Q216 86 218 96 L220 118 Q220 122 216 122 L202 122 A16 16 0 0 0 170 122 L114 122 Q110 122 110 118 Z" fill="#15803D"/>' +
+            '<path d="M118 92 H210" stroke="#FDE68A" stroke-width="2"/><rect x="214" y="96" width="6" height="20" rx="2" fill="#1F2937"/>' +
+            '<path d="M26 98 A38 38 0 0 1 102 98 L96 98 A32 32 0 0 0 32 98 Z" fill="#16A34A"/>' +
+            '<rect x="196" y="62" width="5" height="26" rx="2" fill="#6B7280"/>' +
+            '<path d="M112 88 L106 77" stroke="#1F2937" stroke-width="2.4"/><ellipse cx="105" cy="76" rx="7" ry="2.4" transform="rotate(-30 105 76)" fill="none" stroke="#1F2937" stroke-width="2.4"/>' +
+            '<rect x="2" y="98" width="36" height="5" rx="1.5" fill="#374151"/>' + neigeToit(116, 214, 86),
+          avant: phare(216, 90),
+          roues: roue(64, 110, 30, true) + roue(186, 126, 14)
+        }],
+        elfe: { x: 90, y: 56, s: .82, jambes: [[16, 42], [20, 58]] }, bras: { x: 97.4, y: 72.4, repos: 6 },
+        cadeau: { x: 5, y: 74, w: 30, h: 24, couche: "dessus" },
+        halo: [20, 84, 30], fumee: [198, 62], fumeeHaut: true, poudre: [34, 139], ombre: [[64, 30], [186, 18]], bulle: [92, 28]
+      };
+    },
+    quad: function () {
+      return {
+        parts: [{
+          corps: '<rect x="62" y="104" width="100" height="10" rx="3" fill="#374151"/>' +
+            '<path d="M80 104 L90 90 L140 90 L150 104 Z" fill="#B91C1C"/>' +
+            '<path d="M96 92 Q116 84 140 88 L138 94 L98 96 Z" fill="#1F2937"/>' +
+            '<path d="M28 108 Q34 84 58 84 Q80 84 88 104 L88 110 L28 110 Z" fill="#DC2626"/><path d="M146 104 Q154 84 176 84 Q200 84 206 108 L206 110 L146 110 Z" fill="#DC2626"/>' +
+            '<path d="M146 90 L154 72" stroke="#1F2937" stroke-width="3"/><path d="M149 72 H160" stroke="#1F2937" stroke-width="3.5" stroke-linecap="round"/>' +
+            '<path d="M22 84 H74" stroke="#374151" stroke-width="3"/><path d="M26 84 V100 M70 84 V100" stroke="#374151" stroke-width="2"/>' +
+            '<path d="M120 112 H134" stroke="#1F2937" stroke-width="3" stroke-linecap="round"/>' + neigeToit(36, 82, 86) + neigeToit(152, 200, 86),
+          avant: phare(203, 96),
+          roues: roue(56, 122, 18) + roue(176, 122, 18)
+        }],
+        elfe: { x: 122, y: 54, s: .82, jambes: [[18, 44], [14, 64]] }, bras: { x: 129.4, y: 70.4, repos: 10, l: 1.35 },
+        cadeau: { x: 28, y: 60, w: 40, h: 24, couche: "dessus" },
+        halo: [48, 72, 32], fumee: [24, 110], poudre: [36, 139], ombre: [[56, 22], [176, 22], [116, 70]], bulle: [122, 26]
+      };
+    },
+    scooter: function () {
+      return {
+        parts: [{
+          corps: '<path d="M30 112 Q28 92 52 88 L118 86 Q130 86 132 98 L134 114 L64 114 Q36 118 30 112 Z" fill="#DC2626"/>' +
+            '<path d="M128 114 L160 114 L164 106 L132 106 Z" fill="#991B1B"/>' +
+            '<path d="M150 66 Q166 64 168 74 L176 112 Q170 116 160 114 L156 106 Z" fill="#DC2626"/>' +
+            '<path d="M162 68 L154 52" stroke="#374151" stroke-width="3.5"/><path d="M146 52 H160" stroke="#1F2937" stroke-width="3.5" stroke-linecap="round"/>' +
+            '<path d="M172 100 L182 126" stroke="#374151" stroke-width="3.5"/><path d="M168 116 Q182 106 196 116" stroke="#DC2626" stroke-width="4" fill="none"/>' +
+            '<path d="M78 88 Q106 78 140 86 L138 90 L80 92 Z" fill="#1F2937"/>' +
+            '<path d="M22 88 H62" stroke="#374151" stroke-width="3"/><rect x="26" y="100" width="4" height="6" rx="1" fill="#F87171"/>' +
+            '<path d="M40 112 Q60 108 80 112" stroke="#F5B942" stroke-width="2" fill="none"/>',
+          avant: phare(168, 74),
+          roues: roue(56, 126, 14) + roue(182, 126, 14)
+        }],
+        elfe: { x: 122, y: 50, s: .82, jambes: [[18, 42], [24, 64]] }, bras: { x: 129.4, y: 66.4, repos: -36, l: 1.5 },
+        cadeau: { x: 24, y: 60, w: 36, h: 28, couche: "dessus" },
+        halo: [42, 72, 32], fumee: [28, 116], poudre: [40, 139], ombre: [[56, 18], [182, 18], [118, 60]], bulle: [122, 22]
+      };
+    },
+    remorque: function () {
+      var v = VEHICULES.voiture({ sansCadeau: true, sapin: true }), t = "translate(84 47.6) scale(.66)";
+      v.parts[0].t = t;
+      v.parts.unshift({
+        corps: '<rect x="8" y="94" width="70" height="24" rx="3" fill="#475569" stroke="#334155" stroke-width="1.5"/><path d="M12 100 H74" stroke="#94A3B8" stroke-width="1.5"/>' +
+          '<path d="M78 112 L98 116" stroke="#334155" stroke-width="3" stroke-linecap="round"/><rect x="6" y="104" width="3" height="6" rx="1" fill="#F87171"/>',
+        roues: roue(43, 128, 12)
+      });
+      v.elfe.part = 1; v.cadeau = { x: 18, y: 60, w: 50, h: 40, couche: "arriere", part: 0 };
+      v.halo = [43, 74, 46]; v.fumee = [93, 128]; v.poudre = [30, 139]; v.ombre = [[43, 16], [124, 14], [199, 14], [160, 70]];
+      v.bulle = [163, 70];
+      return v;
+    },
+    caravane: function () {
+      var v = VEHICULES.voiture({ sansCadeau: true, sapin: true, teinte: "#1D4ED8" }), t = "translate(90 49.6) scale(.64)";
+      v.parts[0].t = t;
+      v.parts.unshift({
+        corps: '<path d="M8 118 L8 74 Q8 56 28 56 L70 56 Q88 56 90 74 L90 118 Q90 122 86 122 L12 122 Q8 122 8 118 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>' +
+          '<rect x="8" y="98" width="82" height="5" fill="#16A34A"/><rect x="8" y="104" width="82" height="2.5" fill="#DC2626"/>' +
+          '<rect x="18" y="66" width="32" height="20" rx="4" fill="#FDE68A" stroke="#94A3B8"/>' + sapin(34, 85, .5) +
+          '<rect x="60" y="66" width="18" height="50" rx="3" fill="none" stroke="#CBD5E1"/><circle cx="74" cy="92" r="1.4" fill="#64748B"/>' +
+          '<path d="M90 114 L104 118" stroke="#334155" stroke-width="3" stroke-linecap="round"/>' + neigeToit(12, 86, 56),
+        roues: roue(48, 128, 12)
+      });
+      v.elfe.part = 1; v.cadeau = { x: 28, y: 34, w: 36, h: 22, couche: "dessus", part: 0 };
+      v.halo = [46, 42, 34]; v.fumee = [99, 128]; v.poudre = [34, 139]; v.ombre = [[48, 16], [128, 14], [201, 14], [50, 44]];
+      v.bulle = [167, 72];
+      return v;
+    },
+    voiturette: function () {
+      return {
+        parts: [{
+          arriere: '<path d="M96 84 L98 62 Q100 58 106 60 L108 84 Z" fill="#0369A1"/>' + sapin(122, 84, .7),
+          corps: '<path fill-rule="evenodd" d="M50 122 L50 86 Q50 72 64 70 L80 50 Q84 46 92 46 L144 46 Q154 46 160 54 L180 78 Q198 82 200 98 L200 122 Q200 128 194 128 L187 128 A17 17 0 0 0 153 128 L93 128 A17 17 0 0 0 59 128 L56 128 Q50 128 50 122 Z M88 52 L144 52 Q150 52 154 57 L176 84 L88 84 Z" fill="#38BDF8"/>' +
+            '<path d="M54 104 H198" stroke="#fff" stroke-width="3"/><path d="M134 88 V118" stroke="#0369A1" stroke-width="1.2"/><rect x="138" y="94" width="8" height="2.4" rx="1.2" fill="#0369A1"/>' +
+            '<rect x="49" y="90" width="3" height="8" rx="1" fill="#F87171"/>' + neigeToit(84, 156, 46),
+          vitre: '<path d="M88 52 L144 52 Q150 52 154 57 L176 84 L88 84 Z" fill="#DBEAFE" fill-opacity=".3"/><path d="M150 58 L158 66 L150 66 Z" fill="#fff" opacity=".5"/>',
+          avant: phare(196, 100) + '<rect x="46" y="118" width="8" height="7" rx="2" fill="#94A3B8"/><rect x="196" y="118" width="8" height="7" rx="2" fill="#94A3B8"/>',
+          roues: roue(76, 126, 14) + roue(170, 126, 14)
+        }],
+        elfe: { x: 146, y: 72, s: .76 }, bras: { x: 152, y: 83, repos: 0 }, cache: true,
+        cadeau: { x: 86, y: 24, w: 34, h: 22, couche: "dessus" },
+        halo: [103, 32, 32], fumee: [48, 124], poudre: [62, 139], ombre: [[76, 18], [170, 18], [124, 80]], bulle: [166, 50]
+      };
+    }
+  };
+  var NOMS = { voiture: "en voiture", utilitaire: "en utilitaire", campingcar: "en camping-car", camion: "en camion", bus: "en bus",
+    tracteur: "en tracteur", quad: "en quad", scooter: "en scooter", remorque: "avec ma remorque", caravane: "avec ma caravane", voiturette: "en voiturette" };
+  var SIM_VEH = { "VL-VL": "voiture", "VL-VU": "utilitaire", "CC-Cap": "campingcar", "CAM-CAM3": "camion", "REM-REM2": "remorque",
+    "REM-REM3": "caravane", "VSP-VSP": "voiturette", "QM-QM": "quad", "TCP-TCP": "bus", "TRA-TRA": "tracteur" };
+  function vehiculeDeLaPage() {
+    var p = location.pathname;
+    var regles = [[/utilitaire/, "utilitaire"], [/camping-car/, "campingcar"], [/camion/, "camion"], [/-bus/, "bus"], [/tracteur/, "tracteur"],
+      [/quad/, "quad"], [/moto/, "scooter"], [/remorque/, "remorque"], [/caravane/, "caravane"], [/voiturette/, "voiturette"]];
+    for (var i = 0; i < regles.length; i++) if (regles[i][0].test(p)) return regles[i][1];
+    var sel = document.getElementById("sim-veh");
+    return (sel && SIM_VEH[sel.value]) || "voiture";
+  }
+
+  function dessinerScene(v) {
+    function dans(i, s) { var t = v.parts[i || 0].t; return s ? (t ? '<g transform="' + t + '">' + s + '</g>' : s) : ''; }
+    function calque(nom) { return v.parts.map(function (p, i) { return dans(i, p[nom]); }).join(""); }
+    var e = v.elfe, ip = e.part || 0, g = v.cadeau, ig = g ? (g.part || 0) : 0, b = v.bras, h = v.halo;
+    var cad = g ? dans(ig, cadeau(g.x, g.y, g.w, g.h)) : "";
+    var ombres = v.ombre.map(function (o) { return '<ellipse cx="' + o[0] + '" cy="141" rx="' + o[1] + '" ry="' + (o[1] > 40 ? 5 : 4) + '"/>'; }).join("");
+    var fumee = v.fumee, pou = v.poudre;
+    return '<svg viewBox="0 0 250 150" aria-hidden="true">' +
+      '<defs>' +
+      '<pattern id="tn-rayures" width="8" height="6" patternUnits="userSpaceOnUse"><rect width="8" height="3" fill="#DC2626"/><rect y="3" width="8" height="3" fill="#fff"/></pattern>' +
+      '<radialGradient id="tn-lueur"><stop offset="0" stop-color="#FDE68A" stop-opacity=".95"/><stop offset=".55" stop-color="#F5B942" stop-opacity=".35"/><stop offset="1" stop-color="#F5B942" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="tn-boite" x1="0" x2="1"><stop offset="0" stop-color="#EF4444"/><stop offset=".7" stop-color="#DC2626"/><stop offset="1" stop-color="#B91C1C"/></linearGradient>' +
+      '<linearGradient id="tn-faisceau" x1="0" x2="1"><stop offset="0" stop-color="#FEF3C7" stop-opacity=".9"/><stop offset="1" stop-color="#FEF3C7" stop-opacity="0"/></linearGradient>' +
+      '</defs>' +
+      '<g class="tn-sens">' +
+      '<g class="tn-ombre" fill="rgba(15,23,42,.16)">' + ombres + '</g>' +
+      (g ? '<circle class="tn-halo" cx="' + h[0] + '" cy="' + h[1] + '" r="' + h[2] + '" fill="url(#tn-lueur)"/>' +
+        '<path class="tn-etincelle" transform="translate(' + fx(h[0] - h[2] * .85) + ' ' + fx(h[1] - h[2] * .25) + ')" d="M0 -8l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#FDE68A"/>' +
+        '<path class="tn-etincelle e2" transform="translate(' + fx(h[0] + h[2] * .8) + ' ' + fx(h[1] - h[2] * .55) + ')" d="M0 -7l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>' +
+        '<path class="tn-etincelle e3" transform="translate(' + fx(h[0] + h[2] * .65) + ' ' + fx(h[1] + h[2] * .3) + ')" d="M0 -5.6l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#FDE68A"/>' : '') +
+      '<g fill="#fff" stroke="#E2E8F0"><circle class="tn-poudre" cx="' + pou[0] + '" cy="' + (pou[1] - 5) + '" r="5"/><circle class="tn-poudre p2" cx="' + (pou[0] + 4) + '" cy="' + (pou[1] - 3) + '" r="4"/><circle class="tn-poudre p3" cx="' + (pou[0] - 2) + '" cy="' + (pou[1] - 2) + '" r="3.5"/></g>' +
+      '<g class="tn-vehicule"><g class="tn-caisse">' +
+      '<g class="' + (v.fumeeHaut ? 'tn-fumee-haut' : '') + '" fill="#E2E8F0"><circle class="tn-fumee" cx="' + fumee[0] + '" cy="' + fumee[1] + '" r="4"/><circle class="tn-fumee f2" cx="' + fumee[0] + '" cy="' + fumee[1] + '" r="4"/><circle class="tn-fumee f3" cx="' + fumee[0] + '" cy="' + fumee[1] + '" r="4"/></g>' +
+      calque("arriere") + (g && g.couche === "arriere" ? cad : "") +
+      dans(ip, '<g class="tn-elfe"><g transform="translate(' + e.x + ' ' + e.y + ') scale(' + e.s + ')">' + elfe(e.jambes) + '</g></g>') +
+      calque("corps") +
+      v.parts.map(function (p, i) { return p.vitre ? dans(i, '<g class="tn-vitre">' + p.vitre + '</g>') : ''; }).join("") +
+      dans(ip, '<g transform="translate(' + b.x + ' ' + b.y + ') scale(' + e.s + ')"><circle class="tn-epaule" r="1" fill="none"/><g class="tn-bras-v" style="--repos:' + (b.repos || 0) + 'deg">' + brasDessin(b.l) + '</g></g>') +
+      dans(ip, '<g transform="translate(' + e.x + ' ' + e.y + ') scale(' + e.s + ')">' + ZZZ + '</g>') +
+      (g && g.couche === "dessus" ? cad : "") +
+      calque("avant") +
+      '</g>' + calque("roues") + '</g>' +
+      '</g></svg>';
+  }
 
   var GIFT_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="13" width="24" height="16" rx="2" fill="#DC2626"/><rect x="2.5" y="9" width="27" height="6" rx="2" fill="#EF4444"/><rect x="14" y="9" width="4" height="20" fill="#F5B942"/><path d="M16 9C11 2 6 5 9 8c1.6 1.4 4.6 1 7 1zM16 9c5-7 10-4 7-1-1.6 1.4-4.6 1-7 1z" fill="#F5B942"/></svg>';
 
@@ -520,8 +937,8 @@
       '<button type="button" class="tn-x" aria-label="Fermer">✕</button>' +
       '<div class="tn-contenu">' +
       '<p class="tn-sur">Joyeux Noël !</p>' +
-      '<h2 id="tn-titre"><span class="tn-montant">' + CONFIG.montant + '</span>offerts sur votre assurance</h2>' +
-      '<p class="tn-txt">Voiture, utilitaire, camping-car, remorque…<br>Sur tous les contrats, sans code.</p>' +
+      '<h2 id="tn-titre"><span class="tn-montant">' + CONFIG.montant + '</span>offerts sur votre assurance temporaire</h2>' +
+      '<p class="tn-txt">Voiture, utilitaire, camping-car, remorque…<br>Sans code : <b>les ' + CONFIG.montant + ' sont déduits au paiement</b>.</p>' +
       '<p class="tn-cd-titre">Fin de l\'offre dans</p>' + compteurHTML() +
       '<a class="tn-cta" href="' + CONFIG.lienDevis + '">J\'en profite : je fais mon devis →</a>' +
       '<p class="tn-cond">' + CONFIG.conditions + '</p>' +
@@ -583,58 +1000,182 @@
     setTimeout(function () { leBadge.classList.add("tn-vu"); }, 60);
   }
 
-  /* ------------------------------------------------------------------ le lutin */
-  var scene;
-  function lutin() {
-    scene = el("div", "tn-lutin");
+  /* ------------------------------------------------------------------ le lutin au volant */
+  var BULLE = 'Un cadeau pour vous ! <small>Cliquez pour l\'ouvrir \u{1F381}</small>';
+  var scene = null, vehiculeActuel = null, tDire = 0;
+  function dire(html, ms) {
+    if (!scene) return;
+    var b = scene.querySelector(".tn-bulle"), s = scene;
+    b.innerHTML = html;
+    clearTimeout(tDire);
+    if (ms) tDire = setTimeout(function () { if (s === scene) b.innerHTML = BULLE; }, ms);
+  }
+  function lutin(nom, vite) {
+    nom = VEHICULES[nom] ? nom : "voiture";
+    vehiculeActuel = nom;
+    var v = VEHICULES[nom]();
+    var bx = Math.max(0, v.bulle[0] - 40), bb = Math.round(150 - v.bulle[1] + 8);
+    scene = el("div", "tn-lutin" + (v.cache ? " tn-bras-cache" : ""));
+    scene.setAttribute("data-vehicule", nom);
     scene.innerHTML =
       '<div class="tn-echelle">' +
-      '<button type="button" class="tn-scene" aria-label="Le lutin vous apporte un cadeau de Noël : cliquez pour l\'ouvrir">' +
-      SCENE_SVG +
+      '<button type="button" class="tn-scene" aria-label="Le lutin vous apporte un cadeau de Noël : cliquez pour l\'ouvrir">' +
+      dessinerScene(v) +
       '</button>' +
-      '<div class="tn-bulle-zone"><span class="tn-bulle" aria-hidden="true">Un cadeau pour vous ! <small>Cliquez pour l\'ouvrir \u{1F381}</small></span>' +
+      '<div class="tn-bulle-zone" style="left:' + bx + 'px;bottom:' + bb + 'px"><span class="tn-bulle" aria-hidden="true">' + BULLE + '</span>' +
       '<button type="button" class="tn-fermer" aria-label="Plus tard">✕</button></div>' +
       '</div>';
     document.body.appendChild(scene);
-    var bouton = scene.querySelector(".tn-scene");
-    bouton.addEventListener("click", ouvrir);
-    scene.querySelector(".tn-bulle").addEventListener("click", ouvrir);
-    scene.querySelector(".tn-fermer").addEventListener("click", function () {
+    var s = scene, bouton = s.querySelector(".tn-scene");
+    bouton.addEventListener("click", function (e) {
+      // clic à la souris ou au doigt sur le lutin lui-même : il rit (3 clics rapides : salto)
+      if (e.detail > 0 && e.target.closest && e.target.closest(".tn-elfe") && !s.classList.contains("tn-ouvert")) { chatouiller(e.detail); return; }
+      ouvrir();
+    });
+    s.querySelector(".tn-bulle").addEventListener("click", ouvrir);
+    s.querySelector(".tn-fermer").addEventListener("click", function () {
       ecrire(CLE + "-plus-tard", "1", true);
       suivre("noel_lutin_ferme");
       partir();
       badge(false);
     });
-    if (reduit) { scene.classList.add("tn-pose", "tn-arrive"); suivre("noel_lutin_vu"); return; }
-    scene.classList.add("tn-marche");
-    requestAnimationFrame(function () { scene.classList.add("tn-entre"); });
+    if (reduit) { s.classList.add("tn-pose", "tn-arrive"); suivre("noel_lutin_vu", { vehicule: nom }); return; }
+    s.classList.add("tn-roule");
+    requestAnimationFrame(function () { s.classList.add(vite ? "tn-entre-vite" : "tn-entre"); });
     setTimeout(function () {
-      scene.classList.remove("tn-marche");
-      scene.classList.add("tn-arrive");
-      suivre("noel_lutin_vu");
-    }, 4600);
+      if (s !== scene) return;
+      s.classList.remove("tn-roule");
+      s.classList.add("tn-arrive", "tn-salue");
+      setTimeout(function () { s.classList.remove("tn-salue"); }, 1900);
+      if (vite) dire('Me voilà ' + NOMS[nom] + ' ! <small>Cliquez sur le cadeau \u{1F381}</small>', 3500);
+      suivre("noel_lutin_vu", { vehicule: nom });
+    }, vite ? 2600 : 4400);
   }
   function ouvrir() {
+    if (!scene) return;
     if (scene.classList.contains("tn-ouvert")) { ouvrirCarte(); return; }
-    scene.classList.remove("tn-marche");
+    scene.classList.remove("tn-roule", "tn-dort", "tn-montre");
     scene.classList.add("tn-arrive", "tn-ouvert");
     ecrire(CLE, "ouvert");
-    suivre("noel_cadeau_ouvert", { origine: "lutin" });
-    var r = scene.querySelector(".tn-cadeau").getBoundingClientRect();
+    suivre("noel_cadeau_ouvert", { origine: "lutin", vehicule: vehiculeActuel });
+    var c = scene.querySelector(".tn-cadeau"), r = c ? c.getBoundingClientRect() : scene.getBoundingClientRect();
     setTimeout(function () { confettis(r.left + r.width / 2, r.top + r.height * .3, mobile ? 110 : 170); }, reduit ? 0 : 320);
     setTimeout(ouvrirCarte, reduit ? 0 : 820);
   }
-  function partir() {
+  function partir(vite) {
     if (!scene) return;
-    if (reduit) { scene.remove(); scene = null; return; }
-    scene.classList.remove("tn-arrive", "tn-entre", "tn-pose");
-    scene.style.transform = "translateX(0)";
-    void scene.offsetWidth;
-    scene.style.transform = "";
-    scene.classList.add("tn-marche", "tn-sort");
     var s = scene;
-    setTimeout(function () { s.remove(); }, 2500);
     scene = null;
+    if (reduit) { s.remove(); return; }
+    s.classList.remove("tn-arrive", "tn-entre", "tn-entre-vite", "tn-pose", "tn-dort", "tn-montre", "tn-salue");
+    s.style.transform = "translateX(0)";
+    void s.offsetWidth;
+    s.style.transform = "";
+    s.classList.add("tn-roule", "tn-sort");
+    if (vite) s.classList.add("tn-sort-vite");
+    setTimeout(function () { s.remove(); }, vite ? 1300 : 2300);
+  }
+  function changerVehicule(nom) {
+    if (!scene || nom === vehiculeActuel || scene.classList.contains("tn-ouvert")) return;
+    partir(true);
+    setTimeout(function () { if (!scene) lutin(nom, true); }, reduit ? 0 : 1350);
+  }
+  function chatouiller(n) {
+    if (!scene) return;
+    if (n >= 3) { salto(); return; }
+    var s = scene;
+    s.classList.remove("tn-rit"); void s.offsetWidth; s.classList.add("tn-rit");
+    setTimeout(function () { s.classList.remove("tn-rit"); }, 900);
+    dire('Hihi ! Ça chatouille ! <small>Le cadeau, c\'est juste à côté \u{1F381}</small>', 2600);
+    if (n === 1) suivre("noel_lutin_chatouille");
+  }
+  function salto() {
+    var s = scene;
+    if (!s || s.classList.contains("tn-salto")) return;
+    s.classList.remove("tn-rit");
+    s.classList.add("tn-salto");
+    dire('Youhouuu ! <small>Salto de Noël réussi !</small>', 1800);
+    setTimeout(function () {
+      s.classList.remove("tn-salto");
+      var r = s.querySelector(".tn-vehicule").getBoundingClientRect();
+      confettis(r.left + r.width / 2, r.bottom - 6, 40, true);
+    }, reduit ? 0 : 1050);
+    suivre("noel_lutin_salto");
+  }
+
+  // Le lutin vivant : regard, doigt tendu vers les boutons de devis, sommeil, réveil.
+  var SEL_CTA = ".btn, .cta-btn, .cta-btn-modal, .sticky-cta a, .veh-cta, .msheet-cta";
+  function vivant() {
+    var sx = 0, sy = 0, raf = 0, cta = null, activiteA = Date.now();
+    function q(sel) { return scene && scene.querySelector(sel); }
+    function gare() { return scene && scene.classList.contains("tn-arrive") && !scene.classList.contains("tn-ouvert") && !scene.classList.contains("tn-sort"); }
+    function regarder(x, y) {
+      var v = q(".tn-visage"), p = q(".tn-pupilles");
+      if (!v || !p) return;
+      var r = v.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.min(1, d / 70);
+      p.setAttribute("transform", "translate(" + fx(dx / d * 2.1 * k) + " " + fx(dy / d * 1.8 * k) + ")");
+    }
+    function montrer(b) {
+      if (!gare() || scene.classList.contains("tn-dort")) return;
+      var ep = q(".tn-epaule"), bras = q(".tn-bras-v");
+      if (!ep || !bras) return;
+      var r = ep.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      var tx = rb.left + rb.width / 2, ty = rb.top + rb.height / 2;
+      var a = Math.atan2(ty - (r.top + r.height / 2), tx - (r.left + r.width / 2)) * 180 / Math.PI;
+      bras.style.transform = "rotate(" + fx(Math.max(-165, Math.min(35, a))) + "deg)";
+      scene.classList.add("tn-montre");
+      regarder(tx, ty);
+      dire('C\'est par là ! <small>Votre devis en 2 minutes \u{1F449}</small>');
+    }
+    function lacher() {
+      var bras = q(".tn-bras-v");
+      if (bras) bras.style.transform = "";
+      if (scene) { scene.classList.remove("tn-montre"); if (gare()) dire(BULLE); }
+    }
+    function dormir() { scene.classList.add("tn-dort"); lacher(); suivre("noel_lutin_dort"); }
+    function reveil() {
+      var s = scene;
+      s.classList.remove("tn-dort");
+      s.classList.add("tn-sursaut");
+      setTimeout(function () { s.classList.remove("tn-sursaut"); }, 700);
+      dire('Oh ! Je m\'étais assoupi… <small>Votre cadeau vous attend \u{1F381}</small>', 3200);
+    }
+    function activite() {
+      activiteA = Date.now();
+      if (scene && scene.classList.contains("tn-dort")) reveil();
+    }
+    window.addEventListener("pointermove", function (e) {
+      activite();
+      if (e.pointerType !== "mouse") return;
+      sx = e.clientX; sy = e.clientY;
+      if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (gare() && !cta) regarder(sx, sy); });
+    }, { passive: true });
+    ["pointerdown", "keydown", "scroll", "wheel", "touchstart"].forEach(function (t) { window.addEventListener(t, activite, { passive: true }); });
+    document.addEventListener("pointerover", function (e) {
+      if (e.pointerType !== "mouse" || !e.target.closest) return;
+      var b = e.target.closest(SEL_CTA);
+      if (b && b !== cta && !b.closest(".tn-lutin, .tn-voile")) { cta = b; montrer(b); }
+    }, true);
+    document.addEventListener("pointerout", function (e) {
+      if (!cta) return;
+      var vers = e.relatedTarget;
+      if (vers && cta.contains(vers)) return;
+      if (e.target === cta || cta.contains(e.target)) { cta = null; lacher(); }
+    }, true);
+    setInterval(function () {
+      if (!gare() || scene.classList.contains("tn-dort")) return;
+      if (Date.now() - activiteA > CONFIG.dodo) { dormir(); return; }
+      if (!survol) {   // sur mobile, il regarde un peu partout
+        var p = q(".tn-pupilles");
+        if (p && Math.random() < .5) p.setAttribute("transform", "translate(" + fx((Math.random() - .5) * 4) + " " + fx((Math.random() - .5) * 3) + ")");
+      }
+    }, 1000);
+    // Accueil : quand on change de véhicule dans le simulateur, le lutin revient avec le bon véhicule.
+    var sel = document.getElementById("sim-veh");
+    if (sel) sel.addEventListener("change", function () {
+      var n = SIM_VEH[sel.value];
+      if (n) { changerVehicule(n); suivre("noel_lutin_change", { vehicule: n }); }
+    });
   }
 
   /* ------------------------------------------------------------------ offre sur l'accueil */
@@ -646,13 +1187,13 @@
     if (!sim) return;
     var p = el("div", "tn-promo",
       '<p class="tn-promo-titre"><span aria-hidden="true">\u{1F381}</span> Noël : <b>' + CONFIG.montant + ' offerts</b> sur tous les contrats</p>' +
-      '<p class="tn-promo-sous">Sans code, jusqu\'au 25 décembre inclus</p>' + compteurHTML());
+      '<p class="tn-promo-sous">Déduits au paiement, sans code, jusqu\'au 25/12 inclus</p>' + compteurHTML());
     if (window.matchMedia("(min-width: 881px)").matches) {
       p.classList.add("tn-promo-flottant");
       sim.appendChild(p);
       // place réelle au-dessus du simulateur (dépend de la hauteur du texte à gauche)
       var hero = sim.closest(".hero"), hautHero = hero ? hero.getBoundingClientRect().top + 12 : -1e9;
-      if (p.getBoundingClientRect().top < hautHero) p.style.bottom = "calc(100% + 12px)";
+      if (p.getBoundingClientRect().top < hautHero) p.style.bottom = "calc(100% + 8px)";
       if (p.getBoundingClientRect().top < hautHero) { p.remove(); p = null; }
       var sceau = el("div", "tn-sceau", "<b>" + CONFIG.montant + "</b><small>offerts</small>");
       sceau.setAttribute("aria-hidden", "true");
@@ -671,13 +1212,19 @@
     neige();
     if (Date.now() >= CONFIG.finOffre) return;   // après Noël : la neige seule
     promoAccueil();
+    vivant();
     var etat = lire(CLE);
     if (etat === "ouvert") { badge(true); return; }
     if (lire(CLE + "-plus-tard", true)) { badge(false); return; }
-    setTimeout(lutin, reduit ? 400 : CONFIG.apparitionLutin);
+    setTimeout(function () { lutin(vehiculeDeLaPage()); }, reduit ? 400 : CONFIG.apparitionLutin);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer); else demarrer();
 
-  // Pour la préversion : window.tempoNoel.reset() fait revenir le lutin.
-  window.tempoNoel = { reset: function () { try { localStorage.removeItem(CLE); sessionStorage.removeItem(CLE + "-plus-tard"); } catch (e) {} location.reload(); } };
+  // Pour la préversion : tempoNoel.reset() fait revenir le lutin, tempoNoel.vehicule("camion") change son véhicule.
+  window.tempoNoel = {
+    reset: function () { try { localStorage.removeItem(CLE); sessionStorage.removeItem(CLE + "-plus-tard"); } catch (e) {} location.reload(); },
+    vehicule: function (nom) { if (!VEHICULES[nom]) return Object.keys(VEHICULES); if (scene) changerVehicule(nom); else lutin(nom, true); return nom; },
+    _scene: function (nom) { return dessinerScene(VEHICULES[nom]()); },
+    _liste: Object.keys(VEHICULES)
+  };
 })();

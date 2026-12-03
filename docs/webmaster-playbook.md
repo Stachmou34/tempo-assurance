@@ -641,6 +641,25 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **03/12/2026 (fin)** : réponses du propriétaire. Les 5 € sont **déduits au paiement** (texte de la carte, du ticket
+  et des conditions mis à jour ; la carte dit « assurance temporaire » pour ne pas laisser croire à une remise sur la
+  moto annuelle APRIL). Ouverture au public **avec** le nouveau lutin, pas avant. Nouveau lutin (`assets/noel.js`
+  réécrit) :
+  - **au volant du véhicule de la page** : voiture (cabriolet, par défaut), utilitaire « TEMPO », camping-car, camion,
+    bus « Noël Express / Pôle Nord », tracteur, quad, scooter (pages moto), voiture + remorque, voiture + caravane,
+    voiturette ; sur l'accueil, changer de véhicule dans le simulateur fait revenir le lutin avec le bon véhicule ;
+  - **vivant** : yeux qui suivent la souris (regard au hasard sur mobile), bras tendu vers le bouton de devis survolé
+    (`.btn`, `.cta-btn`, `.cta-btn-modal`, CTA collant), s'endort après 20 s sans activité (Zzz), rit quand on clique
+    sur lui, salto du véhicule au triple clic ;
+  - **neige qui tient** sur le bord haut des boutons et des cartes (profil de hauteurs dessiné dans le canvas de la
+    neige, rien dans la page), balayée par la souris ou le doigt, masquée quand un menu ou une fenêtre recouvre
+    l'élément.
+  Vérifié : CLS 0 (un premier essai donnait 0,003 : la bulle changeait de hauteur avec son texte ; hauteur fixée à
+  56 px, croix ancrée à gauche), aucune erreur JS, les zones vides de la scène laissent passer les clics, la bulle ne
+  recouvre le cadeau sur aucun des 11 véhicules. Événements GA4 ajoutés : `noel_lutin_chatouille`, `noel_lutin_salto`,
+  `noel_lutin_dort`, `noel_lutin_change` ; `vehicule` en paramètre de `noel_lutin_vu` et `noel_cadeau_ouvert`.
+  Console : `tempoNoel.vehicule("bus")` pour voir chaque véhicule.
+
 - **03/12/2026 (suite)** : conditions de l'offre fixées par le propriétaire : **pas de code, 5 € offerts sur tous les
   contrats jusqu'au jour de Noël** (lu comme le 25/12/2026 inclus, heure de Paris). Code `NOEL5` retiré partout ;
   compte à rebours (jusqu'au 26/12 à 0 h) dans la carte cadeau et dans le badge ; sur l'accueil, ticket rouge avec
