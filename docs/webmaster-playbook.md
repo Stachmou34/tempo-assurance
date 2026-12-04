@@ -642,6 +642,13 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (vitesse modérée)** : retour du propriétaire, le lutin allait trop vite ; on ralentit les
+  déplacements mais on garde l'apparition rapide (rideau lancé après 0,15 s, lutin hors accueil après 0,9 s).
+  Vitesses à mi-chemin entre l'ancien réglage et le réglage « plus rapide » : rideau traversé en 4,8 s sur
+  ordinateur / 3 s sur mobile (page dévoilée vers 6,1 s sur un écran de 1920 px, 3,2 s sur iPhone) ; balade à
+  150 px/s (95 sur mobile) ; vols de 2,1 s + distance / 800 ; retour après le rideau à 260 px/s (150 sur mobile) ;
+  hors accueil, premier arrêt atteint en 2,9 s. CLS 0. Version `2026-12-04r`.
+
 - **04/12/2026 (fêtes de fin d'année)** : à la demande du propriétaire, « Noël » remplacé partout où le visiteur le
   lit par « fêtes de fin d'année » (bus « EXPRESS DES FÊTES », bulles « Bonnes fêtes ! », ticket de l'accueil,
   conditions, libellés d'accessibilité). La fenêtre des 5 € porte le titre « Bonnes fêtes de fin d'année ! » et un
