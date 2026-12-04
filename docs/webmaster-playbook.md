@@ -641,6 +641,13 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (ouverture préparée)** : PR d'ouverture de Noël au public prête, **à merger seulement quand JL Assure
+  aura confirmé par écrit que les 5 € sont déduits automatiquement jusqu'au 25/12 à 23 h 59** (sinon le site
+  promettrait une remise non appliquée). Le filtre IP du `.htaccess` est retiré ; `noel.js` passe d'un « no-store »
+  à un cache d'une heure (pas besoin de changer `site.js?v=` à chaque retouche du lutin). Le bandeau `?lutin` ne parle
+  plus de préversion. `noel-vide.js` reste en place (version lisible de l'extérieur pour vérifier un déploiement, et
+  retour possible à une préversion). Version `2026-12-04f`.
+
 - **04/12/2026 (tas de neige)** : masquer les tas pendant le défilement (version d) donnait l'impression qu'ils
   « se réinitialisaient » à chaque scroll. Vraie correction : chaque tas est désormais un petit SVG **enfant de son
   élément**, posé sur son bord haut (`position:relative` ajouté si l'élément était statique, sans effet sur la mise
