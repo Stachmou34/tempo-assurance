@@ -6,7 +6,7 @@ RewriteRule ^ https://www.tempo-assurance.com%{REQUEST_URI} [R=301,L]
 # === Noel 2026 : preversion reservee aux IP du proprietaire ===
 # Tout autre visiteur recoit un fichier vide a la place de l'animation.
 # Pour ouvrir a tout le monde : supprimer ces deux lignes (et le bloc FilesMatch plus bas).
-RewriteCond %{REMOTE_ADDR} !^(86\.228\.68\.234|86\.227\.16\.179)$
+RewriteCond %{REMOTE_ADDR} !^(86\.228\.68\.234|86\.227\.16\.179|80\.11\.252\.216)$
 RewriteRule ^assets/noel\.js$ /assets/noel-vide.js [L]
 # === Redirection de l'ancien blog vers les pages statiques pertinentes (301) ===
 # Chaque ancien article pointe vers la page la plus pertinente ; la FAQ sert de filet
