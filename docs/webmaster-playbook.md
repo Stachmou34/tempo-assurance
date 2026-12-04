@@ -642,6 +642,23 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (bandeau cookies, Consent Mode v2, conversion Google Ads)** : à la demande du propriétaire, avec le
+  lancement de la campagne Google Ads des fêtes (compte « MCJ COURTAGE »). Sur les 71 pages mesurées, le bloc
+  d'analytics du `<head>` lit le choix du visiteur (`localStorage` « tempo-cookies », gardé 6 mois) et pose
+  `gtag('consent', 'default', …)` avant de charger Google : sans accord, aucun cookie Google, Clarity non chargé
+  (Google ne reçoit que des signaux sans identifiant). Cookies GA4 limités à 13 mois (`cookie_expires`). Bandeau dans
+  `assets/site.js` : « Tout refuser », « Personnaliser » (mesure d'audience / publicité), « Tout accepter », même poids
+  visuel ; lien « Gérer les cookies » ajouté en pied de page ; retirer son accord efface les cookies `_ga*`, `_gcl*`,
+  `_cl*` et recharge la page. Section « Cookies et mesure d'audience » (`#cookies`) dans les mentions légales.
+  Conversion Google Ads `AW-16944006773/2-TiCL39t8UdEPWMxI8_` envoyée à l'ouverture de la fenêtre du tarificateur
+  et à l'arrivée sur `devis-ou-souscription.html` (le bouton en mode « lien » n'envoie rien, pour ne pas compter
+  deux fois). CSP élargie aux domaines Google Ads (googleadservices, doubleclick, google.com). `site.js?v=19`.
+  Vérifié sous la CSP du serveur : aucun cookie avant accord, conversion envoyée après accord, aucune violation.
+  Puis, à la demande du propriétaire : Microsoft Clarity est chargé pour tous, **sans cookie** tant que le visiteur
+  n'a pas accepté la mesure d'audience (`clarity('consentv2', { analytics_Storage: 'denied' })`), avec cookie après
+  accord. Le propriétaire a été prévenu : l'enregistrement de parcours sans consentement reste une zone grise pour la
+  CNIL, même sans cookie. Pour revenir en arrière : ne charger Clarity que si `m === 'granted'` dans le `<head>`.
+
 - **04/12/2026 (ouverture au public le 5/12 à 9 h)** : le propriétaire annonce l'offre disponible pour tout le monde le
   samedi 5 décembre à 9 h. Ouverture automatique, sans déploiement à faire à 9 h : avant, le `.htaccess` sert
   `noel-vide.js` aux visiteurs hors IP du propriétaire ; à partir de `Date.UTC(2026, 11, 5, 8)` (9 h à Paris, horloge

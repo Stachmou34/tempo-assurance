@@ -216,6 +216,16 @@
      Jusqu'au 03/10/2026, le second cas n'etait pas mesure du tout : 28 pages, dont les
      articles de blog et la FAQ, envoyaient des visiteurs au devis sans que le clic soit
      compte. transport_type « beacon » garantit l'envoi meme si la page se ferme. */
+  /* Conversion Google Ads « ouverture du tarificateur » (campagne des fêtes, 04/12/2026) : à l'ouverture
+     de la fenêtre du tarificateur, ou à l'arrivée sur la page devis-ou-souscription (lien d'une annonce,
+     ou bouton en mode « lien » : on ne la compte qu'à l'arrivée, pour ne pas la compter deux fois).
+     Google n'attribue une conversion qu'aux visiteurs venus d'une annonce. */
+  function conversionAds() {
+    if (typeof window.gtag === 'function')
+      window.gtag('event', 'conversion', { send_to: 'AW-16944006773/2-TiCL39t8UdEPWMxI8_', value: 1.0, currency: 'EUR' });
+  }
+  if (/devis-ou-souscription/.test(location.pathname)) conversionAds();
+
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.cta-btn-modal') : null;
     if (!b) return;
@@ -236,6 +246,7 @@
     if (typeof window.gtag === 'function') {
       window.gtag('event', 'ouverture_tarificateur', { bouton: label, page_path: location.pathname, mode: 'fenetre' });
     }
+    conversionAds();
     if (typeof window.clarity === 'function') {
       try { window.clarity('event', 'ouverture_tarificateur'); window.clarity('set', 'tarificateur', 'ouvert'); } catch (_) {}
     }
@@ -402,4 +413,128 @@
   s.src = '/assets/noel.js?v=1';
   s.async = true;
   document.head.appendChild(s);
+})();
+
+/* Bandeau cookies et Consent Mode v2 (04/12/2026, avec la campagne Google Ads des fêtes).
+   Le choix est lu dans le <head> de chaque page avant le chargement de Google : tant que le visiteur
+   n'a pas accepté, Google Analytics et Google Ads ne déposent aucun cookie (Google ne reçoit que des
+   signaux techniques sans identifiant) et Microsoft Clarity fonctionne sans cookie (choix du propriétaire,
+   04/12/2026 : il ne relie pas les visites entre elles).
+   « Tout refuser » est aussi simple que « Tout accepter » (CNIL). Choix gardé 6 mois, modifiable
+   via « Gérer les cookies » en pied de page ; retirer son accord efface les cookies déjà déposés. */
+(function () {
+  if (!('tempoCookies' in window) || typeof window.gtag !== 'function') return;   // page sans mesure d'audience
+  var CLE = 'tempo-cookies', boite = null;
+  function etat(v) { return v ? 'granted' : 'denied'; }
+  function chargerClarity(mesure, pub) {
+    if (window.__tempoClarity) { try { window.clarity('consentv2', { ad_Storage: etat(pub), analytics_Storage: etat(mesure) }); } catch (e) {} return; }
+    window.__tempoClarity = true;
+    (function (c, l, a, r, i, t, y) {
+      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+      t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    })(window, document, 'clarity', 'script', 'x4dk3rudiz');
+    window.clarity('consentv2', { ad_Storage: etat(pub), analytics_Storage: etat(mesure) });
+  }
+  function effacerCookies() {
+    var base = location.hostname.replace(/^www\./, '');
+    document.cookie.split(';').forEach(function (c) {
+      var n = c.split('=')[0].trim();
+      if (!/^(_ga|_gcl|_clck|_clsk|_cltk)/.test(n)) return;
+      ['', '; domain=' + location.hostname, '; domain=.' + base].forEach(function (d) {
+        document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + d;
+      });
+    });
+  }
+  function enregistrer(mesure, pub) {
+    var avant = window.tempoCookies, c = { v: 1, t: Date.now(), mesure: !!mesure, pub: !!pub };
+    try { localStorage.setItem(CLE, JSON.stringify(c)); } catch (e) {}
+    window.tempoCookies = c;
+    window.gtag('consent', 'update', { analytics_storage: etat(mesure), ad_storage: etat(pub), ad_user_data: etat(pub), ad_personalization: etat(pub) });
+    fermer();
+    if (avant && ((avant.mesure && !mesure) || (avant.pub && !pub))) {   // accord retiré : on efface et on recharge
+      effacerCookies();
+      location.reload();
+      return;
+    }
+    chargerClarity(mesure, pub);
+  }
+  function fermer() { if (boite) { boite.remove(); boite = null; } }
+  function style() {
+    if (document.getElementById('ck-style')) return;
+    var st = document.createElement('style');
+    st.id = 'ck-style';
+    st.textContent =
+      '.ck{position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;margin:0 auto;background:#fff;color:#0F172A;border:1px solid #CBD5E1;border-radius:14px;box-shadow:0 12px 36px rgba(15,23,42,.28);padding:16px 18px;font:14px/1.5 Inter,system-ui,-apple-system,sans-serif}' +
+      '.ck-titre{font-weight:800;font-size:16px;margin:0 0 4px}' +
+      '.ck p{margin:0}' +
+      '.ck a{color:#1D4ED8;text-decoration:underline}' +
+      '.ck-choix{display:grid;gap:10px;margin:12px 0 2px}.ck-choix[hidden]{display:none}' +
+      '.ck-choix label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:400;margin:0}' +
+      '.ck-choix input{width:20px;height:20px;margin:1px 0 0;flex:0 0 auto;accent-color:#0F172A}' +
+      '.ck-boutons{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
+      '.ck-boutons button{flex:1 1 140px;min-height:44px;border-radius:10px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;padding:10px 12px;border:2px solid #0F172A;background:#0F172A;color:#fff}' +
+      '.ck-boutons button[data-ck=perso]{background:#fff;color:#0F172A}' +
+      '.ck-boutons button:focus-visible{outline:3px solid #F5B942;outline-offset:2px}' +
+      '@media (max-width:480px){.ck{left:8px;right:8px;bottom:8px;padding:14px;font-size:13.5px}.ck-boutons{gap:6px}.ck-boutons button{flex:1 1 0;padding:8px 4px;font-size:13px;min-width:0}}' +
+      '.ck-lien{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-decoration:inherit;cursor:pointer;text-align:left}';
+    document.head.appendChild(st);
+  }
+  function ouvrir(detail) {
+    fermer();
+    style();
+    var c = window.tempoCookies || {};
+    boite = document.createElement('div');
+    boite.className = 'ck';
+    boite.setAttribute('role', 'dialog');
+    boite.setAttribute('aria-labelledby', 'ck-titre');
+    boite.setAttribute('aria-describedby', 'ck-texte');
+    boite.innerHTML =
+      '<p class="ck-titre" id="ck-titre">Cookies</p>' +
+      '<p id="ck-texte">Avec votre accord, nous mesurons la fréquentation du site (Google Analytics, Microsoft Clarity) et l’efficacité de nos annonces Google. Vous pouvez changer d’avis à tout moment avec « Gérer les cookies » en bas de page. <a href="/mentions-legales.html#cookies">En savoir plus</a></p>' +
+      '<div class="ck-choix"' + (detail ? '' : ' hidden') + '>' +
+        '<label><input type="checkbox" name="mesure"' + (c.mesure ? ' checked' : '') + '><span><b>Mesure d’audience</b> : statistiques de visite et relevé des clics et du défilement pour améliorer les pages (Google Analytics, Microsoft Clarity).</span></label>' +
+        '<label><input type="checkbox" name="pub"' + (c.pub ? ' checked' : '') + '><span><b>Publicité</b> : mesure de l’efficacité de nos annonces Google, et affichage de nos annonces aux personnes qui ont déjà visité le site (Google Ads).</span></label>' +
+      '</div>' +
+      '<div class="ck-boutons">' +
+        '<button type="button" data-ck="refuser">Tout refuser</button>' +
+        '<button type="button" data-ck="perso">' + (detail ? 'Enregistrer mes choix' : 'Personnaliser') + '</button>' +
+        '<button type="button" data-ck="accepter">Tout accepter</button>' +
+      '</div>';
+    boite.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-ck]') : null;
+      if (!b) return;
+      var a = b.getAttribute('data-ck');
+      if (a === 'accepter') enregistrer(true, true);
+      else if (a === 'refuser') enregistrer(false, false);
+      else if (boite.querySelector('.ck-choix').hidden) {
+        boite.querySelector('.ck-choix').hidden = false;
+        b.textContent = 'Enregistrer mes choix';
+        boite.querySelector('.ck-choix input').focus();
+      } else enregistrer(boite.querySelector('input[name=mesure]').checked, boite.querySelector('input[name=pub]').checked);
+    });
+    document.body.appendChild(boite);
+    if (detail) boite.querySelector('.ck-choix input').focus();
+  }
+  // lien « Gérer les cookies » dans le pied de page, après « Mentions légales »
+  function lienPied() {
+    var ml = document.querySelector('.site-footer a[href$="mentions-legales.html"]');
+    var li = ml && ml.closest('li');
+    if (!li || document.querySelector('.ck-lien')) return;
+    var n = document.createElement('li');
+    n.innerHTML = '<button type="button" class="ck-lien">Gérer les cookies</button>';
+    li.parentNode.insertBefore(n, li.nextSibling);
+    n.firstChild.addEventListener('click', function () { ouvrir(true); });
+    style();
+  }
+  function demarrer() {
+    lienPied();
+    // bouton « Modifier mes choix » de la page Mentions légales (section Cookies)
+    [].forEach.call(document.querySelectorAll('[data-ck-ouvrir]'), function (x) {
+      x.hidden = false;
+      x.addEventListener('click', function () { ouvrir(true); });
+    });
+    if (!window.tempoCookies) ouvrir(false);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();
