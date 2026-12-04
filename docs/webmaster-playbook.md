@@ -642,6 +642,14 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (encore plus lent)** : après mise en ligne du 04s, le propriétaire demande de ralentir encore. Un seul
+  réglage, `CONFIG.lenteur` (1 = allure du 04r), multiplie toutes les durées de déplacement et divise toutes les
+  vitesses : rideau, balade, vols, retour après le rideau, arrivée hors accueil, départ au changement de véhicule,
+  descente après ouverture en vol ; les roues tournent au même rythme. Réglé à 1,5 : page dévoilée vers 10 s sur un
+  écran de 1920 px (6,1 s avant), 4,6 s sur iPhone (3,2 s avant) ; hors accueil, premier arrêt vers 5,3 s. Le délai
+  d'apparition ne change pas (lutin visible vers 0,5 s sur l'accueil, 1 s ailleurs). Pour accélérer ou ralentir
+  plus tard, ne changer que ce chiffre. CLS 0. Version `2026-12-04t`.
+
 - **04/12/2026 (ballon de l'offre)** : retour d'un proche du propriétaire (« un truc du genre Tempo Assurance en
   folie… un ballon accroché sur le truc qui tire, avec l'offre dedans »). Un ballon rouge gonflé à l'hélium est noué
   à l'arrière de chaque véhicule (point d'attache réglé pour les 11 véhicules, `ANCRES`), avec « Tempo en fête ! » en
