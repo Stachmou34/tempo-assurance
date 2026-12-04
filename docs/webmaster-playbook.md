@@ -642,6 +642,14 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (véhicule au hasard, retour arrière)** : le véhicule du lutin est **tiré au sort** à chaque arrivée
+  (voiture, utilitaire, camping-car, camion, bus, tracteur, quad, remorque, caravane, voiturette), jamais deux fois
+  de suite le même dans un onglet ; les pages dédiées à un véhicule gardent le leur, le scooter reste réservé aux
+  pages moto (l'offre ne porte que sur l'assurance temporaire). **Bouton « Retour »** : le navigateur réaffichait
+  l'accueil depuis son cache, déjà habillé, sans relancer le rideau (« la nouvelle version est déjà là ») ; sur
+  `pageshow` avec `persisted`, Noël est recaché et un nouveau lutin repasse en tirant la page. Testé en simulant le
+  retour depuis le cache : ligne, calques recachés, un seul lutin, dévoilement complet. Version `2026-12-04h`.
+
 - **04/12/2026 (rideau sur l'accueil)** : à la demande du propriétaire, le rideau (le lutin qui tire la page de Noël)
   se rejoue **à chaque arrivée sur l'accueil** (`/` ou `/index.html`), là où arrivent les clients des annonces. Sur
   les autres pages, il ne passe qu'à la première page de la visite. La visite est notée « rideau vu » dès le début de
