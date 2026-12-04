@@ -15,20 +15,20 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04o";
+  var VERSION = "2026-12-04q";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
     // Après cette date, il reste la neige et la guirlande jusqu'au 6 janvier, sans lutin ni offre.
     finOffre: Date.UTC(2026, 11, 25, 23, 0, 0),
     montant: "5 €",
-    apparitionLutin: 2500,                // délai avant l'arrivée du lutin (ms)
+    apparitionLutin: 900,                 // délai avant l'arrivée du lutin (ms), hors rideau
     dodo: 20000,                          // le lutin s'endort après 20 s sans activité
     lienDevis: "/devis-ou-souscription.html",
     // Conditions fixées par le propriétaire le 03/12/2026 : sans code, tous les contrats,
     // jusqu'à Noël, 5 € déduits au paiement.
     conditionsValidees: true,
-    conditions: "Offre de Noël : 5 € déduits au paiement de chaque contrat d'assurance temporaire " +
+    conditions: "Offre des fêtes de fin d'année : 5 € déduits au paiement de chaque contrat d'assurance temporaire " +
       "souscrit sur tempo-assurance.com jusqu'au 25 décembre 2026 inclus. Sans code, rien à saisir."
   };
   if (new Date() >= CONFIG.fin) return;
@@ -242,12 +242,21 @@
     ".tn-rayons{position:absolute;left:50%;top:180px;width:760px;height:760px;margin:-380px 0 0 -380px;background:repeating-conic-gradient(from 0deg,rgba(255,226,140,.16) 0 9deg,transparent 9deg 24deg);border-radius:50%;animation:tn-tourne 26s linear infinite;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 20%,transparent 62%);mask:radial-gradient(circle,#000 20%,transparent 62%)}",
     "@keyframes tn-tourne{to{transform:rotate(360deg)}}",
     ".tn-ruban{position:absolute;top:22px;right:-46px;width:180px;padding:5px 0;background:linear-gradient(90deg,#B91C1C,#EF4444,#B91C1C);transform:rotate(38deg);font:800 11px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.35)}",
-    ".tn-contenu{position:relative}",
-    ".tn-sur{margin:0 0 4px;font:italic 700 26px/1.1 Georgia,'Times New Roman',serif;color:#FDE68A;text-shadow:0 2px 10px rgba(245,185,66,.45)}",
+    ".tn-contenu{position:relative;display:flex;flex-direction:column}",
+    ".tn-sur{margin:0 0 4px;font:italic 700 24px/1.15 Georgia,'Times New Roman',serif;color:#FDE68A;text-shadow:0 2px 10px rgba(245,185,66,.45)}",
+    "@media (max-width:420px){.tn-sur{font-size:21px}}",
+    "@media (max-width:420px),(max-height:700px){.tn-carte{padding:24px 18px 16px}.tn-sur{font-size:19px;padding:0 30px}.tn-montant{font-size:50px}.tn-carte h2{font-size:17px}.tn-mot{padding:9px 12px;margin:8px auto 12px}.tn-mot p{font-size:12.5px;line-height:1.42;margin-bottom:6px}.tn-mot .tn-signe{font-size:13.5px}.tn-cd-titre{margin-bottom:5px;font-size:11px}.tn-cd{margin-bottom:10px;gap:6px}.tn-cd-b{min-width:46px;padding:5px 3px 4px}.tn-cd-b b{font-size:18px}.tn-cd-b small{font-size:9px;margin-top:3px}.tn-cta{padding:13px 16px}.tn-cond{margin-top:10px;font-size:11px}}",
+    /* écran peu haut : le bouton passe juste après le petit mot, avant le compte à rebours */
+    "@media (max-height:700px){.tn-cta{order:1;margin-bottom:12px}.tn-cd-titre,.tn-cd{order:2}.tn-cond,.tn-alerte{order:3}}",
     ".tn-carte h2{margin:6px 0 2px;color:#fff;font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.15}",
     ".tn-montant{display:block;font-size:76px;font-weight:900;line-height:1;letter-spacing:-.03em;background:linear-gradient(100deg,#B7791F 0%,#FDE68A 25%,#F5B942 45%,#FFF7D1 55%,#D69E2E 75%,#B7791F 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tn-brille 3.2s linear infinite;filter:drop-shadow(0 6px 18px rgba(245,185,66,.35))}",
     "@keyframes tn-brille{from{background-position:120% 0}to{background-position:-100% 0}}",
     ".tn-txt{margin:8px 0 16px;color:#CBD5E1;font-size:15px;line-height:1.45}",
+    ".tn-mot{margin:10px auto 16px;max-width:340px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(253,230,138,.25);text-align:left}",
+    ".tn-mot p{margin:0 0 8px;color:#E2E8F0;font-size:14px;line-height:1.5}",
+    ".tn-mot b{color:#FDE68A}",
+    ".tn-mot .tn-signe{margin:0;font:italic 600 15px/1.4 Georgia,'Times New Roman',serif;color:#FDE68A}",
+    ".tn-mot .tn-signe span{font:600 12.5px/1.4 " + POLICE + ";color:#93A7C9;font-style:normal}",
     ".tn-txt b{color:#FDE68A}",
     /* compte à rebours */
     ".tn-cd-titre{margin:0 0 7px;font-size:12px;font-weight:700;color:#FDE68A;text-transform:uppercase;letter-spacing:.1em}",
@@ -298,7 +307,7 @@
     "@media (max-width:768px){.tn-badge{bottom:calc(80px + env(safe-area-inset-bottom));left:8px;font-size:13px}}",
 
     /* habit de Noël : fond de page, ciel du bandeau, nœuds sur les cartes, boutons rouge et or */
-    ".tn-fond{position:fixed;inset:0;z-index:-1;pointer-events:none;background:" + FOND_NOEL + "}",
+    ".tn-fond-page{position:fixed;inset:0;z-index:-1;pointer-events:none;background:" + FOND_NOEL + "}",
     ".tn-ciel{position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;background:" + CIEL_NOEL + "}",
     ".tn-ciel::after{content:'';position:absolute;inset:0;background:" + svgUrl(ETOILES_B) + " 40px 20px/180px 130px;animation:tn-scintille 2.8s ease-in-out infinite alternate}",
     "@keyframes tn-scintille{from{opacity:.1}to{opacity:.7}}",
@@ -659,7 +668,7 @@
   /* ------------------------------------------------------------------ habit de Noël */
   var peaux = [], noeuds = [];
   function habiller() {
-    var fond = el("div", "tn-fond");
+    var fond = el("div", "tn-fond-page");
     fond.setAttribute("aria-hidden", "true");
     document.body.appendChild(fond);
     var hero = document.querySelector(".hero");
@@ -684,7 +693,7 @@
   // Tout ce qui est « Noël » n'est visible qu'à gauche de la ligne dorée (clip-path : aucun décalage).
   var R = null;
   function preparerRideau() {
-    var calques = [].slice.call(document.querySelectorAll(".tn-fond, .tn-ciel, .tn-cap, .tn-guirlande, .tn-bonnet, .tn-promo, .tn-sceau, .tn-neige, .tn-bandeau, .tn-tas")).concat(noeuds);
+    var calques = [].slice.call(document.querySelectorAll(".tn-fond-page, .tn-ciel, .tn-cap, .tn-guirlande, .tn-bonnet, .tn-promo, .tn-sceau, .tn-neige, .tn-bandeau, .tn-tas")).concat(noeuds);
     var ligne = el("div", "tn-rideau"), corde = el("div", "tn-corde");
     var avant = el("div", "tn-avant");
     var filtre = window.CSS && CSS.supports && (CSS.supports("backdrop-filter", "saturate(.5)") || CSS.supports("-webkit-backdrop-filter", "saturate(.5)"));
@@ -925,7 +934,7 @@
         parts: [{
           corps: '<path fill-rule="evenodd" d="M8 122 L8 52 Q8 44 16 44 L222 44 Q232 44 233 56 L236 120 Q236 128 228 128 L213 128 A21 21 0 0 0 171 128 L75 128 A21 21 0 0 0 33 128 L14 128 Q8 128 8 122 Z M200 54 L226 54 L229 92 L200 92 Z" fill="#2563EB"/>' +
             fenetres + '<rect x="8" y="86" width="188" height="5" fill="#fff"/>' +
-            '<text x="18" y="110" font-size="12" font-weight="900" font-style="italic" font-family="system-ui,sans-serif" fill="#FDE68A">NOËL EXPRESS</text>' +
+            '<text x="18" y="110" font-size="12" font-weight="900" font-style="italic" font-family="system-ui,sans-serif" fill="#FDE68A">EXPRESS DES FÊTES</text>' +
             '<rect x="176" y="56" width="18" height="64" rx="2" fill="#1E40AF" stroke="#1E3A8A"/><path d="M185 58 V118" stroke="#93C5FD" stroke-width="1"/>' +
             '<rect x="198" y="45.5" width="32" height="7" rx="1.5" fill="#111827"/><text x="214" y="51" text-anchor="middle" font-size="5" font-weight="800" font-family="system-ui,sans-serif" fill="#FBBF24">PÔLE NORD</text>' +
             '<rect x="6" y="60" width="3" height="10" rx="1" fill="#F87171"/>' + neigeToit(10, 196, 44),
@@ -1113,9 +1122,11 @@
       '<div class="tn-fond" aria-hidden="true"><div class="tn-rayons"></div><div class="tn-ruban">Cadeau</div></div>' +
       '<button type="button" class="tn-x" aria-label="Fermer">✕</button>' +
       '<div class="tn-contenu">' +
-      '<p class="tn-sur">Joyeux Noël !</p>' +
+      '<p class="tn-sur">Bonnes fêtes de fin d\'année !</p>' +
       '<h2 id="tn-titre"><span class="tn-montant">' + CONFIG.montant + '</span>offerts sur votre assurance temporaire</h2>' +
-      '<p class="tn-txt">Voiture, utilitaire, camping-car, remorque…<br>Sans code : <b>les ' + CONFIG.montant + ' sont déduits au paiement</b>.</p>' +
+      '<div class="tn-mot"><p>Pour cette fin d\'année, nous offrons <b>' + CONFIG.montant + ' sur tous les contrats</b> d\'assurance temporaire souscrits sur notre site, sans code\u00a0: la remise est déduite directement au paiement.</p>' +
+      '<p>C\'est une première pour nous, et nous sommes vraiment heureux de pouvoir vous faire ce petit cadeau pour vous remercier de votre confiance.</p>' +
+      '<p class="tn-signe">Bonnes fêtes et bonne route\u00a0!<br><span>L\'équipe Tempo Assurance</span></p></div>' +
       '<p class="tn-cd-titre">Fin de l\'offre dans</p>' + compteurHTML() +
       '<a class="tn-cta" href="' + CONFIG.lienDevis + '">J\'en profite : je fais mon devis →</a>' +
       '<p class="tn-cond">' + CONFIG.conditions + '</p>' +
@@ -1165,7 +1176,7 @@
     if (leBadge) { leBadge.innerHTML = contenuBadge(ouvert); majBadge(reste()); return; }
     leBadge = el("button", "tn-badge");
     leBadge.type = "button";
-    leBadge.setAttribute("aria-label", "Voir mon cadeau de Noël : " + CONFIG.montant + " offerts jusqu'au 25 décembre inclus");
+    leBadge.setAttribute("aria-label", "Voir mon cadeau de fin d'année : " + CONFIG.montant + " offerts jusqu'au 25 décembre inclus");
     leBadge.innerHTML = contenuBadge(ouvert);
     if (!badgeCd) { badgeCd = true; chaqueSeconde(majBadge); }
     leBadge.addEventListener("click", function () {
@@ -1182,7 +1193,7 @@
     var b = el("button", "tn-pause", calme
       ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5 L13.5 8 L4 13.5 Z" fill="currentColor"/></svg>'
       : '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="9.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg>');
-    var t = calme ? "Relancer les animations de Noël" : "Couper les animations de Noël";
+    var t = calme ? "Relancer les animations des fêtes" : "Couper les animations des fêtes";
     b.type = "button"; b.title = t; b.setAttribute("aria-label", t);
     b.addEventListener("click", function () {
       try { if (calme) localStorage.removeItem("tempo-noel-calme"); else localStorage.setItem("tempo-noel-calme", "1"); } catch (e) {}
@@ -1199,7 +1210,7 @@
     if (sticky && getComputedStyle(sticky).display !== "none") h = sticky.offsetHeight;
     var b = el("button", "tn-bandeau", '<span class="t"><span aria-hidden="true">\u{1F381}</span> <b>' + CONFIG.montant + ' offerts</b> · tous les contrats</span><span class="cd"></span>');
     b.type = "button";
-    b.setAttribute("aria-label", "Offre de Noël\u00a0: " + CONFIG.montant + " offerts sur tous les contrats jusqu'au 25 décembre inclus. Voir le détail");
+    b.setAttribute("aria-label", "Offre de fin d'année\u00a0: " + CONFIG.montant + " offerts sur tous les contrats jusqu'au 25 décembre inclus. Voir le détail");
     b.style.bottom = h + "px";
     document.body.appendChild(b);
     leBandeau = b;
@@ -1221,10 +1232,10 @@
   // aucun décalage de mise en page.
   var BULLE = 'Un cadeau pour vous ! <small>Cliquez pour l\'ouvrir \u{1F381}</small>';
   var ESCALES = [BULLE,
-    'Psst ! <small>5 € déduits jusqu\'au 25/12 \u{1F384}</small>',
+    'Psst ! <small>5 € déduits jusqu\'au 25/12 \u2728</small>',
     'Je fais ma tournée ! <small>Ce cadeau est pour vous \u{1F381}</small>',
     'Coucou ! <small>Attrapez le cadeau \u{1F381}</small>',
-    'Joyeux Noël ! <small>Cliquez sur le cadeau \u{1F381}</small>'];
+    'Bonnes fêtes ! <small>Cliquez sur le cadeau \u{1F381}</small>'];
   var scene = null, vehiculeActuel = null, tDire = 0, balade = null;
   function dire(html, ms) {
     if (!scene) return;
@@ -1337,10 +1348,10 @@
     if (semerEtoiles && haut > 160 && (envol || Math.random() < (mobile ? .2 : .32))) {
       B.etat = "vol"; B.p = 0; B.x0 = B.x; B.x1 = c;
       B.h = haut * (.55 + Math.random() * .4);
-      B.duree = 2.4 + Math.abs(c - B.x) / 700;
+      B.duree = 1.7 + Math.abs(c - B.x) / 900;
       s.classList.add("tn-vole");
     } else {
-      B.etat = "route"; B.cible = c; B.v = mobile ? 75 : 120;
+      B.etat = "route"; B.cible = c; B.v = mobile ? 120 : 200;
     }
   }
   function animer(B) {
@@ -1364,8 +1375,11 @@
           }
           // puis il revient par la droite, en bas, et commence sa tournée
           B.x = innerWidth + 20; B.y = 0; s.classList.remove("tn-vole"); tourner(B, -1);
-          B.etat = "route"; B.v = mobile ? 110 : 170;
-          var c2 = choisirArret(-1e4, 0, xMax(250));
+          B.etat = "route"; B.v = mobile ? 200 : 380;
+          // première place libre plutôt dans la moitié droite : il arrive vite
+          var c2 = null;
+          for (var i2 = 0; i2 < 16 && c2 === null; i2++) { var cc = xMax(250) * (.45 + Math.random() * .45); if (!gene(cc)) c2 = cc; }
+          if (c2 === null) c2 = choisirArret(-1e4, 0, xMax(250));
           B.cible = Math.round(c2 !== null ? c2 : xMax(250) * (.45 + Math.random() * .45));
         }
       } else if (B.etat === "route" || B.etat === "sortie") {
@@ -1411,7 +1425,7 @@
     scene.style.setProperty("--bdx", (bxG - bx) + "px");
     scene.innerHTML =
       '<div class="tn-echelle">' +
-      '<button type="button" class="tn-scene" aria-label="Le lutin vous apporte un cadeau de Noël : cliquez pour l\'ouvrir">' +
+      '<button type="button" class="tn-scene" aria-label="Le lutin vous apporte un cadeau de fin d\'année : cliquez pour l\'ouvrir">' +
       dessinerScene(v) +
       '</button>' +
       '<div class="tn-bulle-zone" style="left:' + bx + 'px;bottom:' + bb + 'px"><span class="tn-bulle" aria-hidden="true">' + BULLE + '</span>' +
@@ -1453,11 +1467,11 @@
       B.etat = "rideau";
       B.y = milieu();
       s.classList.add("tn-vole");   // en l'air : ni ombre ni neige soulevée
-      B.v = (innerWidth + 250 * echelle() + 80) / (mobile ? 3.6 : 6);
+      B.v = (innerWidth + 250 * echelle() + 80) / (mobile ? 2.4 : 3.6);   // traversée en 3,6 s (2,4 s sur mobile)
     } else {
       var c1 = choisirArret(-1e4, 0, xMax(250) * .6);
       B.cible = Math.round(c1 !== null ? c1 : (choisirArret(-1e4, 0, xMax(250)) || 0));
-      B.v = (B.cible - B.x) / (vite ? 2.4 : 3.6);
+      B.v = (B.cible - B.x) / (vite ? 1.5 : 2.2);
     }
     s.classList.add("tn-roule");
     animer(B);
@@ -1507,7 +1521,7 @@
     if (!s || s.classList.contains("tn-salto")) return;
     s.classList.remove("tn-rit");
     s.classList.add("tn-salto");
-    dire('Youhouuu ! <small>Salto de Noël réussi !</small>', 1800);
+    dire('Youhouuu ! <small>Salto réussi !</small>', 1800);
     setTimeout(function () {
       s.classList.remove("tn-salto");
       var r = s.querySelector(".tn-vehicule").getBoundingClientRect();
@@ -1606,8 +1620,8 @@
     var sim = document.getElementById("simulateur");
     if (!sim) return;
     var p = el("div", "tn-promo",
-      '<p class="tn-promo-titre"><span aria-hidden="true">\u{1F381}</span> Noël : <b>' + CONFIG.montant + ' offerts</b> sur tous les contrats</p>' +
-      '<p class="tn-promo-sous">Déduits au paiement, sans code, jusqu\'au 25/12 inclus</p>' + compteurHTML());
+      '<p class="tn-promo-titre"><span aria-hidden="true">\u{1F381}</span> Fêtes de fin d\'année : <b>' + CONFIG.montant + ' offerts</b></p>' +
+      '<p class="tn-promo-sous">Sur tous les contrats, sans code, jusqu\'au 25/12 inclus</p>' + compteurHTML());
     if (window.matchMedia("(min-width: 881px)").matches) {
       p.classList.add("tn-promo-flottant");
       sim.appendChild(p);
@@ -1642,7 +1656,7 @@
     if (force) {
       try { localStorage.removeItem(CLE); sessionStorage.removeItem(CLE + "-plus-tard"); sessionStorage.removeItem(CLE + "-rideau"); } catch (e) {}
       // confirmation visible pour le propriétaire : IP reconnue et version en ligne
-      var ok = el("div", "", "Préversion de Noël\u00a0: connexion reconnue \u2713 · lutin version " + VERSION +
+      var ok = el("div", "", "Préversion des fêtes\u00a0: connexion reconnue \u2713 · lutin version " + VERSION +
         (mouvementReduit ? "<br>Cet appareil demande de réduire les animations\u00a0: elles sont quand même jouées (bouton pause en bas à droite pour les couper)." : "") +
         (calme ? "<br>Animations coupées dans ce navigateur (bouton lecture en bas à droite pour les relancer)." : ""));
       ok.setAttribute("role", "status");
@@ -1657,7 +1671,7 @@
     var accueil = /^\/(index\.html)?$/.test(location.pathname);
     if (!reduit && !plusTard && (accueil || !lire(CLE + "-rideau", true))) {
       preparerRideau();
-      setTimeout(function () { if (!scene) lutin(nom, false, true); else finirRideau(); }, 700);
+      setTimeout(function () { if (!scene) lutin(nom, false, true); else finirRideau(); }, 150);
       return;
     }
     if (etat === "ouvert") { badge(true); return; }
@@ -1677,7 +1691,7 @@
     if (leBadge) { leBadge.remove(); leBadge = null; }
     if (R && !R.fini) finirRideau();
     preparerRideau();
-    setTimeout(function () { if (!scene) lutin(vehiculeDeLaPage(), false, true); }, 500);
+    setTimeout(function () { if (!scene) lutin(vehiculeDeLaPage(), false, true); }, 150);
   });
 
   // Pour la préversion : tempoNoel.reset() fait revenir le lutin, tempoNoel.vehicule("camion") change son véhicule.

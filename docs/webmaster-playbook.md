@@ -642,6 +642,23 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (fêtes de fin d'année)** : à la demande du propriétaire, « Noël » remplacé partout où le visiteur le
+  lit par « fêtes de fin d'année » (bus « EXPRESS DES FÊTES », bulles « Bonnes fêtes ! », ticket de l'accueil,
+  conditions, libellés d'accessibilité). La fenêtre des 5 € porte le titre « Bonnes fêtes de fin d'année ! » et un
+  petit mot de l'équipe : 5 € offerts sur tous les contrats, sans code, déduits au paiement ; c'est une première et
+  nous sommes heureux de faire ce cadeau. Fenêtre compactée sur mobile, bouton de devis remonté au-dessus du compte à
+  rebours sur les écrans de moins de 700 px de haut : visible sans défiler sur iPhone SE 2022, Android 360 × 740 et
+  iPhone 13. Correctif : le fond de page s'appelle désormais `.tn-fond-page` (il partageait le nom `.tn-fond` avec le
+  décor de la fenêtre, ce qui faisait sortir le ruban dans le coin de l'écran). L'offre se termine toujours le 25/12
+  inclus. Version `2026-12-04q`.
+
+- **04/12/2026 (plus rapide)** : à la demande du propriétaire, apparition et vitesse accélérées. Rideau lancé après
+  0,15 s (au lieu de 0,7) et traversée en 3,6 s sur ordinateur / 2,4 s sur mobile (au lieu de 6 / 3,6) : page
+  dévoilée vers 4,4 s sur ordinateur, 2,6 s sur mobile. Hors accueil, lutin visible vers 1 s (au lieu de 2,5 s) et
+  garé vers 3,2 s. Balade : 200 px/s sur ordinateur, 120 sur mobile (au lieu de 120 / 75) ; vols plus courts
+  (1,7 s + distance / 900) ; après le rideau, retour à 380 px/s vers une place libre de la moitié droite. Toujours
+  aucun arrêt sur un bouton de devis, CLS 0. Version `2026-12-04p`.
+
 - **04/12/2026 (rideau : simplement terni)** : retour du propriétaire, pas de noir et blanc ni d'étiquettes.
   L'ancienne page, à droite de la ligne, garde ses couleurs et est juste un peu ternie
   (`saturate(.55) brightness(.94)` ; voile gris léger si `backdrop-filter` n'existe pas) ; étiquettes « Noël » /
