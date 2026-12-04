@@ -15,14 +15,14 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04o";
+  var VERSION = "2026-12-04p";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
     // Après cette date, il reste la neige et la guirlande jusqu'au 6 janvier, sans lutin ni offre.
     finOffre: Date.UTC(2026, 11, 25, 23, 0, 0),
     montant: "5 €",
-    apparitionLutin: 2500,                // délai avant l'arrivée du lutin (ms)
+    apparitionLutin: 900,                 // délai avant l'arrivée du lutin (ms), hors rideau
     dodo: 20000,                          // le lutin s'endort après 20 s sans activité
     lienDevis: "/devis-ou-souscription.html",
     // Conditions fixées par le propriétaire le 03/12/2026 : sans code, tous les contrats,
@@ -1337,10 +1337,10 @@
     if (semerEtoiles && haut > 160 && (envol || Math.random() < (mobile ? .2 : .32))) {
       B.etat = "vol"; B.p = 0; B.x0 = B.x; B.x1 = c;
       B.h = haut * (.55 + Math.random() * .4);
-      B.duree = 2.4 + Math.abs(c - B.x) / 700;
+      B.duree = 1.7 + Math.abs(c - B.x) / 900;
       s.classList.add("tn-vole");
     } else {
-      B.etat = "route"; B.cible = c; B.v = mobile ? 75 : 120;
+      B.etat = "route"; B.cible = c; B.v = mobile ? 120 : 200;
     }
   }
   function animer(B) {
@@ -1364,8 +1364,11 @@
           }
           // puis il revient par la droite, en bas, et commence sa tournée
           B.x = innerWidth + 20; B.y = 0; s.classList.remove("tn-vole"); tourner(B, -1);
-          B.etat = "route"; B.v = mobile ? 110 : 170;
-          var c2 = choisirArret(-1e4, 0, xMax(250));
+          B.etat = "route"; B.v = mobile ? 200 : 380;
+          // première place libre plutôt dans la moitié droite : il arrive vite
+          var c2 = null;
+          for (var i2 = 0; i2 < 16 && c2 === null; i2++) { var cc = xMax(250) * (.45 + Math.random() * .45); if (!gene(cc)) c2 = cc; }
+          if (c2 === null) c2 = choisirArret(-1e4, 0, xMax(250));
           B.cible = Math.round(c2 !== null ? c2 : xMax(250) * (.45 + Math.random() * .45));
         }
       } else if (B.etat === "route" || B.etat === "sortie") {
@@ -1453,11 +1456,11 @@
       B.etat = "rideau";
       B.y = milieu();
       s.classList.add("tn-vole");   // en l'air : ni ombre ni neige soulevée
-      B.v = (innerWidth + 250 * echelle() + 80) / (mobile ? 3.6 : 6);
+      B.v = (innerWidth + 250 * echelle() + 80) / (mobile ? 2.4 : 3.6);   // traversée en 3,6 s (2,4 s sur mobile)
     } else {
       var c1 = choisirArret(-1e4, 0, xMax(250) * .6);
       B.cible = Math.round(c1 !== null ? c1 : (choisirArret(-1e4, 0, xMax(250)) || 0));
-      B.v = (B.cible - B.x) / (vite ? 2.4 : 3.6);
+      B.v = (B.cible - B.x) / (vite ? 1.5 : 2.2);
     }
     s.classList.add("tn-roule");
     animer(B);
@@ -1657,7 +1660,7 @@
     var accueil = /^\/(index\.html)?$/.test(location.pathname);
     if (!reduit && !plusTard && (accueil || !lire(CLE + "-rideau", true))) {
       preparerRideau();
-      setTimeout(function () { if (!scene) lutin(nom, false, true); else finirRideau(); }, 700);
+      setTimeout(function () { if (!scene) lutin(nom, false, true); else finirRideau(); }, 150);
       return;
     }
     if (etat === "ouvert") { badge(true); return; }
@@ -1677,7 +1680,7 @@
     if (leBadge) { leBadge.remove(); leBadge = null; }
     if (R && !R.fini) finirRideau();
     preparerRideau();
-    setTimeout(function () { if (!scene) lutin(vehiculeDeLaPage(), false, true); }, 500);
+    setTimeout(function () { if (!scene) lutin(vehiculeDeLaPage(), false, true); }, 150);
   });
 
   // Pour la préversion : tempoNoel.reset() fait revenir le lutin, tempoNoel.vehicule("camion") change son véhicule.

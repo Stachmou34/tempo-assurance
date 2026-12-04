@@ -642,6 +642,13 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (plus rapide)** : à la demande du propriétaire, apparition et vitesse accélérées. Rideau lancé après
+  0,15 s (au lieu de 0,7) et traversée en 3,6 s sur ordinateur / 2,4 s sur mobile (au lieu de 6 / 3,6) : page
+  dévoilée vers 4,4 s sur ordinateur, 2,6 s sur mobile. Hors accueil, lutin visible vers 1 s (au lieu de 2,5 s) et
+  garé vers 3,2 s. Balade : 200 px/s sur ordinateur, 120 sur mobile (au lieu de 120 / 75) ; vols plus courts
+  (1,7 s + distance / 900) ; après le rideau, retour à 380 px/s vers une place libre de la moitié droite. Toujours
+  aucun arrêt sur un bouton de devis, CLS 0. Version `2026-12-04p`.
+
 - **04/12/2026 (rideau : simplement terni)** : retour du propriétaire, pas de noir et blanc ni d'étiquettes.
   L'ancienne page, à droite de la ligne, garde ses couleurs et est juste un peu ternie
   (`saturate(.55) brightness(.94)` ; voile gris léger si `backdrop-filter` n'existe pas) ; étiquettes « Noël » /
