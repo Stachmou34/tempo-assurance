@@ -642,6 +642,13 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (téléphone plus lent)** : après mise en ligne du 04t, le propriétaire trouve le téléphone encore trop
+  rapide, l'ordinateur convient. Le téléphone (écrans de 768 px et moins, tablettes en portrait comprises) a son
+  propre réglage, `CONFIG.lenteurTelephone`, réglé à 2,5 ; l'ordinateur reste à `CONFIG.lenteur` = 1,5. Raison : sur
+  un petit écran, le lutin traversait une part de l'écran deux fois plus grande par seconde que sur ordinateur. Sur
+  iPhone 13 : page dévoilée vers 7,7 s (4,6 s avant), hors accueil premier arrêt vers 8,2 s, balade à 38 px/s. Délai
+  d'apparition inchangé. CLS 0. Version `2026-12-04u`.
+
 - **04/12/2026 (encore plus lent)** : après mise en ligne du 04s, le propriétaire demande de ralentir encore. Un seul
   réglage, `CONFIG.lenteur` (1 = allure du 04r), multiplie toutes les durées de déplacement et divise toutes les
   vitesses : rideau, balade, vols, retour après le rideau, arrivée hors accueil, départ au changement de véhicule,
