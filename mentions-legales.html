@@ -54,21 +54,34 @@
   "areaServed": "FR"
 }
 	</script>
-	<!-- Analytics : Google Analytics 4 + Microsoft Clarity -->
-	<script async src="https://www.googletagmanager.com/gtag/js?id=G-0LNCSZ2FDD"></script>
+	<!-- Mesure d'audience (Google Analytics 4, Microsoft Clarity) et Google Ads, avec consentement :
+	     Consent Mode v2. Le choix du visiteur (bandeau dans assets/site.js) est lu ici avant de charger Google ;
+	     sans accord, aucun cookie n'est déposé et Clarity n'est pas chargé. -->
 	<script>
 		window.dataLayer = window.dataLayer || [];
 		function gtag(){dataLayer.push(arguments);}
+		(function () {
+			var c = null;
+			try { c = JSON.parse(localStorage.getItem('tempo-cookies')); } catch (e) {}
+			if (!c || c.v !== 1 || !(c.t > Date.now() - 15552000000)) c = null;   /* choix gardé 6 mois */
+			window.tempoCookies = c;
+			var m = c && c.mesure ? 'granted' : 'denied', p = c && c.pub ? 'granted' : 'denied';
+			gtag('consent', 'default', { analytics_storage: m, ad_storage: p, ad_user_data: p, ad_personalization: p, wait_for_update: 500 });
+			gtag('set', 'ads_data_redaction', true);
+			if (m === 'granted') {
+				window.__tempoClarity = true;
+				(function(c,l,a,r,i,t,y){
+					c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+					t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+					y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+				})(window, document, "clarity", "script", "x4dk3rudiz");
+				window.clarity('consentv2', { ad_Storage: p, analytics_Storage: 'granted' });
+			}
+		})();
 		gtag('js', new Date());
-		gtag('config', 'G-0LNCSZ2FDD', { linker: { domains: ['tempo-assurance.com', 'jlassure.com'], accept_incoming: true } });
+		gtag('config', 'G-0LNCSZ2FDD', { cookie_expires: 34128000, linker: { domains: ['tempo-assurance.com', 'jlassure.com'], accept_incoming: true } });
 	</script>
-	<script type="text/javascript">
-		(function(c,l,a,r,i,t,y){
-			c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-			t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-			y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-		})(window, document, "clarity", "script", "x4dk3rudiz");
-	</script>
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-0LNCSZ2FDD"></script>
 	<script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://www.tempo-assurance.com/"}, {"@type": "ListItem", "position": 2, "name": "Mentions Légales", "item": "https://www.tempo-assurance.com/mentions-legales.html"}]}
 	</script>
@@ -160,6 +173,18 @@
 					<tr><td>URL du site</td><td><a href="https://www.hosteur.com" target="_blank" rel="noopener">https://www.hosteur.com</a></td></tr>
 				</tbody>
 			</table>
+			<h2 id="cookies" style="font-size:1.15rem;margin-top:28px">Cookies et mesure d'audience</h2>
+			<p>Avec votre accord, et seulement avec votre accord, nous utilisons ces services&nbsp;:</p>
+			<table class="tableau mentions">
+				<tbody>
+					<tr><td>Google Analytics 4 (Google)</td><td>Mesure d'audience&nbsp;: nombre de visites, pages vues, provenance des visiteurs. Cookies _ga et _ga_*, 13 mois au plus.</td></tr>
+					<tr><td>Microsoft Clarity (Microsoft)</td><td>Mesure d'audience&nbsp;: relevé des clics et du défilement pour améliorer les pages. Cookies _clck (1 an) et _clsk (1 jour).</td></tr>
+					<tr><td>Google Ads (Google)</td><td>Publicité&nbsp;: mesure de l'efficacité de nos annonces Google (savoir si une visite venue d'une annonce mène au tarificateur) et affichage de nos annonces aux personnes qui ont déjà visité le site. Cookies _gcl_*, 90 jours au plus.</td></tr>
+				</tbody>
+			</table>
+			<p>Sans votre accord, aucun de ces cookies n'est déposé et Microsoft Clarity n'est pas chargé. Google reçoit seulement des signaux techniques sans identifiant (mode consentement de Google), qui lui servent à estimer la fréquentation globale.</p>
+			<p>Votre choix est enregistré dans votre navigateur pendant 6 mois. Vous pouvez le modifier à tout moment avec le lien «&nbsp;Gérer les cookies&nbsp;» en bas de chaque page. <button type="button" data-ck-ouvrir hidden style="margin-left:4px;padding:8px 14px;min-height:40px;border-radius:10px;border:2px solid #0F172A;background:#fff;color:#0F172A;font:inherit;font-weight:700;cursor:pointer">Modifier mes choix</button></p>
+			<p>Le tarificateur et la souscription sont fournis par notre partenaire JL Assure (jlassure.com), qui applique sa propre politique de cookies.</p>
 		</div>
 	</main>
 	<footer class="site-footer">
@@ -212,6 +237,6 @@
 		<div class="footer-bottom">&copy; 2026 MCJ COURTAGE &mdash; Tous droits réservés</div>
 	</footer>
 
-	<script src="assets/site.js?v=18" defer></script>
+	<script src="assets/site.js?v=19" defer></script>
 </body>
 </html>
