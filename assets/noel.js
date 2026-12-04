@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04q";
+  var VERSION = "2026-12-04r";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -1348,10 +1348,10 @@
     if (semerEtoiles && haut > 160 && (envol || Math.random() < (mobile ? .2 : .32))) {
       B.etat = "vol"; B.p = 0; B.x0 = B.x; B.x1 = c;
       B.h = haut * (.55 + Math.random() * .4);
-      B.duree = 1.7 + Math.abs(c - B.x) / 900;
+      B.duree = 2.1 + Math.abs(c - B.x) / 800;
       s.classList.add("tn-vole");
     } else {
-      B.etat = "route"; B.cible = c; B.v = mobile ? 120 : 200;
+      B.etat = "route"; B.cible = c; B.v = mobile ? 95 : 150;
     }
   }
   function animer(B) {
@@ -1375,7 +1375,7 @@
           }
           // puis il revient par la droite, en bas, et commence sa tournée
           B.x = innerWidth + 20; B.y = 0; s.classList.remove("tn-vole"); tourner(B, -1);
-          B.etat = "route"; B.v = mobile ? 200 : 380;
+          B.etat = "route"; B.v = mobile ? 150 : 260;
           // première place libre plutôt dans la moitié droite : il arrive vite
           var c2 = null;
           for (var i2 = 0; i2 < 16 && c2 === null; i2++) { var cc = xMax(250) * (.45 + Math.random() * .45); if (!gene(cc)) c2 = cc; }
@@ -1467,11 +1467,11 @@
       B.etat = "rideau";
       B.y = milieu();
       s.classList.add("tn-vole");   // en l'air : ni ombre ni neige soulevée
-      B.v = (innerWidth + 250 * echelle() + 80) / (mobile ? 2.4 : 3.6);   // traversée en 3,6 s (2,4 s sur mobile)
+      B.v = (innerWidth + 250 * echelle() + 80) / (mobile ? 3 : 4.8);   // traversée en 4,8 s (3 s sur mobile)
     } else {
       var c1 = choisirArret(-1e4, 0, xMax(250) * .6);
       B.cible = Math.round(c1 !== null ? c1 : (choisirArret(-1e4, 0, xMax(250)) || 0));
-      B.v = (B.cible - B.x) / (vite ? 1.5 : 2.2);
+      B.v = (B.cible - B.x) / (vite ? 1.9 : 2.9);
     }
     s.classList.add("tn-roule");
     animer(B);
