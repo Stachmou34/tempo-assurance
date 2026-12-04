@@ -654,6 +654,10 @@ investir pour le SEO.
   et à l'arrivée sur `devis-ou-souscription.html` (le bouton en mode « lien » n'envoie rien, pour ne pas compter
   deux fois). CSP élargie aux domaines Google Ads (googleadservices, doubleclick, google.com). `site.js?v=19`.
   Vérifié sous la CSP du serveur : aucun cookie avant accord, conversion envoyée après accord, aucune violation.
+  Puis, à la demande du propriétaire : Microsoft Clarity est chargé pour tous, **sans cookie** tant que le visiteur
+  n'a pas accepté la mesure d'audience (`clarity('consentv2', { analytics_Storage: 'denied' })`), avec cookie après
+  accord. Le propriétaire a été prévenu : l'enregistrement de parcours sans consentement reste une zone grise pour la
+  CNIL, même sans cookie. Pour revenir en arrière : ne charger Clarity que si `m === 'granted'` dans le `<head>`.
 
 - **04/12/2026 (ouverture au public le 5/12 à 9 h)** : le propriétaire annonce l'offre disponible pour tout le monde le
   samedi 5 décembre à 9 h. Ouverture automatique, sans déploiement à faire à 9 h : avant, le `.htaccess` sert

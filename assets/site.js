@@ -418,22 +418,23 @@
 /* Bandeau cookies et Consent Mode v2 (04/12/2026, avec la campagne Google Ads des fêtes).
    Le choix est lu dans le <head> de chaque page avant le chargement de Google : tant que le visiteur
    n'a pas accepté, Google Analytics et Google Ads ne déposent aucun cookie (Google ne reçoit que des
-   signaux techniques sans identifiant) et Microsoft Clarity n'est pas chargé.
+   signaux techniques sans identifiant) et Microsoft Clarity fonctionne sans cookie (choix du propriétaire,
+   04/12/2026 : il ne relie pas les visites entre elles).
    « Tout refuser » est aussi simple que « Tout accepter » (CNIL). Choix gardé 6 mois, modifiable
    via « Gérer les cookies » en pied de page ; retirer son accord efface les cookies déjà déposés. */
 (function () {
   if (!('tempoCookies' in window) || typeof window.gtag !== 'function') return;   // page sans mesure d'audience
   var CLE = 'tempo-cookies', boite = null;
   function etat(v) { return v ? 'granted' : 'denied'; }
-  function chargerClarity(pub) {
-    if (window.__tempoClarity) { try { window.clarity('consentv2', { ad_Storage: etat(pub), analytics_Storage: 'granted' }); } catch (e) {} return; }
+  function chargerClarity(mesure, pub) {
+    if (window.__tempoClarity) { try { window.clarity('consentv2', { ad_Storage: etat(pub), analytics_Storage: etat(mesure) }); } catch (e) {} return; }
     window.__tempoClarity = true;
     (function (c, l, a, r, i, t, y) {
       c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
       t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
       y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
     })(window, document, 'clarity', 'script', 'x4dk3rudiz');
-    window.clarity('consentv2', { ad_Storage: etat(pub), analytics_Storage: 'granted' });
+    window.clarity('consentv2', { ad_Storage: etat(pub), analytics_Storage: etat(mesure) });
   }
   function effacerCookies() {
     var base = location.hostname.replace(/^www\./, '');
@@ -456,7 +457,7 @@
       location.reload();
       return;
     }
-    if (mesure) chargerClarity(pub);
+    chargerClarity(mesure, pub);
   }
   function fermer() { if (boite) { boite.remove(); boite = null; } }
   function style() {
