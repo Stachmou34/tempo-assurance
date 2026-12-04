@@ -1,7 +1,7 @@
 /* Animation de Noël en préversion : rien à charger pour ce visiteur (voir .htaccess).
-   Version 2026-12-04h (sert aussi à vérifier depuis l'extérieur que le site est bien déployé). */
+   Version 2026-12-04i (sert aussi à vérifier depuis l'extérieur que le site est bien déployé). */
 (function () {
-  window.tempoNoelVide = "2026-12-04h";
+  window.tempoNoelVide = "2026-12-04i";
   // Le propriétaire teste avec ?lutin mais le serveur ne reconnaît pas son adresse IP : on le lui dit.
   if (!/[?&]lutin\b/.test(location.search)) return;
   var d = document.createElement("div");
