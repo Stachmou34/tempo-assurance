@@ -642,6 +642,15 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (réglage « réduire les animations »)** : le propriétaire ne voyait jamais le rideau ni les
+  déplacements (« le lutin est toujours en bas »). Tous les parcours fonctionnaient en test, cadeau ouvert compris ;
+  le symptôme correspond exactement au réglage d'accessibilité « réduire les animations » de l'appareil (iPhone :
+  Réglages › Accessibilité › Mouvement), que le site respecte volontairement : lutin immobile, ni neige qui tombe ni
+  rideau. Reproduit en test avec `reducedMotion: 'reduce'`. Les visiteurs avec ce réglage gardent la version calme ;
+  avec `?lutin`, l'animation est **forcée** pour l'aperçu du propriétaire (les règles du site qui coupent les
+  animations sont contrées par des copies `html.tn-force … !important`), et le bandeau vert signale le réglage.
+  Version `2026-12-04i`.
+
 - **04/12/2026 (véhicule au hasard, retour arrière)** : le véhicule du lutin est **tiré au sort** à chaque arrivée
   (voiture, utilitaire, camping-car, camion, bus, tracteur, quad, remorque, caravane, voiturette), jamais deux fois
   de suite le même dans un onglet ; les pages dédiées à un véhicule gardent le leur, le scooter reste réservé aux

@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04h";
+  var VERSION = "2026-12-04i";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -33,7 +33,11 @@
   };
   if (new Date() >= CONFIG.fin) return;
 
-  var reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Réglage « réduire les animations » de l'appareil : respecté pour les visiteurs (lutin immobile, pas de neige
+  // qui tombe ni de rideau). Avec ?lutin dans l'adresse, le propriétaire voit quand même tout, pour vérifier.
+  var mouvementReduit = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var forcerAnimations = mouvementReduit && /[?&]lutin\b/.test(location.search);
+  var reduit = mouvementReduit && !forcerAnimations;
   var mobile = window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
   var survol = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var CLE = "tempo-noel-2026";
@@ -101,7 +105,7 @@
 
   /* ------------------------------------------------------------------ styles */
   var POLICE = "system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif";
-  var css = [
+  var regles = [
     ".tn-neige,.tn-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}",
     ".tn-invisible{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
     ".tn-neige{z-index:140}.tn-fx{z-index:460}",
@@ -304,7 +308,20 @@
     ".tn-corde{position:fixed;left:0;top:0;width:100px;height:3px;z-index:149;pointer-events:none;background:#92400E;border-radius:2px;transform-origin:0 50%}",
 
     "@media (prefers-reduced-motion:reduce){.tn-lutin,.tn-lutin *,.tn-carte,.tn-rayons,.tn-montant,.tn-badge,.tn-sceau,.tn-tic,.tn-ciel::after{animation:none !important;transition:none !important}.tn-lutin{transform:none}}"
-  ].join("");
+  ];
+  var css = regles.join("");
+  // aperçu forcé : les règles du site qui coupent les animations (réglage de l'appareil) sont contrées
+  if (forcerAnimations) {
+    document.documentElement.classList.add("tn-force");
+    regles.forEach(function (r) {
+      var m = /^([^@{][^{]*)\{([^}]*)\}$/.exec(r);
+      if (!m || !/animation:/.test(m[2])) return;
+      var sel = m[1].split(",").map(function (x) { return "html.tn-force " + x.trim(); }).join(",");
+      var decl = m[2].split(";").filter(function (d) { return /^\s*animation(-delay)?:/.test(d); }).map(function (d) { return d.replace(/\s*!important/, "") + " !important"; }).join(";");
+      css += sel + "{" + decl + "}";
+    });
+    css += "html.tn-force .tn-lutin *,html.tn-force .tn-voile,html.tn-force .tn-carte,html.tn-force .tn-bulle,html.tn-force .tn-badge{transition-duration:.35s !important}";
+  }
   var style = el("style");
   style.textContent = css;
   document.head.appendChild(style);
@@ -1531,11 +1548,13 @@
     if (force) {
       try { localStorage.removeItem(CLE); sessionStorage.removeItem(CLE + "-plus-tard"); sessionStorage.removeItem(CLE + "-rideau"); } catch (e) {}
       // confirmation visible pour le propriétaire : IP reconnue et version en ligne
-      var ok = el("div", "", "Préversion de Noël\u00a0: connexion reconnue \u2713 · lutin version " + VERSION);
+      var ok = el("div", "", "Préversion de Noël\u00a0: connexion reconnue \u2713 · lutin version " + VERSION +
+        (mouvementReduit ? "<br><b>\u26a0\ufe0f Cet appareil demande de réduire les animations</b> (réglage d'accessibilité)\u00a0: " +
+          "sans ?lutin, le lutin y reste immobile, sans neige ni rideau. Ici, l'animation est forcée pour que tu la voies." : ""));
       ok.setAttribute("role", "status");
       ok.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#14532D;color:#fff;font:600 14px/1.3 system-ui,sans-serif;padding:10px 16px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center;width:max-content;max-width:calc(100vw - 24px)";
       document.body.appendChild(ok);
-      setTimeout(function () { ok.remove(); }, 7000);
+      setTimeout(function () { ok.remove(); }, mouvementReduit ? 15000 : 7000);
     }
     var etat = lire(CLE), plusTard = lire(CLE + "-plus-tard", true);
     var nom = force && force[2] && VEHICULES[force[2]] ? force[2] : vehiculeDeLaPage();
