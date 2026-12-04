@@ -642,6 +642,13 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (lutin plus grand sur ordinateur)** : à la demande du propriétaire, le lutin grandit sur ordinateur,
+  proportionnellement à la hauteur de l'écran (variable `--tn-k`) : 1,2 sur un portable 1366 × 768, 1,35 en
+  1536 × 864, 1,48 en 1920 × 950, plafond 1,5 (avant : 1,12). Mobile inchangé (0,74). La bulle grandit moins vite
+  que le dessin. Garde-fou ajouté : le lutin et sa bulle **ne se garent jamais sur un bouton de devis visible**
+  (il passe dessus en roulant mais s'arrête ailleurs ; s'il n'y a aucune place libre, il attend). Vérifié sur 45 s
+  de balade à 1366, 1536 et 1920 px : aucun arrêt sur « Obtenir mon tarif exact ». Version `2026-12-04m`.
+
 - **04/12/2026 (inscriptions à l'envers)** : quand le lutin roule vers la gauche, le dessin est retourné en miroir
   et les inscriptions l'étaient aussi (TEMPO, NOËL EXPRESS, PÔLE NORD, enseigne du camion). Chaque texte est remis à
   l'endroit sur place (`scaleX(-1)` autour de son propre centre), de même que les « Z » du sommeil. Au passage,

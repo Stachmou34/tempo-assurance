@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04l";
+  var VERSION = "2026-12-04m";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -135,7 +135,6 @@
     ".tn-gauche .tn-bulle-zone{transform:translate(calc(var(--bdx,0px) + var(--decal,0px)),var(--monte,0px))}",
     ".tn-vole .tn-ombre,.tn-vole .tn-poudre{opacity:0}",
     ".tn-echelle{position:absolute;inset:0;transform-origin:0 100%}",
-    "@media (min-width:1280px){.tn-echelle{transform:scale(1.12)}}",
     "@media (max-width:768px){.tn-lutin{bottom:var(--tn-bas,calc(78px + env(safe-area-inset-bottom)));left:4px}.tn-echelle{transform:scale(.74)}}",
     ".tn-scene{position:absolute;inset:0;border:0;background:none;padding:0;margin:0;cursor:pointer;pointer-events:none;transform-origin:50% 75%;-webkit-tap-highlight-color:transparent;font:inherit}",
     ".tn-scene:focus-visible{outline:3px solid #F5B942;outline-offset:4px;border-radius:14px}",
@@ -229,6 +228,9 @@
     ".tn-arrive .tn-fermer{opacity:1}",
     ".tn-ouvert .tn-fermer,.tn-sort .tn-fermer{display:none}",
     "@media (max-width:768px){.tn-fermer{width:38px;height:38px;left:-17px;top:-17px}}",
+    /* taille du lutin : plus grand sur ordinateur (la bulle grandit moins vite que le dessin) */
+    "@media (min-width:1024px){.tn-echelle{transform:scale(var(--tn-k,1.3))}.tn-bulle{font-size:12px;height:50px;padding:7px 11px}.tn-bulle small{font-size:11px;line-height:14px}.tn-fermer{width:24px;height:24px;font-size:14px;left:-11px;top:-11px}}",
+    "@media (min-width:1280px){.tn-bulle{font-size:11px;height:47px;padding:6px 10px}.tn-bulle small{font-size:10px;line-height:13px}.tn-fermer{width:22px;height:22px;font-size:13px;left:-10px;top:-10px}}",
 
     /* carte du cadeau */
     ".tn-voile{position:fixed;inset:0;z-index:450;background:rgba(7,11,20,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity .35s}",
@@ -1227,9 +1229,33 @@
     if (ms) tDire = setTimeout(function () { if (s === scene) { b.innerHTML = BULLE; recaler(s); } }, ms);
   }
   function recaler(s) { if (balade && balade.s === s && s.classList.contains("tn-arrive")) placerBulle(balade); }
-  function echelle() { return innerWidth <= 768 ? .74 : innerWidth >= 1280 ? 1.12 : 1; }
+  // Taille du lutin : 0,74 sur mobile, 1 sur tablette ; sur ordinateur, proportionnelle à la hauteur de l'écran
+  // (1,2 environ sur un portable de 768 px de haut, jusqu'à 1,5 sur un grand écran). Variable CSS --tn-k.
+  function echelle() {
+    if (innerWidth <= 768) return .74;
+    if (innerWidth < 1024) return 1;
+    return Math.round(Math.max(1.15, Math.min(1.5, innerHeight / 640)) * 100) / 100;
+  }
+  function majEchelle() { document.documentElement.style.setProperty("--tn-k", echelle()); }
+  majEchelle();
+  window.addEventListener("resize", majEchelle, { passive: true });
   // abscisse maximale pour que la scène (et sa bulle, d'une largeur « etendue ») reste à l'écran
   function xMax(etendue) { return Math.max(0, innerWidth - (innerWidth <= 768 ? 4 : 10) - (etendue || 250) * echelle() - 10); }
+  // Le lutin (et sa bulle) ne se gare jamais sur un bouton de devis visible à l'écran.
+  function gene(x) {
+    var k = echelle(), mob = innerWidth <= 768;
+    var bas = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tn-bas")) || (mob ? 78 : 10);
+    var g = (mob ? 4 : 10) + x, d = g + 330 * k, b = innerHeight - bas, h = b - 210 * k;
+    var lst = document.querySelectorAll(SEL_CTA);
+    for (var i = 0; i < lst.length; i++) {
+      var e = lst[i];
+      if (e.closest(".tn-lutin, .tn-voile, .msheet, .sticky-cta")) continue;
+      var r = e.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
+      if (r.right > g - 8 && r.left < d + 8 && r.bottom > h - 8 && r.top < b + 8) return true;
+    }
+    return false;
+  }
   function tourner(B, dir) {
     if (dir === B.dir) return;
     B.dir = dir;
@@ -1273,9 +1299,25 @@
     }
     placerBulle(B);
   }
+  // Prochain arrêt : d'abord une place qui ne gêne aucun bouton de devis, loin si possible, sinon proche ;
+  // s'il n'y en a aucune, null (il reste où il est).
+  function choisirArret(depuis, distMin, xm) {
+    var proche = null;
+    for (var i = 0; i < 24; i++) {
+      var c = Math.random() * xm;
+      if (gene(c)) continue;
+      if (Math.abs(c - depuis) >= distMin) return c;
+      if (proche === null) proche = c;
+    }
+    return proche;
+  }
   function repartir(B, envol) {
-    var s = B.s, k = echelle(), xm = xMax(250), c, essais = 0;
-    do { c = Math.random() * xm; } while (Math.abs(c - B.x) < Math.min(220, xm * .35) && ++essais < 8);
+    var s = B.s, k = echelle(), xm = xMax(250);
+    var c = choisirArret(B.x, Math.min(220, xm * .35), xm);
+    if (c === null) {
+      if (!gene(B.x) && !envol) { B.fin = performance.now() + 3000; return; }   // pas de place libre : il attend
+      c = Math.random() * xm;
+    }
     s.classList.remove("tn-arrive", "tn-salue");
     s.classList.add("tn-roule");
     tourner(B, c < B.x ? -1 : 1);
@@ -1311,7 +1353,8 @@
           // puis il revient par la droite et commence sa tournée
           B.x = innerWidth + 20; tourner(B, -1);
           B.etat = "route"; B.v = mobile ? 110 : 170;
-          B.cible = Math.round(xMax(250) * (.45 + Math.random() * .45));
+          var c2 = choisirArret(-1e4, 0, xMax(250));
+          B.cible = Math.round(c2 !== null ? c2 : xMax(250) * (.45 + Math.random() * .45));
         }
       } else if (B.etat === "route" || B.etat === "sortie") {
         var d = B.cible - B.x, pas = B.v * dt;
@@ -1398,7 +1441,8 @@
       B.etat = "rideau";
       B.v = (innerWidth + 250 * echelle() + 80) / (mobile ? 3.4 : 5.2);
     } else {
-      B.cible = Math.round(xMax(250) * (.1 + Math.random() * .4));
+      var c1 = choisirArret(-1e4, 0, xMax(250) * .6);
+      B.cible = Math.round(c1 !== null ? c1 : (choisirArret(-1e4, 0, xMax(250)) || 0));
       B.v = (B.cible - B.x) / (vite ? 2.4 : 3.6);
     }
     s.classList.add("tn-roule");
