@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04m";
+  var VERSION = "2026-12-04n";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -319,7 +319,14 @@
     "@media (max-width:768px){.tn-pause{right:8px;bottom:var(--tn-bas,calc(78px + env(safe-area-inset-bottom)))}}",
     "html.tn-calme .tn-lutin,html.tn-calme .tn-lutin *,html.tn-calme .tn-carte,html.tn-calme .tn-rayons,html.tn-calme .tn-montant,html.tn-calme .tn-badge,html.tn-calme .tn-sceau,html.tn-calme .tn-tic,html.tn-calme .tn-ciel::after,html.tn-calme .tn-lueur-a,html.tn-calme .tn-verre{animation:none !important;transition:none !important}",
     /* rideau : la page de Noël tirée par le lutin, comme un curseur avant/après */
-    ".tn-rideau{position:fixed;top:0;bottom:0;left:0;width:3px;z-index:149;pointer-events:none;background:linear-gradient(180deg,#FFF7D1,#F5B942 40%,#FDE68A);box-shadow:0 0 14px 3px rgba(245,185,66,.65),8px 0 22px rgba(15,23,42,.25)}",
+    ".tn-rideau{position:fixed;top:0;bottom:0;left:0;width:4px;margin-left:-2px;z-index:149;pointer-events:none;background:linear-gradient(180deg,#FFF7D1,#F5B942 40%,#FDE68A);box-shadow:0 0 18px 5px rgba(245,185,66,.75),10px 0 26px rgba(15,23,42,.35)}",
+    ".tn-rideau span{position:absolute;top:calc(50% - 130px);padding:6px 12px;border-radius:999px;font:800 14px/1 " + POLICE + ";letter-spacing:.04em;white-space:nowrap;box-shadow:0 6px 18px rgba(15,23,42,.3)}",
+    ".tn-rideau .g{right:12px;background:linear-gradient(90deg,#B91C1C,#DC2626);color:#fff;border:2px solid #F5B942}",
+    ".tn-rideau .d{left:12px;background:#E2E8F0;color:#334155;border:2px solid #fff}",
+    "@media (max-width:768px){.tn-rideau span{top:calc(50% - 100px);font-size:12px;padding:5px 10px}}",
+    /* l'ancienne page, à droite de la ligne : en noir et blanc, un peu assombrie (la page de Noël reste en couleur) */
+    ".tn-avant{position:fixed;inset:0;z-index:139;pointer-events:none;background:rgba(15,23,42,.10);-webkit-backdrop-filter:grayscale(1) brightness(.9);backdrop-filter:grayscale(1) brightness(.9)}",
+    ".tn-avant.sans-filtre{background:rgba(100,116,139,.38)}",
     ".tn-corde{position:fixed;left:0;top:0;width:100px;height:3px;z-index:149;pointer-events:none;background:#92400E;border-radius:2px;transform-origin:0 50%}",
 
     "@media (prefers-reduced-motion:reduce){.tn-lutin,.tn-lutin *,.tn-carte,.tn-rayons,.tn-montant,.tn-badge,.tn-sceau,.tn-tic,.tn-ciel::after{animation:none !important;transition:none !important}.tn-lutin{transform:none}}"
@@ -682,10 +689,12 @@
   var R = null;
   function preparerRideau() {
     var calques = [].slice.call(document.querySelectorAll(".tn-fond, .tn-ciel, .tn-cap, .tn-guirlande, .tn-bonnet, .tn-promo, .tn-sceau, .tn-neige, .tn-bandeau, .tn-tas")).concat(noeuds);
-    var ligne = el("div", "tn-rideau"), corde = el("div", "tn-corde");
-    ligne.setAttribute("aria-hidden", "true"); corde.setAttribute("aria-hidden", "true");
-    document.body.appendChild(ligne); document.body.appendChild(corde);
-    R = { fini: false, calques: calques, ligne: ligne, corde: corde };
+    var ligne = el("div", "tn-rideau", '<span class="g">Noël \u2728</span><span class="d">Avant</span>'), corde = el("div", "tn-corde");
+    var avant = el("div", "tn-avant");
+    var filtre = window.CSS && CSS.supports && (CSS.supports("backdrop-filter", "grayscale(1)") || CSS.supports("-webkit-backdrop-filter", "grayscale(1)"));
+    if (!filtre) avant.classList.add("sans-filtre");
+    [ligne, corde, avant].forEach(function (e) { e.setAttribute("aria-hidden", "true"); document.body.appendChild(e); });
+    R = { fini: false, calques: calques, ligne: ligne, corde: corde, avant: avant };
     ecrire(CLE + "-rideau", "1", true);   // vu pour cette visite dès qu'il commence (l'accueil le rejoue quand même)
     avancerRideau(-20);
   }
@@ -694,7 +703,8 @@
     function reste(r) { return fx(Math.max(0, Math.min(r.width, r.right - X))); }
     R.calques.forEach(function (c) { c.style.clipPath = "inset(0 " + reste(c.getBoundingClientRect()) + "px 0 0)"; });
     peaux.forEach(function (b) { b.style.setProperty("--tn-d", reste(b.getBoundingClientRect()) + "px"); });
-    R.ligne.style.transform = "translateX(" + fx(X - 1) + "px)";
+    R.ligne.style.transform = "translateX(" + fx(X) + "px)";
+    R.avant.style.clipPath = "inset(0 0 0 " + fx(Math.max(0, X)) + "px)";
     if (ax != null) R.corde.style.transform = "translate(" + fx(X) + "px," + fx(ay) + "px) scaleX(" + fx(Math.max(0, ax - X) / 100) + ")";
   }
   function finirRideau() {
@@ -702,7 +712,7 @@
     R.fini = true;
     R.calques.forEach(function (c) { c.style.clipPath = ""; });
     peaux.forEach(function (b) { b.style.removeProperty("--tn-d"); });
-    R.ligne.remove(); R.corde.remove();
+    R.ligne.remove(); R.corde.remove(); R.avant.remove();
     suivre("noel_rideau_vu");
   }
 
@@ -1256,6 +1266,11 @@
     }
     return false;
   }
+  // hauteur (au-dessus de la voie du bas) qui place le véhicule au milieu de l'écran
+  function milieu() {
+    var k = echelle(), bas = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tn-bas")) || (innerWidth <= 768 ? 78 : 10);
+    return Math.max(0, innerHeight / 2 - bas - 75 * k);
+  }
   function tourner(B, dir) {
     if (dir === B.dir) return;
     B.dir = dir;
@@ -1338,8 +1353,9 @@
       var dt = Math.min(.05, Math.max(0, (now - B.t) / 1000)), s = B.s;
       B.t = now;
       if (B.etat === "rideau") {
-        // il traverse tout l'écran en tirant la page de Noël, la ligne dorée suit son pare-chocs arrière
+        // il traverse tout l'écran à mi-hauteur en tirant la page de Noël, la ligne dorée suit son pare-chocs arrière
         B.x += B.v * dt;
+        B.y = milieu();
         var sr = s.getBoundingClientRect(), k = echelle(), arr = sr.left + B.arriere * k;
         avancerRideau(arr - 24, arr + 1, sr.bottom - 27 * k);
         if (semerEtoiles && Math.random() < .7) semerEtoiles(arr - 24, Math.random() * innerHeight);
@@ -1350,8 +1366,8 @@
             badge(lire(CLE) === "ouvert");
             return;
           }
-          // puis il revient par la droite et commence sa tournée
-          B.x = innerWidth + 20; tourner(B, -1);
+          // puis il revient par la droite, en bas, et commence sa tournée
+          B.x = innerWidth + 20; B.y = 0; s.classList.remove("tn-vole"); tourner(B, -1);
           B.etat = "route"; B.v = mobile ? 110 : 170;
           var c2 = choisirArret(-1e4, 0, xMax(250));
           B.cible = Math.round(c2 !== null ? c2 : xMax(250) * (.45 + Math.random() * .45));
@@ -1439,7 +1455,9 @@
     B.arriere = (B.veh.getBoundingClientRect().left - s.getBoundingClientRect().left) / echelle();
     if (rideau) {
       B.etat = "rideau";
-      B.v = (innerWidth + 250 * echelle() + 80) / (mobile ? 3.4 : 5.2);
+      B.y = milieu();
+      s.classList.add("tn-vole");   // en l'air : ni ombre ni neige soulevée
+      B.v = (innerWidth + 250 * echelle() + 80) / (mobile ? 3.6 : 6);
     } else {
       var c1 = choisirArret(-1e4, 0, xMax(250) * .6);
       B.cible = Math.round(c1 !== null ? c1 : (choisirArret(-1e4, 0, xMax(250)) || 0));
@@ -1452,7 +1470,7 @@
     if (!scene) return;
     if (scene.classList.contains("tn-ouvert")) { ouvrirCarte(); return; }
     finirRideau();
-    if (balade && balade.s === scene) balade.etat = balade.etat === "vol" ? "chute" : "fini";
+    if (balade && balade.s === scene) balade.etat = (balade.etat === "vol" || balade.etat === "rideau") ? "chute" : "fini";
     scene.classList.remove("tn-roule", "tn-dort", "tn-montre");
     scene.classList.add("tn-arrive", "tn-ouvert");
     ecrire(CLE, "ouvert");

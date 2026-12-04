@@ -642,6 +642,15 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (rideau plus visible)** : crainte du propriétaire que l'effet passe inaperçu sur ordinateur. Le
+  lutin tire désormais la page **au milieu de l'écran** (à mi-hauteur, sans ombre ni neige soulevée), puis redescend
+  faire sa tournée en bas. Astuce pour distinguer les deux plans : pendant le passage, l'ancienne page (à droite de
+  la ligne) passe **en noir et blanc, légèrement assombrie** (`backdrop-filter: grayscale(1) brightness(.9)` sur un
+  voile fixe découpé par `clip-path` ; voile gris simple si le navigateur ne connaît pas `backdrop-filter`), la page
+  de Noël reste en couleur ; étiquettes « Noël ✨ » / « Avant » de part et d'autre d'une ligne dorée plus épaisse.
+  Passage un peu plus lent (6 s sur ordinateur). Si le cadeau est ouvert pendant le passage, le lutin redescend.
+  CLS 0. Version `2026-12-04n`.
+
 - **04/12/2026 (lutin plus grand sur ordinateur)** : à la demande du propriétaire, le lutin grandit sur ordinateur,
   proportionnellement à la hauteur de l'écran (variable `--tn-k`) : 1,2 sur un portable 1366 × 768, 1,35 en
   1536 × 864, 1,48 en 1920 × 950, plafond 1,5 (avant : 1,12). Mobile inchangé (0,74). La bulle grandit moins vite
