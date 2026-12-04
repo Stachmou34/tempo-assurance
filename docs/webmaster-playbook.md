@@ -641,6 +641,15 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (tas de neige)** : masquer les tas pendant le défilement (version d) donnait l'impression qu'ils
+  « se réinitialisaient » à chaque scroll. Vraie correction : chaque tas est désormais un petit SVG **enfant de son
+  élément**, posé sur son bord haut (`position:relative` ajouté si l'élément était statique, sans effet sur la mise
+  en page). Il défile avec la page de façon native, sans retard ni artefact, et passe naturellement sous les menus
+  et fenêtres (le test « élément recouvert » par `elementFromPoint` est supprimé). Le canvas ne dessine plus que les
+  flocons, la poudreuse balayée et la traînée d'étoiles. Mesuré pendant un défilement continu : tas toujours visibles,
+  collés au bord de leur élément, hauteur conservée ; CLS 0. Régression évitée : l'habit de Noël (boutons rouges)
+  passe maintenant avant la neige. Version `2026-12-04e`.
+
 - **04/12/2026 (allègement)** : retour du propriétaire, « trop chargé ». Retirés : les flocons fixes du fond de page
   et les sapins du bandeau ; étoiles du ciel réduites à quelques points. **Mobile** : bandeau rouge « 5 € offerts ·
   tous les contrats » avec compte à rebours, posé sur le bouton collant du bas (élément fixe ajouté, rien ne bouge),

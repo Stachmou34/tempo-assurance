@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04d";
+  var VERSION = "2026-12-04e";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -105,6 +105,7 @@
     ".tn-neige,.tn-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}",
     ".tn-invisible{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
     ".tn-neige{z-index:140}.tn-fx{z-index:460}",
+    ".tn-tas{position:absolute;pointer-events:none;overflow:visible;z-index:1}",
     ".tn-cap{position:absolute;left:0;right:0;bottom:-12px;height:16px;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 2px rgba(15,23,42,.16))}",
     ".tn-cap svg{display:block;width:100%;height:100%}",
     ".tn-guirlande{position:absolute;left:0;right:0;bottom:-21px;height:21px;pointer-events:none;z-index:3;overflow:hidden}",
@@ -364,13 +365,40 @@
       };
     }
 
-    /* --- la neige qui tient : un profil de hauteurs (une colonne tous les 5 px) par élément */
-    var tas = [], bouffees = [], etoiles = [], defile = -1e9;
-    window.addEventListener("scroll", function () { defile = performance.now(); }, { passive: true, capture: true });
+    /* --- la neige qui tient : un profil de hauteurs (une colonne tous les 5 px) par élément.
+       Chaque tas est dessiné dans un petit SVG posé sur le bord haut de l'élément, à l'intérieur de celui-ci :
+       il défile avec la page sans aucun retard et passe naturellement sous les menus et fenêtres. */
+    var tas = [], bouffees = [], etoiles = [], NS = "http://www.w3.org/2000/svg";
     semerEtoiles = function (x, y) {
       for (var i = 0; i < 2; i++) etoiles.push({ x: x + (Math.random() - .5) * 12, y: y + (Math.random() - .5) * 10, vx: (Math.random() - .5) * 40,
         vy: 8 + Math.random() * 30, r: 1.6 + Math.random() * 2.6, vie: .9 + Math.random() * .6, c: Math.random() < .55 ? "#FCD34D" : "#ffffff" });
     };
+    function creerSvg(T) {
+      var e = T.el, cs = getComputedStyle(e), bt = parseFloat(cs.borderTopWidth) || 0, bl = parseFloat(cs.borderLeftWidth) || 0, Hs = Math.ceil(T.max) + 2;
+      if (cs.position === "static") e.style.position = "relative";   // sans effet sur la mise en page
+      var g = document.createElementNS(NS, "svg");
+      g.setAttribute("class", "tn-tas"); g.setAttribute("aria-hidden", "true"); g.setAttribute("focusable", "false");
+      g.setAttribute("viewBox", "0 0 " + T.w + " " + Hs); g.setAttribute("preserveAspectRatio", "none");
+      g.style.cssText = "left:" + (-bl) + "px;top:" + (-Hs - bt) + "px;width:" + T.w + "px;height:" + Hs + "px";
+      var p1 = document.createElementNS(NS, "path"), p2 = document.createElementNS(NS, "path");
+      p1.setAttribute("fill", "#fff");
+      p2.setAttribute("fill", "none"); p2.setAttribute("stroke", "rgba(100,116,139,.55)"); p2.setAttribute("stroke-width", "1"); p2.setAttribute("vector-effect", "non-scaling-stroke");
+      g.appendChild(p1); g.appendChild(p2);
+      e.appendChild(g);
+      T.svg = g; T.Hs = Hs; T.p1 = p1; T.p2 = p2; T.somme = 0; T.dessine = 0;
+    }
+    function dessinerTas(T) {
+      var h = T.h, n = T.n, pas = T.w / n, Hs = T.Hs, d = "M0 " + Hs, l = "", trait = false;
+      for (var m = 0; m <= n; m++) {
+        var x = fx(m * pas), y = fx(Hs - h[m]);
+        d += "L" + x + " " + y;
+        // liseré seulement là où il y a de la neige (pas sur le bord nu de l'élément)
+        var neige = h[m] > .3 || (m && h[m - 1] > .3) || (m < n && h[m + 1] > .3);
+        if (neige) { l += (trait ? "L" : "M") + x + " " + y; trait = true; } else trait = false;
+      }
+      T.p1.setAttribute("d", d + "L" + fx(T.w) + " " + Hs + "Z");
+      T.p2.setAttribute("d", l);
+    }
     function listerTas() {
       var garde = [];
       [].forEach.call(document.querySelectorAll(SEL_TAS), function (e) {
@@ -380,7 +408,9 @@
         var n = Math.max(6, Math.round(w / 5)), ancien = null;
         tas.forEach(function (t) { if (t.el === e && t.n === n) ancien = t; });
         if (ancien) { garde.push(ancien); return; }
-        var rayon = parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0;
+        var cs = getComputedStyle(e);
+        if (cs.overflowX !== "visible" || cs.overflowY !== "visible") return;   // le tas serait coupé
+        var rayon = parseFloat(cs.borderTopLeftRadius) || 0;
         var marge = Math.min(rayon * .75, w * .2), max = Math.min(16, 6 + w / 35);
         var cap = new Float32Array(n + 1);
         for (var m = 0; m <= n; m++) {
@@ -388,8 +418,11 @@
           if (x < marge || x > w - marge) continue;
           cap[m] = max * Math.pow(Math.sin(Math.PI * (x - marge) / (w - 2 * marge)), .4);
         }
-        garde.push({ el: e, n: n, h: new Float32Array(n + 1), cap: cap, max: max, r: null, couvert: false });
+        var T = { el: e, n: n, w: w, h: new Float32Array(n + 1), cap: cap, max: max, r: null };
+        creerSvg(T);
+        garde.push(T);
       });
+      tas.forEach(function (t) { if (garde.indexOf(t) < 0 && t.svg) t.svg.remove(); });
       tas = garde;
     }
     function deposer(T, k, rr) {
@@ -406,6 +439,7 @@
           if (m < 0 || m > T.n) continue;
           var enleve = T.h[m] * .88; T.h[m] -= enleve; total += enleve;
         }
+        if (total > .5) { dessinerTas(T); T.dessine = performance.now(); }
         var nb = Math.min(12, Math.round(total * pas / 5));
         for (var b = 0; b < nb; b++) bouffees.push({ x: x + (Math.random() - .5) * 24, y: r.top - Math.random() * 7,
           vx: vx * .35 + (Math.random() - .5) * 130, vy: -50 - Math.random() * 130, r: 1 + Math.random() * 2.2, vie: .6 + Math.random() * .5 });
@@ -444,19 +478,13 @@
       vent += (cibleVent - vent) * dt * .6;
       ctx.clearRect(0, 0, W, H);
 
-      // éléments enneigés visibles à l'écran (et pas recouverts par un menu ou une fenêtre) ;
-      // pendant un défilement, les tas disparaissent (sinon ils traînent derrière la page) et reviennent en fondu
-      var calme = now - defile > 280, fondu = calme ? Math.min(1, (now - defile - 280) / 300) : 0;
-      var verifier = image0 % 20 === 1 || (calme && fondu < .1), visibles = [];
+      // éléments enneigés visibles à l'écran : les flocons s'y déposent et leur tas grandit
+      var visibles = [];
       for (var j = 0; j < tas.length; j++) {
         var T = tas[j], r = T.el.getBoundingClientRect();
         if (!r.width || r.top < -10 || r.top > H + 10) { T.r = null; continue; }
         T.r = r;
-        if (verifier) {
-          var dessus = document.elementFromPoint(Math.min(W - 1, Math.max(0, r.left + r.width / 2)), r.top + 3);
-          T.couvert = !dessus || !(dessus === T.el || T.el.contains(dessus));
-        }
-        if (!T.couvert && calme) visibles.push(T);
+        visibles.push(T);
       }
 
       for (var i = 0; i < flocons.length; i++) {
@@ -490,24 +518,15 @@
       }
       ctx.globalAlpha = 1;
 
-      // tas de neige : croissance douce, lissage, plafond en dôme, dessin
-      ctx.fillStyle = "#fff"; ctx.strokeStyle = "rgba(100,116,139,.55)"; ctx.lineWidth = 1; ctx.globalAlpha = fondu;
+      // tas de neige : croissance douce, lissage, plafond en dôme ; le dessin (SVG dans l'élément) suit toutes les 120 ms
       for (j = 0; j < visibles.length; j++) {
         var Tv = visibles[j], h = Tv.h, n = Tv.n, cap = Tv.cap;
         h[(Math.random() * (n + 1)) | 0] += .35 * (dt * 60);
         for (var m = 1; m < n; m++) h[m] = h[m] * .92 + (h[m - 1] + h[m + 1]) * .04;
         var somme = 0;
         for (m = 0; m <= n; m++) { if (h[m] > cap[m]) h[m] = cap[m]; somme += h[m]; }
-        if (somme < n * .2) continue;
-        var rr = Tv.r, pas = rr.width / n;
-        ctx.beginPath(); ctx.moveTo(rr.left, rr.top);
-        for (m = 0; m <= n; m++) ctx.lineTo(rr.left + m * pas, rr.top - h[m]);
-        ctx.lineTo(rr.right, rr.top); ctx.closePath(); ctx.fill();
-        ctx.beginPath();
-        for (m = 0; m <= n; m++) { if (h[m] < .4) continue; ctx.moveTo(rr.left + m * pas - pas / 2, rr.top - (m ? h[m - 1] : h[m])); ctx.lineTo(rr.left + m * pas + pas / 2, rr.top - (m < n ? h[m + 1] : h[m])); }
-        ctx.stroke();
+        if (Math.abs(somme - Tv.somme) > .05 && now - Tv.dessine > 120) { dessinerTas(Tv); Tv.dessine = now; Tv.somme = somme; }
       }
-      ctx.globalAlpha = 1;
 
       // neige balayée par la souris
       if (bouffees.length) {
@@ -618,7 +637,7 @@
     [].forEach.call(document.querySelectorAll(".btn, .cta-btn, .cta-btn-modal, .sticky-cta a"), function (b) {
       if (b.closest(".tn-voile, .tn-lutin, .msheet, .nav")) return;
       var cs = getComputedStyle(b), m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(cs.backgroundColor);
-      if (!m || (m[4] !== undefined && +m[4] < .5) || cs.position !== "static") return;
+      if (!m || (m[4] !== undefined && +m[4] < .5) || /absolute|fixed|sticky/.test(cs.position)) return;
       if ((.299 * m[1] + .587 * m[2] + .114 * m[3]) / 255 > .4) return;
       b.classList.add("tn-peau");
       peaux.push(b);
@@ -629,7 +648,7 @@
   // Tout ce qui est « Noël » n'est visible qu'à gauche de la ligne dorée (clip-path : aucun décalage).
   var R = null;
   function preparerRideau() {
-    var calques = [].slice.call(document.querySelectorAll(".tn-fond, .tn-ciel, .tn-cap, .tn-guirlande, .tn-bonnet, .tn-promo, .tn-sceau, .tn-neige, .tn-bandeau")).concat(noeuds);
+    var calques = [].slice.call(document.querySelectorAll(".tn-fond, .tn-ciel, .tn-cap, .tn-guirlande, .tn-bonnet, .tn-promo, .tn-sceau, .tn-neige, .tn-bandeau, .tn-tas")).concat(noeuds);
     var ligne = el("div", "tn-rideau"), corde = el("div", "tn-corde");
     ligne.setAttribute("aria-hidden", "true"); corde.setAttribute("aria-hidden", "true");
     document.body.appendChild(ligne); document.body.appendChild(corde);
@@ -1496,11 +1515,10 @@
   function demarrer() {
     decor();
     var finie = Date.now() >= CONFIG.finOffre;
-    if (!finie) bandeauMobile();
+    if (!finie) { bandeauMobile(); habiller(); }   // avant la neige, qui pose ses tas dans les boutons
     neige();
     if (finie) return;   // après Noël : la neige seule
     promoAccueil();
-    habiller();
     vivant();
     // ?lutin dans l'adresse : le lutin revient même si le cadeau a déjà été ouvert ;
     // ?lutin=bus (camion, tracteur...) : il arrive dans ce véhicule. Pratique pour tester.
