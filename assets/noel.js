@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04j";
+  var VERSION = "2026-12-04l";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -144,6 +144,8 @@
     ".tn-scene .tn-vitre,.tn-scene .tn-vitre *,.tn-scene .tn-ombre,.tn-scene .tn-poudre,.tn-scene .tn-fumee,.tn-scene .tn-etincelle,.tn-scene .tn-faisceau,.tn-scene .tn-zzz,.tn-scene .tn-zzz *{pointer-events:none}",
     ".tn-sens{transform-box:view-box;transform-origin:125px 75px}",
     ".tn-gauche .tn-sens{transform:scaleX(-1)}",
+    /* dessin retourné vers la gauche : les inscriptions (TEMPO, NOËL EXPRESS, PÔLE NORD, les Z du sommeil) restent lisibles */
+    ".tn-gauche .tn-sens :not(.tn-zzz) > text,.tn-gauche .tn-zzz{transform-box:fill-box;transform-origin:center;transform:scaleX(-1)}",
 
     /* véhicule : roues, suspension, fumée, neige soulevée, phares */
     ".tn-roue{transform-box:fill-box;transform-origin:center}",
@@ -1048,7 +1050,14 @@
     return nom;
   }
 
+  // Chaque dessin a ses propres identifiants de motifs et dégradés : deux lutins à l'écran (changement de
+  // véhicule) ou un lutin masqué ne se privent plus mutuellement de leurs couleurs.
+  var numeroScene = 0;
   function dessinerScene(v) {
+    var n = ++numeroScene;
+    return dessinerScene0(v).replace(/(id="|url\(#)(tn-(?:rayures|lueur|boite|faisceau))(?=["\)])/g, "$1$2-" + n);
+  }
+  function dessinerScene0(v) {
     function dans(i, s) { var t = v.parts[i || 0].t; return s ? (t ? '<g transform="' + t + '">' + s + '</g>' : s) : ''; }
     function calque(nom) { return v.parts.map(function (p, i) { return dans(i, p[nom]); }).join(""); }
     var e = v.elfe, ip = e.part || 0, g = v.cadeau, ig = g ? (g.part || 0) : 0, b = v.bras, h = v.halo;
