@@ -7,15 +7,15 @@
      on le chatouille et fait un salto au triple clic ;
    - au clic sur le cadeau : confettis, carte « 5 € offerts » avec compte à rebours jusqu'au 25/12 ;
    - sur l'accueil : ticket avec compte à rebours et sceau « 5 € offerts » sur le simulateur.
-   Chargé par site.js pendant les fêtes, pour tous les visiteurs (noel-vide.js reste disponible si l'on
-   veut revenir à une préversion réservée à une IP, voir .htaccess).
+   Chargé par site.js pendant les fêtes. Préversion : le .htaccess ne sert ce fichier qu'à l'IP du
+   propriétaire, les autres visiteurs reçoivent noel-vide.js.
    Tout est en position fixe ou absolue : aucun décalage de mise en page (CLS). */
 (function () {
   "use strict";
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04f";
+  var VERSION = "2026-12-04e";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -1526,7 +1526,7 @@
     if (force) {
       try { localStorage.removeItem(CLE); sessionStorage.removeItem(CLE + "-plus-tard"); sessionStorage.removeItem(CLE + "-rideau"); } catch (e) {}
       // confirmation visible pour le propriétaire : IP reconnue et version en ligne
-      var ok = el("div", "", "Lutin de Noël \u2713 · version " + VERSION);
+      var ok = el("div", "", "Préversion de Noël\u00a0: connexion reconnue \u2713 · lutin version " + VERSION);
       ok.setAttribute("role", "status");
       ok.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#14532D;color:#fff;font:600 14px/1.3 system-ui,sans-serif;padding:10px 16px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center;width:max-content;max-width:calc(100vw - 24px)";
       document.body.appendChild(ok);
