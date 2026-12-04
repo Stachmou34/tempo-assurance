@@ -641,6 +641,10 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (deuxième IP)** : à la demande du propriétaire, la préversion de Noël est aussi servie à
+  `86.227.16.179` (en plus de `86.228.68.234`). La PR d'ouverture au public (#211) est refermée sans être mergée,
+  pour ne pas mêler les deux changements ; elle sera reproposée quand JL Assure aura confirmé les 5 €.
+
 - **04/12/2026 (tas de neige)** : masquer les tas pendant le défilement (version d) donnait l'impression qu'ils
   « se réinitialisaient » à chaque scroll. Vraie correction : chaque tas est désormais un petit SVG **enfant de son
   élément**, posé sur son bord haut (`position:relative` ajouté si l'élément était statique, sans effet sur la mise
