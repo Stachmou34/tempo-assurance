@@ -642,6 +642,15 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (étoile de sapin, gros bonnet)** : à la demande du propriétaire, le ballon de l'offre devient une
+  étoile de sapin dorée à cinq branches (facettes claires et sombres pour le relief, halo doré qui pulse, deux petites
+  étincelles), avec « 5 € » en rouge, « OFFERTS », et un ruban rouge « Tempo en fête ! » en bas ; une petite perle
+  dorée sous le ruban tient la ficelle. Même comportement que le ballon (flotte au bout de la ficelle, traîne
+  pendant le rideau, s'envole quand le cadeau est ouvert). Dans le code, l'objet garde le nom « ballon » (`ballon()`,
+  `.tn-ballon`) ; la demi-largeur `DEMI` = 54 sert aux bords de l'écran et à l'écart de la bulle. L'événement de clic
+  devient `noel_etoile_clic` (remplace `noel_ballon_clic`). Le bonnet de Noël sur le logo grossit : 64 px de large
+  sur ordinateur (40 avant), 48 px sous 960 px (30 avant), sans cacher le « T » de TEMPO. CLS 0. Version `2026-12-04v`.
+
 - **04/12/2026 (téléphone plus lent)** : après mise en ligne du 04t, le propriétaire trouve le téléphone encore trop
   rapide, l'ordinateur convient. Le téléphone (écrans de 768 px et moins, tablettes en portrait comprises) a son
   propre réglage, `CONFIG.lenteurTelephone`, réglé à 2,5 ; l'ordinateur reste à `CONFIG.lenteur` = 1,5. Raison : sur
