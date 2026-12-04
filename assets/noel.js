@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04t";
+  var VERSION = "2026-12-04u";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -23,7 +23,8 @@
     finOffre: Date.UTC(2026, 11, 25, 23, 0, 0),
     montant: "5 €",
     apparitionLutin: 900,                 // délai avant l'arrivée du lutin (ms), hors rideau
-    lenteur: 1.5,                         // allure du lutin et du rideau : 1 = allure du 04/12 (04r), 1.5 = 1,5 fois plus lent
+    lenteur: 1.5,                         // allure du lutin et du rideau sur ordinateur : 1 = allure du 04/12 (04r), 1.5 = 1,5 fois plus lent
+    lenteurTelephone: 2.5,                // idem sur téléphone (écrans de 768 px et moins)
     dodo: 20000,                          // le lutin s'endort après 20 s sans activité
     lienDevis: "/devis-ou-souscription.html",
     // Conditions fixées par le propriétaire le 03/12/2026 : sans code, tous les contrats,
@@ -45,6 +46,7 @@
   var forcerAnimations = mouvementReduit && !calme;
   var reduit = calme;
   var mobile = window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
+  var LENTEUR = mobile ? CONFIG.lenteurTelephone : CONFIG.lenteur;
   var survol = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var CLE = "tempo-noel-2026";
 
@@ -153,9 +155,9 @@
 
     /* véhicule : roues, suspension, fumée, neige soulevée, phares */
     ".tn-roue{transform-box:fill-box;transform-origin:center}",
-    ".tn-roule .tn-roue{animation:tn-roue " + (.42 * CONFIG.lenteur).toFixed(2) + "s linear infinite}",
+    ".tn-roule .tn-roue{animation:tn-roue " + (.42 * LENTEUR).toFixed(2) + "s linear infinite}",
     "@keyframes tn-roue{to{transform:rotate(360deg)}}",
-    ".tn-roule .tn-caisse{animation:tn-cahot " + (.3 * Math.sqrt(CONFIG.lenteur)).toFixed(2) + "s ease-in-out infinite alternate}",
+    ".tn-roule .tn-caisse{animation:tn-cahot " + (.3 * Math.sqrt(LENTEUR)).toFixed(2) + "s ease-in-out infinite alternate}",
     "@keyframes tn-cahot{from{transform:translateY(0)}to{transform:translateY(-1.8px)}}",
     ".tn-arrive .tn-caisse{animation:tn-ralenti .16s ease-in-out infinite alternate}",
     "@keyframes tn-ralenti{to{transform:translateY(-.6px)}}",
@@ -1362,10 +1364,10 @@
     if (semerEtoiles && haut > 160 && (envol || Math.random() < (mobile ? .2 : .32))) {
       B.etat = "vol"; B.p = 0; B.x0 = B.x; B.x1 = c;
       B.h = haut * (.55 + Math.random() * .4);
-      B.duree = (2.1 + Math.abs(c - B.x) / 800) * CONFIG.lenteur;
+      B.duree = (2.1 + Math.abs(c - B.x) / 800) * LENTEUR;
       s.classList.add("tn-vole");
     } else {
-      B.etat = "route"; B.cible = c; B.v = (mobile ? 95 : 150) / CONFIG.lenteur;
+      B.etat = "route"; B.cible = c; B.v = (mobile ? 95 : 150) / LENTEUR;
     }
   }
   /* ------------------------------------------------------------------ ballon de l'offre
@@ -1488,7 +1490,7 @@
           }
           // puis il revient par la droite, en bas, et commence sa tournée
           B.x = innerWidth + 20; B.y = 0; s.classList.remove("tn-vole"); tourner(B, -1);
-          B.etat = "route"; B.v = (mobile ? 150 : 260) / CONFIG.lenteur;
+          B.etat = "route"; B.v = (mobile ? 150 : 260) / LENTEUR;
           // première place libre plutôt dans la moitié droite : il arrive vite
           var c2 = null;
           for (var i2 = 0; i2 < 16 && c2 === null; i2++) { var cc = xMax(250) * (.45 + Math.random() * .45); if (!gene(cc)) c2 = cc; }
@@ -1517,7 +1519,7 @@
           escale(B, now);
         }
       } else if (B.etat === "chute") {   // cadeau ouvert en plein vol : il redescend doucement
-        B.y = Math.max(0, B.y - 520 / CONFIG.lenteur * dt); B.rot *= .85;
+        B.y = Math.max(0, B.y - 520 / LENTEUR * dt); B.rot *= .85;
         if (!B.y) { B.rot = 0; B.etat = "fini"; s.classList.remove("tn-vole"); }
       } else if (B.etat === "pause") {
         if (now > B.fin && libre(B)) repartir(B);
@@ -1585,12 +1587,12 @@
       B.etat = "rideau";
       B.y = milieu();
       s.classList.add("tn-vole");   // en l'air : ni ombre ni neige soulevée
-      B.v = (innerWidth + 250 * echelle() + 80) / ((mobile ? 3 : 4.8) * CONFIG.lenteur);   // traversée en 4,8 s × lenteur (3 s sur mobile)
+      B.v = (innerWidth + 250 * echelle() + 80) / ((mobile ? 3 : 4.8) * LENTEUR);   // traversée en 4,8 s × lenteur (3 s × lenteur sur téléphone)
       B.bs = tailleBallon(B);
     } else {
       var c1 = choisirArret(-1e4, 0, xMax(250) * .6);
       B.cible = Math.round(c1 !== null ? c1 : (choisirArret(-1e4, 0, xMax(250)) || 0));
-      B.v = (B.cible - B.x) / ((vite ? 1.9 : 2.9) * CONFIG.lenteur);
+      B.v = (B.cible - B.x) / ((vite ? 1.9 : 2.9) * LENTEUR);
       B.bs = tailleBallon(B);
     }
     s.classList.add("tn-roule");
@@ -1620,7 +1622,7 @@
     s.classList.add("tn-roule", "tn-sort");
     B.y = 0; B.rot = 0;
     B.cible = B.x < xMax(250) / 2 ? -250 * echelle() - 60 : innerWidth + 20;
-    B.v = (vite ? 560 : 320) / CONFIG.lenteur;
+    B.v = (vite ? 560 : 320) / LENTEUR;
     B.etat = "sortie";
   }
   function changerVehicule(nom) {
