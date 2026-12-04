@@ -642,6 +642,12 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (rideau sur l'accueil)** : à la demande du propriétaire, le rideau (le lutin qui tire la page de Noël)
+  se rejoue **à chaque arrivée sur l'accueil** (`/` ou `/index.html`), là où arrivent les clients des annonces. Sur
+  les autres pages, il ne passe qu'à la première page de la visite. La visite est notée « rideau vu » dès le début de
+  l'effet (et non plus à la fin), pour qu'un client qui clique pendant le rideau ne le revoie pas sur la page suivante.
+  Pas de rideau après « plus tard » ni si l'appareil demande moins d'animations. Version `2026-12-04g`.
+
 - **04/12/2026 (troisième IP)** : la préversion de Noël est aussi servie à `80.11.252.216` (demande du propriétaire).
   IP autorisées : `86.228.68.234`, `86.227.16.179`, `80.11.252.216`.
 

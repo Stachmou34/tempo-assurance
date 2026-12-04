@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04e";
+  var VERSION = "2026-12-04g";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -653,6 +653,7 @@
     ligne.setAttribute("aria-hidden", "true"); corde.setAttribute("aria-hidden", "true");
     document.body.appendChild(ligne); document.body.appendChild(corde);
     R = { fini: false, calques: calques, ligne: ligne, corde: corde };
+    ecrire(CLE + "-rideau", "1", true);   // vu pour cette visite dès qu'il commence (l'accueil le rejoue quand même)
     avancerRideau(-20);
   }
   function avancerRideau(X, ax, ay) {
@@ -669,7 +670,6 @@
     R.calques.forEach(function (c) { c.style.clipPath = ""; });
     peaux.forEach(function (b) { b.style.removeProperty("--tn-d"); });
     R.ligne.remove(); R.corde.remove();
-    ecrire(CLE + "-rideau", "1", true);
     suivre("noel_rideau_vu");
   }
 
@@ -1534,8 +1534,10 @@
     }
     var etat = lire(CLE), plusTard = lire(CLE + "-plus-tard", true);
     var nom = force && force[2] && VEHICULES[force[2]] ? force[2] : vehiculeDeLaPage();
-    // première page de la visite : le lutin tire la page de Noël à travers l'écran
-    if (!reduit && !plusTard && !lire(CLE + "-rideau", true)) {
+    // le lutin tire la page de Noël à travers l'écran : à chaque arrivée sur l'accueil (là où arrivent
+    // les clients des annonces), et sur les autres pages seulement à la première page de la visite
+    var accueil = /^\/(index\.html)?$/.test(location.pathname);
+    if (!reduit && !plusTard && (accueil || !lire(CLE + "-rideau", true))) {
       preparerRideau();
       setTimeout(function () { if (!scene) lutin(nom, false, true); else finirRideau(); }, 700);
       return;
