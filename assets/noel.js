@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04i";
+  var VERSION = "2026-12-04j";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -33,11 +33,16 @@
   };
   if (new Date() >= CONFIG.fin) return;
 
-  // Réglage « réduire les animations » de l'appareil : respecté pour les visiteurs (lutin immobile, pas de neige
-  // qui tombe ni de rideau). Avec ?lutin dans l'adresse, le propriétaire voit quand même tout, pour vérifier.
+  // Choix du propriétaire (04/12/2026) : l'animation est jouée même si l'appareil demande de réduire les animations.
+  // Chaque visiteur peut la couper avec le bouton pause en bas à droite (choix mémorisé dans ce navigateur).
   var mouvementReduit = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  var forcerAnimations = mouvementReduit && /[?&]lutin\b/.test(location.search);
-  var reduit = mouvementReduit && !forcerAnimations;
+  var calme = false;
+  try {
+    if (/[?&]lutin\b/.test(location.search)) localStorage.removeItem("tempo-noel-calme");   // l'aperçu montre toujours tout
+    calme = localStorage.getItem("tempo-noel-calme") === "1";
+  } catch (e) {}
+  var forcerAnimations = mouvementReduit && !calme;
+  var reduit = calme;
   var mobile = window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
   var survol = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var CLE = "tempo-noel-2026";
@@ -303,6 +308,12 @@
     ".tn-bandeau .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     ".tn-bandeau b{color:#FDE68A}",
     ".tn-bandeau .cd{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap;background:rgba(0,0,0,.22);border-radius:7px;padding:4px 7px;font-weight:800}",
+    /* bouton pour couper / relancer les animations */
+    ".tn-pause{position:fixed;right:12px;bottom:12px;z-index:152;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid #CBD5E1;background:rgba(255,255,255,.94);color:#0F172A;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.18)}",
+    ".tn-pause svg{width:16px;height:16px}",
+    ".tn-pause:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px}",
+    "@media (max-width:768px){.tn-pause{right:8px;bottom:var(--tn-bas,calc(78px + env(safe-area-inset-bottom)))}}",
+    "html.tn-calme .tn-lutin,html.tn-calme .tn-lutin *,html.tn-calme .tn-carte,html.tn-calme .tn-rayons,html.tn-calme .tn-montant,html.tn-calme .tn-badge,html.tn-calme .tn-sceau,html.tn-calme .tn-tic,html.tn-calme .tn-ciel::after,html.tn-calme .tn-lueur-a,html.tn-calme .tn-verre{animation:none !important;transition:none !important}",
     /* rideau : la page de Noël tirée par le lutin, comme un curseur avant/après */
     ".tn-rideau{position:fixed;top:0;bottom:0;left:0;width:3px;z-index:149;pointer-events:none;background:linear-gradient(180deg,#FFF7D1,#F5B942 40%,#FDE68A);box-shadow:0 0 14px 3px rgba(245,185,66,.65),8px 0 22px rgba(15,23,42,.25)}",
     ".tn-corde{position:fixed;left:0;top:0;width:100px;height:3px;z-index:149;pointer-events:none;background:#92400E;border-radius:2px;transform-origin:0 50%}",
@@ -322,6 +333,7 @@
     });
     css += "html.tn-force .tn-lutin *,html.tn-force .tn-voile,html.tn-force .tn-carte,html.tn-force .tn-bulle,html.tn-force .tn-badge{transition-duration:.35s !important}";
   }
+  if (calme) document.documentElement.classList.add("tn-calme");
   var style = el("style");
   style.textContent = css;
   document.head.appendChild(style);
@@ -1149,6 +1161,20 @@
     setTimeout(function () { leBadge.classList.add("tn-vu"); }, 60);
   }
 
+  function boutonPause() {
+    var b = el("button", "tn-pause", calme
+      ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5 L13.5 8 L4 13.5 Z" fill="currentColor"/></svg>'
+      : '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="9.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg>');
+    var t = calme ? "Relancer les animations de Noël" : "Couper les animations de Noël";
+    b.type = "button"; b.title = t; b.setAttribute("aria-label", t);
+    b.addEventListener("click", function () {
+      try { if (calme) localStorage.removeItem("tempo-noel-calme"); else localStorage.setItem("tempo-noel-calme", "1"); } catch (e) {}
+      suivre(calme ? "noel_animations_relancees" : "noel_animations_coupees");
+      location.reload();
+    });
+    document.body.appendChild(b);
+  }
+
   var leBandeau = null;
   function bandeauMobile() {
     if (!window.matchMedia("(max-width: 768px)").matches) return;
@@ -1538,6 +1564,7 @@
     decor();
     var finie = Date.now() >= CONFIG.finOffre;
     if (!finie) { bandeauMobile(); habiller(); }   // avant la neige, qui pose ses tas dans les boutons
+    boutonPause();
     neige();
     if (finie) return;   // après Noël : la neige seule
     promoAccueil();
@@ -1549,8 +1576,8 @@
       try { localStorage.removeItem(CLE); sessionStorage.removeItem(CLE + "-plus-tard"); sessionStorage.removeItem(CLE + "-rideau"); } catch (e) {}
       // confirmation visible pour le propriétaire : IP reconnue et version en ligne
       var ok = el("div", "", "Préversion de Noël\u00a0: connexion reconnue \u2713 · lutin version " + VERSION +
-        (mouvementReduit ? "<br><b>\u26a0\ufe0f Cet appareil demande de réduire les animations</b> (réglage d'accessibilité)\u00a0: " +
-          "sans ?lutin, le lutin y reste immobile, sans neige ni rideau. Ici, l'animation est forcée pour que tu la voies." : ""));
+        (mouvementReduit ? "<br>Cet appareil demande de réduire les animations\u00a0: elles sont quand même jouées (bouton pause en bas à droite pour les couper)." : "") +
+        (calme ? "<br>Animations coupées dans ce navigateur (bouton lecture en bas à droite pour les relancer)." : ""));
       ok.setAttribute("role", "status");
       ok.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#14532D;color:#fff;font:600 14px/1.3 system-ui,sans-serif;padding:10px 16px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center;width:max-content;max-width:calc(100vw - 24px)";
       document.body.appendChild(ok);
