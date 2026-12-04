@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04g";
+  var VERSION = "2026-12-04h";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -1010,8 +1010,13 @@
     var regles = [[/utilitaire/, "utilitaire"], [/camping-car/, "campingcar"], [/camion/, "camion"], [/-bus/, "bus"], [/tracteur/, "tracteur"],
       [/quad/, "quad"], [/moto/, "scooter"], [/remorque/, "remorque"], [/caravane/, "caravane"], [/voiturette/, "voiturette"]];
     for (var i = 0; i < regles.length; i++) if (regles[i][0].test(p)) return regles[i][1];
-    var sel = document.getElementById("sim-veh");
-    return (sel && SIM_VEH[sel.value]) || "voiture";
+    // ailleurs (accueil, durées, pays…) : un véhicule tiré au sort, jamais deux fois de suite le même.
+    // Le scooter reste réservé aux pages moto (l'offre de Noël ne porte que sur l'assurance temporaire).
+    var HASARD = ["voiture", "utilitaire", "campingcar", "camion", "bus", "tracteur", "quad", "remorque", "caravane", "voiturette"];
+    var avant = lire(CLE + "-vehicule", true), choix = HASARD.filter(function (v) { return v !== avant; });
+    var nom = choix[Math.floor(Math.random() * choix.length)];
+    ecrire(CLE + "-vehicule", nom, true);
+    return nom;
   }
 
   function dessinerScene(v) {
@@ -1547,6 +1552,20 @@
     setTimeout(function () { if (!scene && !lire(CLE)) lutin(nom); }, reduit ? 400 : (force ? 800 : CONFIG.apparitionLutin));
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer); else demarrer();
+
+  // Retour sur l'accueil avec le bouton « Retour » : le navigateur réaffiche la page telle qu'on l'avait quittée
+  // (déjà habillée, sans relancer les scripts). On recache Noël et le lutin repasse en tirant la page.
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted || reduit || Date.now() >= CONFIG.finOffre) return;
+    if (!/^\/(index\.html)?$/.test(location.pathname) || lire(CLE + "-plus-tard", true)) return;
+    if (voile && !voile.hidden) { voile.classList.remove("tn-vu"); voile.hidden = true; }
+    if (scene) { var s = scene; scene = null; s.remove(); }
+    balade = null;
+    if (leBadge) { leBadge.remove(); leBadge = null; }
+    if (R && !R.fini) finirRideau();
+    preparerRideau();
+    setTimeout(function () { if (!scene) lutin(vehiculeDeLaPage(), false, true); }, 500);
+  });
 
   // Pour la préversion : tempoNoel.reset() fait revenir le lutin, tempoNoel.vehicule("camion") change son véhicule.
   window.tempoNoel = {
