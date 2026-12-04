@@ -642,6 +642,17 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (ballon de l'offre)** : retour d'un proche du propriétaire (« un truc du genre Tempo Assurance en
+  folie… un ballon accroché sur le truc qui tire, avec l'offre dedans »). Un ballon rouge gonflé à l'hélium est noué
+  à l'arrière de chaque véhicule (point d'attache réglé pour les 11 véhicules, `ANCRES`), avec « Tempo en fête ! » en
+  arc, « 5 € » en grand et « OFFERTS ». Petite simulation : il tire vers le haut, l'air le freine (il traîne derrière
+  pendant le rideau, environ 45° sur ordinateur), une brise le pousse un peu vers l'arrière, la ficelle garde sa
+  longueur ; il passe de l'autre côté au demi-tour. Plus gros pendant le rideau, plus petit pendant la balade. À
+  l'arrêt, il reste dans l'écran et la bulle du lutin s'en écarte. Un clic sur le ballon ouvre le cadeau
+  (événement `noel_ballon_clic`) ; une fois le cadeau ouvert, le lutin le lâche et il s'envole. Mode « animations
+  coupées » : ballon immobile, ficelle plus longue au-dessus du véhicule. Les arrêts évitent aussi les boutons de
+  devis sous le ballon (zone de gêne élargie). Slogan modifiable en une ligne (`SLOGAN`). CLS 0. Version `2026-12-04s`.
+
 - **04/12/2026 (vitesse modérée)** : retour du propriétaire, le lutin allait trop vite ; on ralentit les
   déplacements mais on garde l'apparition rapide (rideau lancé après 0,15 s, lutin hors accueil après 0,9 s).
   Vitesses à mi-chemin entre l'ancien réglage et le réglage « plus rapide » : rideau traversé en 4,8 s sur

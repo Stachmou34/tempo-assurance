@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04r";
+  var VERSION = "2026-12-04s";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -145,6 +145,10 @@
     ".tn-gauche .tn-sens{transform:scaleX(-1)}",
     /* dessin retourné vers la gauche : les inscriptions (TEMPO, NOËL EXPRESS, PÔLE NORD, les Z du sommeil) restent lisibles */
     ".tn-gauche .tn-sens :not(.tn-zzz) > text,.tn-gauche .tn-zzz{transform-box:fill-box;transform-origin:center;transform:scaleX(-1)}",
+    /* ballon de l'offre, noué à l'arrière du véhicule (dessiné hors de .tn-sens : jamais retourné) */
+    ".tn-ballon{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}",
+    ".tn-ballon-corps{pointer-events:visiblePainted;cursor:pointer}",
+    ".tn-ballon text{font-family:" + POLICE + ";font-weight:800;text-anchor:middle}",
 
     /* véhicule : roues, suspension, fumée, neige soulevée, phares */
     ".tn-roue{transform-box:fill-box;transform-origin:center}",
@@ -1262,7 +1266,7 @@
   function gene(x) {
     var k = echelle(), mob = innerWidth <= 768;
     var bas = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tn-bas")) || (mob ? 78 : 10);
-    var g = (mob ? 4 : 10) + x, d = g + 330 * k, b = innerHeight - bas, h = b - 210 * k;
+    var g = (mob ? 4 : 10) + x - 60 * k, d = g + 390 * k, b = innerHeight - bas, h = b - 235 * k;
     var lst = document.querySelectorAll(SEL_CTA);
     for (var i = 0; i < lst.length; i++) {
       var e = lst[i];
@@ -1299,6 +1303,15 @@
     var zr = z.getBoundingClientRect(), dx = 0, dy = 0;
     if (zr.right > innerWidth - 6) dx = innerWidth - 6 - zr.right;
     if (zr.left + dx < 6) dx = 6 - zr.left;
+    // la bulle s'écarte du ballon (position de repos prévue, il se balance encore à l'arrivée)
+    if (B.ballon && !B.lache && B.base && B.D) {
+      var A = ancreBallon(B), cx = B.base.l + A.x - B.dir * B.D * .26, cy = B.base.t + A.y - B.D * .96;
+      var bl = cx - 48 * B.bs - 6, br = cx + 48 * B.bs + 6, bt = cy - 58 * B.bs, bb = cy + 50 * B.bs;
+      if (zr.right + dx > bl && zr.left + dx < br && zr.bottom > bt && zr.top < bb) {
+        var nd = cx > (zr.left + zr.right) / 2 ? bl - zr.right : br - zr.left;
+        if (zr.left + nd >= 6 && zr.right + nd <= innerWidth - 6) dx = nd;
+      }
+    }
     var g = s.querySelector(".tn-cadeau"), gr = g && !s.classList.contains("tn-ouvert") ? g.getBoundingClientRect() : null;
     if (gr && zr.left + dx < gr.right + 4 && zr.right + dx > gr.left - 4 && zr.bottom > gr.top - 6) dy = gr.top - 6 - zr.bottom;
     s.style.setProperty("--decal", fx(dx / k) + "px"); s.style.setProperty("--monte", fx(dy / k) + "px");
@@ -1353,6 +1366,105 @@
     } else {
       B.etat = "route"; B.cible = c; B.v = mobile ? 95 : 150;
     }
+  }
+  /* ------------------------------------------------------------------ ballon de l'offre
+     Un ballon gonflé à l'hélium noué à l'arrière du véhicule, avec l'offre dedans. Petite simulation :
+     il tire vers le haut, l'air le freine (il traîne derrière quand le lutin file), une brise le pousse
+     doucement vers l'arrière, la ficelle a une longueur fixe ; au demi-tour il passe de l'autre côté.
+     Quand le cadeau est ouvert, le lutin le lâche et il s'envole. */
+  var SLOGAN = "Tempo en fête\u00a0!";
+  // point d'attache (arrière du véhicule) dans le dessin de 250 × 150, véhicule tourné vers la droite
+  var ANCRES = { voiture: [19, 106], utilitaire: [16, 92], campingcar: [14, 96], camion: [10, 82], bus: [9, 92],
+    tracteur: [6, 98], quad: [26, 86], scooter: [25, 88], remorque: [9, 100], caravane: [11, 92], voiturette: [52, 96] };
+  function ballonHTML(n) {
+    var g = "tn-ballon-g-" + n, a = "tn-ballon-arc-" + n;
+    return '<svg class="tn-ballon" aria-hidden="true" focusable="false">' +
+      '<defs><radialGradient id="' + g + '" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#F87171"/><stop offset=".5" stop-color="#DC2626"/><stop offset="1" stop-color="#991B1B"/></radialGradient>' +
+      '<path id="' + a + '" d="M-40 -20 A50 50 0 0 1 40 -20"/></defs>' +
+      '<path class="tn-ficelle" fill="none" stroke="#78350F" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<circle class="tn-noeud-ficelle" r="2" fill="#78350F"/>' +
+      '<g class="tn-ballon-corps">' +
+      '<path d="M0 50 C-20 42 -48 20 -48 -8 C-48 -38 -26 -58 0 -58 C26 -58 48 -38 48 -8 C48 20 20 42 0 50 Z" fill="url(#' + g + ')" stroke="#7F1D1D" stroke-width="1.2"/>' +
+      '<path d="M-5 57 L0 49 L5 57 Z" fill="#B91C1C" stroke="#7F1D1D" stroke-width="1" stroke-linejoin="round"/>' +
+      '<ellipse cx="-27" cy="-32" rx="6" ry="13" transform="rotate(32 -27 -32)" fill="#fff" fill-opacity=".38"/>' +
+      '<text font-size="9.5" fill="#FEF3C7" letter-spacing=".2"><textPath href="#' + a + '" startOffset="50%">' + SLOGAN + '</textPath></text>' +
+      '<text y="14" font-size="36" fill="#FDE68A" stroke="#7F1D1D" stroke-width="1.2" paint-order="stroke">' + CONFIG.montant + '</text>' +
+      '<text y="30" font-size="10" fill="#fff" letter-spacing="1">OFFERTS</text>' +
+      '</g></svg>';
+  }
+  // point d'attache en pixels, dans le repère de .tn-lutin non déplacé (ajouter B.x, retirer B.y)
+  function ancreBallon(B) {
+    var k = echelle(), a = B.ancre, ux = B.dir > 0 ? a[0] : 250 - a[0], uy = a[1];
+    if (B.rot) {   // le véhicule penche en vol (rotation autour de 50 % 75 % de la scène)
+      var r = B.rot * Math.PI / 180, dx = ux - 125, dy = uy - 112.5;
+      ux = 125 + dx * Math.cos(r) - dy * Math.sin(r); uy = 112.5 + dx * Math.sin(r) + dy * Math.cos(r);
+    }
+    return { x: ux * k + B.x, y: 150 - (150 - uy) * k - B.y };
+  }
+  function tailleBallon(B) {
+    var k = echelle();
+    return B.etat === "rideau" ? (mobile ? 1.05 : k * 1.05) : (mobile ? .78 : k * .85);
+  }
+  function dessinerBallon(B, A, now) {
+    var g = B.ballon, bs = B.bs, lx = B.bx - B.x, ly = B.by + B.y;
+    var t = Math.atan2(B.bx - A.x, A.y - B.by) * .38, kx = lx - Math.sin(t) * 55 * bs, ky = ly + Math.cos(t) * 55 * bs;
+    g.corps.setAttribute("transform", "translate(" + fx(lx) + " " + fx(ly) + ") rotate(" + fx(t * 180 / Math.PI) + ") scale(" + Math.round(bs * 1000) / 1000 + ")");
+    var ax, ay, mx, my, dx, dy, l, mou;
+    if (B.lache) { ax = kx + 6 * Math.sin(now / 300); ay = ky + 52 * bs; }
+    else { ax = A.x - B.x; ay = A.y + B.y; }
+    dx = ax - kx; dy = ay - ky; l = Math.sqrt(dx * dx + dy * dy) || 1;
+    mou = Math.max(0, B.D - Math.sqrt(Math.pow(B.bx - A.x, 2) + Math.pow(B.by - A.y, 2))) * .5 + 3 * Math.sin(now / 260);
+    mx = (kx + ax) / 2 - dy / l * mou; my = (ky + ay) / 2 + dx / l * mou;
+    g.fil.setAttribute("d", "M" + fx(kx) + " " + fx(ky) + "Q" + fx(mx) + " " + fx(my) + " " + fx(ax) + " " + fx(ay));
+    g.noeud.setAttribute("transform", "translate(" + fx(ax) + " " + fx(ay) + ")");
+    g.noeud.style.display = B.lache ? "none" : "";
+  }
+  function ballon(B, dt, now) {
+    var g = B.ballon;
+    if (!g || !dt) return;
+    var A = ancreBallon(B);
+    B.bs += (tailleBallon(B) - B.bs) * Math.min(1, dt * 2.5);
+    B.D = 107 * B.bs;   // du centre du ballon au point d'attache (nœud + ficelle)
+    if (B.bx == null) {   // première image : au repos, légèrement en arrière
+      B.bx = A.x - B.dir * B.D * .29; B.by = A.y - B.D * .96; B.bvx = 0; B.bvy = 0;
+    }
+    if (!B.base || now - B.baseT > 400) {   // position de .tn-lutin à l'écran, sans son déplacement
+      var r = B.s.getBoundingClientRect(), px = B.lx != null ? B.lx : B.x, py = B.ly != null ? B.ly : B.y;   // r : position de l'image précédente
+      B.base = { l: r.left - px, t: r.top + py }; B.baseT = now;
+    }
+    var amort = Math.exp(-2.6 * dt);
+    var fxb = B.lache ? 40 * Math.sin(now / 700) : -B.dir * 380 + 170 * Math.sin(now / 590) + 90 * Math.sin(now / 340 + 1);
+    var fyb = B.lache ? -650 : -1400;
+    B.bvx = B.bvx * amort + fxb * dt; B.bvy = B.bvy * amort + fyb * dt;
+    var nx = B.bx + B.bvx * dt, ny = B.by + B.bvy * dt;
+    if (!B.lache) {
+      // bords de l'écran, seulement à l'arrêt (en route, il peut traîner hors de l'écran derrière le véhicule)
+      var sx = B.base.l + nx, sy = B.base.t + ny, rx = 48 * B.bs, rh = 58 * B.bs;
+      if ((B.etat === "pause" || B.etat === "fini") && B.base.l + A.x > 0 && B.base.l + A.x < innerWidth) {
+        if (sx - rx < 4) nx += (4 - (sx - rx)) * .5;
+        if (sx + rx > innerWidth - 4) nx -= (sx + rx - innerWidth + 4) * .5;
+        if (sy - rh < 4) ny += (4 - (sy - rh)) * .5;
+      }
+      // la ficelle : jamais plus longue que B.D
+      var dx = nx - A.x, dy = ny - A.y, l = Math.sqrt(dx * dx + dy * dy);
+      if (l > B.D) { var c = Math.min(l - B.D, 30); nx -= dx / l * c; ny -= dy / l * c; }
+    } else if (B.base.t + ny + 60 * B.bs < -30) {   // envolé hors de l'écran
+      g.svg.remove(); B.ballon = null; return;
+    }
+    B.bvx = Math.max(-1400, Math.min(1400, (nx - B.bx) / dt)); B.bvy = Math.max(-1400, Math.min(1400, (ny - B.by) / dt));
+    B.bx = nx; B.by = ny; B.lx = B.x; B.ly = B.y;
+    dessinerBallon(B, A, now);
+  }
+  // sans animation (réglage « calme ») : ballon immobile au-dessus de l'arrière
+  function ballonFixe(s, nom) {
+    var g = s.querySelector(".tn-ballon"), F = { x: 0, y: 0, dir: 1, rot: 0, ancre: ANCRES[nom] || [12, 95], etat: "pose" };
+    F.bs = tailleBallon(F); F.D = 130 * F.bs;   // ficelle un peu plus longue : il flotte au-dessus du cadeau
+    var A = ancreBallon(F), r = s.getBoundingClientRect();
+    // un peu en arrière… sauf s'il sortirait de l'écran (lutin posé contre le bord gauche) : il penche alors vers l'avant
+    var cx = Math.max(A.x - F.D * .29, 6 + 48 * F.bs - r.left), ecart = cx - A.x;
+    F.bx = cx; F.by = A.y - Math.sqrt(Math.max(0, F.D * F.D - ecart * ecart));
+    F.ballon = { svg: g, corps: g.querySelector(".tn-ballon-corps"), fil: g.querySelector(".tn-ficelle"), noeud: g.querySelector(".tn-noeud-ficelle") };
+    dessinerBallon(F, A, 0);
   }
   function animer(B) {
     function image(now) {
@@ -1409,6 +1521,7 @@
       } else if (B.etat === "pause") {
         if (now > B.fin && libre(B)) repartir(B);
       }
+      ballon(B, dt, now);
       placer(B);
       requestAnimationFrame(image);
     }
@@ -1431,9 +1544,12 @@
       '<div class="tn-bulle-zone" style="left:' + bx + 'px;bottom:' + bb + 'px"><span class="tn-bulle" aria-hidden="true">' + BULLE + '</span>' +
       '<button type="button" class="tn-fermer" aria-label="Plus tard">✕</button></div>' +
       '</div>';
-    var s = scene, bouton = s.querySelector(".tn-scene");
+    scene.insertAdjacentHTML("afterbegin", ballonHTML(numeroScene));
+    var s = scene, bouton = s.querySelector(".tn-scene"), gb = s.querySelector(".tn-ballon");
     var B = reduit ? null : { s: s, sc: bouton, veh: s.querySelector(".tn-vehicule"), x: -250 * echelle() - 40, y: 0, rot: 0, dir: 1, etat: "route",
-      t: performance.now(), premier: true, vite: vite, escale: 0 };
+      t: performance.now(), premier: true, vite: vite, escale: 0,
+      ancre: ANCRES[nom] || [12, 95], bs: 0, bx: null,
+      ballon: { svg: gb, corps: gb.querySelector(".tn-ballon-corps"), fil: gb.querySelector(".tn-ficelle"), noeud: gb.querySelector(".tn-noeud-ficelle") } };
     if (B) placer(B);
     document.body.appendChild(s);
     bouton.addEventListener("click", function (e) {
@@ -1442,13 +1558,14 @@
       ouvrir();
     });
     s.querySelector(".tn-bulle").addEventListener("click", ouvrir);
+    gb.querySelector(".tn-ballon-corps").addEventListener("click", function () { suivre("noel_ballon_clic"); ouvrir(); });
     s.querySelector(".tn-fermer").addEventListener("click", function () {
       ecrire(CLE + "-plus-tard", "1", true);
       suivre("noel_lutin_ferme");
       partir();
       badge(false);
     });
-    if (!B) { s.classList.add("tn-pose", "tn-arrive"); suivre("noel_lutin_vu", { vehicule: nom }); return; }
+    if (!B) { s.classList.add("tn-pose", "tn-arrive"); ballonFixe(s, nom); suivre("noel_lutin_vu", { vehicule: nom }); return; }
     // la souris s'approche : il s'arrête pour qu'on puisse cliquer sur le cadeau
     s.addEventListener("pointerover", function () {
       B.survol = true;
@@ -1468,10 +1585,12 @@
       B.y = milieu();
       s.classList.add("tn-vole");   // en l'air : ni ombre ni neige soulevée
       B.v = (innerWidth + 250 * echelle() + 80) / (mobile ? 3 : 4.8);   // traversée en 4,8 s (3 s sur mobile)
+      B.bs = tailleBallon(B);
     } else {
       var c1 = choisirArret(-1e4, 0, xMax(250) * .6);
       B.cible = Math.round(c1 !== null ? c1 : (choisirArret(-1e4, 0, xMax(250)) || 0));
       B.v = (B.cible - B.x) / (vite ? 1.9 : 2.9);
+      B.bs = tailleBallon(B);
     }
     s.classList.add("tn-roule");
     animer(B);
@@ -1480,7 +1599,8 @@
     if (!scene) return;
     if (scene.classList.contains("tn-ouvert")) { ouvrirCarte(); return; }
     finirRideau();
-    if (balade && balade.s === scene) balade.etat = (balade.etat === "vol" || balade.etat === "rideau") ? "chute" : "fini";
+    if (balade && balade.s === scene) { balade.etat = (balade.etat === "vol" || balade.etat === "rideau") ? "chute" : "fini"; balade.lache = true; }
+    else { var gbf = scene.querySelector(".tn-ballon"); if (gbf) gbf.remove(); }
     scene.classList.remove("tn-roule", "tn-dort", "tn-montre");
     scene.classList.add("tn-arrive", "tn-ouvert");
     ecrire(CLE, "ouvert");
