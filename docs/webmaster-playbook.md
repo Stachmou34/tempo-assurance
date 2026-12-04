@@ -642,6 +642,14 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (animations forcées)** : décision du propriétaire, l'animation de Noël (neige, rideau, lutin qui se
+  balade) est jouée **pour tous**, même si l'appareil demande de réduire les animations. Prévenu du compromis
+  d'accessibilité (personnes sujettes aux vertiges ; WCAG 2.2.2 demande de pouvoir arrêter une animation qui dure),
+  un **bouton pause** est ajouté en bas à droite (au-dessus du bandeau rouge sur mobile) : il coupe neige, rideau et
+  déplacements, choix mémorisé dans le navigateur (`tempo-noel-calme`), et devient « relancer ». `?lutin` annule ce
+  choix pour l'aperçu. Événements GA4 : `noel_animations_coupees`, `noel_animations_relancees`. Version
+  `2026-12-04j`.
+
 - **04/12/2026 (réglage « réduire les animations »)** : le propriétaire ne voyait jamais le rideau ni les
   déplacements (« le lutin est toujours en bas »). Tous les parcours fonctionnaient en test, cadeau ouvert compris ;
   le symptôme correspond exactement au réglage d'accessibilité « réduire les animations » de l'appareil (iPhone :
