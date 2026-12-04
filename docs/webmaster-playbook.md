@@ -642,6 +642,9 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (troisième IP)** : la préversion de Noël est aussi servie à `80.11.252.216` (demande du propriétaire).
+  IP autorisées : `86.228.68.234`, `86.227.16.179`, `80.11.252.216`.
+
 - **04/12/2026 (deuxième IP)** : à la demande du propriétaire, la préversion de Noël est aussi servie à
   `86.227.16.179` (en plus de `86.228.68.234`). La PR d'ouverture au public (#211) est refermée sans être mergée,
   pour ne pas mêler les deux changements ; elle sera reproposée quand JL Assure aura confirmé les 5 €.
