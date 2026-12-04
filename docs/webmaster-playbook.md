@@ -642,6 +642,15 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (ouverture au public le 5/12 à 9 h)** : le propriétaire annonce l'offre disponible pour tout le monde le
+  samedi 5 décembre à 9 h. Ouverture automatique, sans déploiement à faire à 9 h : avant, le `.htaccess` sert
+  `noel-vide.js` aux visiteurs hors IP du propriétaire ; à partir de `Date.UTC(2026, 11, 5, 8)` (9 h à Paris, horloge
+  du visiteur), `noel-vide.js` charge `/assets/noel.js?v=1&ouvert`, que la nouvelle condition `%{QUERY_STRING}` du
+  `.htaccess` laisse passer. Un visiteur qui ouvre une page avant 9 h voit l'animation à son prochain chargement de
+  page (aucun cache sur ces deux fichiers). Avec `?lutin`, le bandeau vert dit « Fêtes en ligne pour tout le monde »
+  après l'ouverture. Nettoyage plus tard (pas urgent) : retirer le filtre d'IP du `.htaccess`. L'e-mail clients des
+  fêtes (fichier remis au propriétaire, hors dépôt) part après 9 h. Version `2026-12-05a`.
+
 - **04/12/2026 (étoile de sapin, gros bonnet)** : à la demande du propriétaire, le ballon de l'offre devient une
   étoile de sapin dorée à cinq branches (facettes claires et sombres pour le relief, halo doré qui pulse, deux petites
   étincelles), avec « 5 € » en rouge, « OFFERTS », et un ruban rouge « Tempo en fête ! » en bas ; une petite perle
