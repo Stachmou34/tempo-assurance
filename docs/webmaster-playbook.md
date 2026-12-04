@@ -642,6 +642,12 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (inscriptions à l'envers)** : quand le lutin roule vers la gauche, le dessin est retourné en miroir
+  et les inscriptions l'étaient aussi (TEMPO, NOËL EXPRESS, PÔLE NORD, enseigne du camion). Chaque texte est remis à
+  l'endroit sur place (`scaleX(-1)` autour de son propre centre), de même que les « Z » du sommeil. Au passage,
+  chaque dessin de lutin reçoit ses propres identifiants de motifs et dégradés (`tn-boite-N`…) : deux lutins à
+  l'écran (changement de véhicule) ou un lutin masqué ne se volent plus leurs couleurs. Version `2026-12-04l`.
+
 - **04/12/2026 (animations forcées)** : décision du propriétaire, l'animation de Noël (neige, rideau, lutin qui se
   balade) est jouée **pour tous**, même si l'appareil demande de réduire les animations. Prévenu du compromis
   d'accessibilité (personnes sujettes aux vertiges ; WCAG 2.2.2 demande de pouvoir arrêter une animation qui dure),
