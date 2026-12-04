@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04u";
+  var VERSION = "2026-12-04v";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -128,8 +128,8 @@
     "@keyframes tn-luit{from{opacity:.08}to{opacity:.6}}",
     "@keyframes tn-verre{from{opacity:.55}to{opacity:1}}",
     ".logo{position:relative}",
-    ".tn-bonnet{position:absolute;left:-6px;top:-9px;width:40px;height:auto;pointer-events:none;transform:rotate(-24deg);z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.28))}",
-    "@media (max-width:959.9px){.tn-bonnet{width:30px;left:-5px;top:-11px}}",
+    ".tn-bonnet{position:absolute;left:-17px;top:-15px;width:64px;height:auto;pointer-events:none;transform:rotate(-24deg);z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}",
+    "@media (max-width:959.9px){.tn-bonnet{width:48px;left:-13px;top:-14px}}",
 
     /* scène du lutin : conteneur, entrée, sortie */
     ".tn-lutin{position:fixed;left:10px;bottom:10px;z-index:150;width:250px;height:150px;pointer-events:none;will-change:transform}",
@@ -148,9 +148,14 @@
     ".tn-gauche .tn-sens{transform:scaleX(-1)}",
     /* dessin retourné vers la gauche : les inscriptions (TEMPO, NOËL EXPRESS, PÔLE NORD, les Z du sommeil) restent lisibles */
     ".tn-gauche .tn-sens :not(.tn-zzz) > text,.tn-gauche .tn-zzz{transform-box:fill-box;transform-origin:center;transform:scaleX(-1)}",
-    /* ballon de l'offre, noué à l'arrière du véhicule (dessiné hors de .tn-sens : jamais retourné) */
+    /* étoile de l'offre (ex-ballon), nouée à l'arrière du véhicule (dessiné hors de .tn-sens : jamais retourné) */
     ".tn-ballon{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}",
     ".tn-ballon-corps{pointer-events:visiblePainted;cursor:pointer}",
+    ".tn-etoile-halo,.tn-etoile-brille{pointer-events:none;transform-box:fill-box;transform-origin:center}",
+    ".tn-etoile-halo{animation:tn-etoile-luit 2.4s ease-in-out infinite alternate}",
+    "@keyframes tn-etoile-luit{from{opacity:.45;transform:scale(.9)}to{opacity:1;transform:scale(1.06)}}",
+    ".tn-etoile-brille{opacity:0;animation:tn-etoile-brille 1.9s ease-in-out infinite}.tn-etoile-brille.b2{animation-delay:.95s}",
+    "@keyframes tn-etoile-brille{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}",
     ".tn-ballon text{font-family:" + POLICE + ";font-weight:800;text-anchor:middle}",
 
     /* véhicule : roues, suspension, fumée, neige soulevée, phares */
@@ -1309,7 +1314,7 @@
     // la bulle s'écarte du ballon (position de repos prévue, il se balance encore à l'arrivée)
     if (B.ballon && !B.lache && B.base && B.D) {
       var A = ancreBallon(B), cx = B.base.l + A.x - B.dir * B.D * .26, cy = B.base.t + A.y - B.D * .96;
-      var bl = cx - 48 * B.bs - 6, br = cx + 48 * B.bs + 6, bt = cy - 58 * B.bs, bb = cy + 50 * B.bs;
+      var bl = cx - DEMI * B.bs - 6, br = cx + DEMI * B.bs + 6, bt = cy - 58 * B.bs, bb = cy + 50 * B.bs;
       if (zr.right + dx > bl && zr.left + dx < br && zr.bottom > bt && zr.top < bb) {
         var nd = cx > (zr.left + zr.right) / 2 ? bl - zr.right : br - zr.left;
         if (zr.left + nd >= 6 && zr.right + nd <= innerWidth - 6) dx = nd;
@@ -1370,29 +1375,41 @@
       B.etat = "route"; B.cible = c; B.v = (mobile ? 95 : 150) / LENTEUR;
     }
   }
-  /* ------------------------------------------------------------------ ballon de l'offre
-     Un ballon gonflé à l'hélium noué à l'arrière du véhicule, avec l'offre dedans. Petite simulation :
-     il tire vers le haut, l'air le freine (il traîne derrière quand le lutin file), une brise le pousse
-     doucement vers l'arrière, la ficelle a une longueur fixe ; au demi-tour il passe de l'autre côté.
-     Quand le cadeau est ouvert, le lutin le lâche et il s'envole. */
+  /* ------------------------------------------------------------------ étoile de l'offre (ex-ballon)
+     Une étoile de sapin dorée, avec l'offre dedans, flotte au bout d'une ficelle nouée à l'arrière du véhicule
+     (à la place du ballon du 04s : le code garde le nom « ballon » pour l'objet flottant). Petite simulation :
+     elle tire vers le haut, l'air la freine (elle traîne derrière quand le lutin file), une brise la pousse
+     doucement vers l'arrière, la ficelle a une longueur fixe ; au demi-tour elle passe de l'autre côté.
+     Quand le cadeau est ouvert, le lutin la lâche et elle s'envole. */
   var SLOGAN = "Tempo en fête\u00a0!";
+  var DEMI = 54;   // demi-largeur de l'étoile dans son dessin (pour les bords de l'écran et la bulle)
   // point d'attache (arrière du véhicule) dans le dessin de 250 × 150, véhicule tourné vers la droite
   var ANCRES = { voiture: [19, 106], utilitaire: [16, 92], campingcar: [14, 96], camion: [10, 82], bus: [9, 92],
     tracteur: [6, 98], quad: [26, 86], scooter: [25, 88], remorque: [9, 100], caravane: [11, 92], voiturette: [52, 96] };
   function ballonHTML(n) {
-    var g = "tn-ballon-g-" + n, a = "tn-ballon-arc-" + n;
+    var g = "tn-etoile-g-" + n, h = "tn-etoile-h-" + n, a = "tn-etoile-arc-" + n;
+    var brille = "M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6Z";
     return '<svg class="tn-ballon" aria-hidden="true" focusable="false">' +
-      '<defs><radialGradient id="' + g + '" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#F87171"/><stop offset=".5" stop-color="#DC2626"/><stop offset="1" stop-color="#991B1B"/></radialGradient>' +
-      '<path id="' + a + '" d="M-40 -20 A50 50 0 0 1 40 -20"/></defs>' +
+      '<defs><linearGradient id="' + g + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FEF3C7"/><stop offset=".35" stop-color="#FCD34D"/><stop offset=".75" stop-color="#F59E0B"/><stop offset="1" stop-color="#D97706"/></linearGradient>' +
+      '<radialGradient id="' + h + '"><stop offset="0" stop-color="#FEF9C3" stop-opacity=".95"/><stop offset=".45" stop-color="#FDE68A" stop-opacity=".5"/><stop offset="1" stop-color="#FDE68A" stop-opacity="0"/></radialGradient>' +
+      '<path id="' + a + '" d="M-44 41.5Q0 35.5 44 41.5"/></defs>' +
       '<path class="tn-ficelle" fill="none" stroke="#78350F" stroke-width="1.4" stroke-linecap="round"/>' +
       '<circle class="tn-noeud-ficelle" r="2" fill="#78350F"/>' +
       '<g class="tn-ballon-corps">' +
-      '<path d="M0 50 C-20 42 -48 20 -48 -8 C-48 -38 -26 -58 0 -58 C26 -58 48 -38 48 -8 C48 20 20 42 0 50 Z" fill="url(#' + g + ')" stroke="#7F1D1D" stroke-width="1.2"/>' +
-      '<path d="M-5 57 L0 49 L5 57 Z" fill="#B91C1C" stroke="#7F1D1D" stroke-width="1" stroke-linejoin="round"/>' +
-      '<ellipse cx="-27" cy="-32" rx="6" ry="13" transform="rotate(32 -27 -32)" fill="#fff" fill-opacity=".38"/>' +
-      '<text font-size="9.5" fill="#FEF3C7" letter-spacing=".2"><textPath href="#' + a + '" startOffset="50%">' + SLOGAN + '</textPath></text>' +
-      '<text y="14" font-size="36" fill="#FDE68A" stroke="#7F1D1D" stroke-width="1.2" paint-order="stroke">' + CONFIG.montant + '</text>' +
-      '<text y="30" font-size="10" fill="#fff" letter-spacing="1">OFFERTS</text>' +
+      '<circle class="tn-etoile-halo" cy="-4" r="68" fill="url(#' + h + ')"/>' +
+      // l'étoile : cinq branches, centre (0, -4), pointes à 54, creux à 31 ; une moitié de chaque branche éclairée, l'autre dans l'ombre
+      '<path d="M0 -58L18.2 -29.1L51.4 -20.7L29.5 5.6L31.7 39.7L0 27L-31.7 39.7L-29.5 5.6L-51.4 -20.7L-18.2 -29.1Z" fill="url(#' + g + ')" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M0 -4L-18.2 -29.1L0 -58ZM0 -4L18.2 -29.1L51.4 -20.7ZM0 -4L29.5 5.6L31.7 39.7ZM0 -4L0 27L-31.7 39.7ZM0 -4L-29.5 5.6L-51.4 -20.7Z" fill="#fff" fill-opacity=".3"/>' +
+      '<path d="M0 -4L0 -58L18.2 -29.1ZM0 -4L51.4 -20.7L29.5 5.6ZM0 -4L31.7 39.7L0 27ZM0 -4L-31.7 39.7L-29.5 5.6ZM0 -4L-51.4 -20.7L-18.2 -29.1Z" fill="#92400E" fill-opacity=".1"/>' +
+      '<text y="7" font-size="27" fill="#B91C1C" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke">' + CONFIG.montant + '</text>' +
+      '<text y="18.5" font-size="7.5" fill="#7C2D12" letter-spacing=".9">OFFERTS</text>' +
+      // ruban rouge en bas, avec le slogan ; petite perle dorée en dessous pour la ficelle
+      '<path d="M-45 33L-58 34L-52.5 40L-58 46L-45 45Z" fill="#991B1B"/><path d="M45 33L58 34L52.5 40L58 46L45 45Z" fill="#991B1B"/>' +
+      '<path d="M-47 31Q0 23.5 47 31V45Q0 37.5 -47 45Z" fill="#DC2626" stroke="#7F1D1D" stroke-width=".8"/>' +
+      '<text font-size="8.5" fill="#fff" letter-spacing=".2"><textPath href="#' + a + '" startOffset="50%">' + SLOGAN + '</textPath></text>' +
+      '<circle cy="48" r="3" fill="#F59E0B" stroke="#B45309" stroke-width=".8"/>' +
+      '<path class="tn-etoile-brille" transform="translate(-47 -44)" d="' + brille + '" fill="#fff"/>' +
+      '<path class="tn-etoile-brille b2" transform="translate(50 12) scale(.8)" d="' + brille + '" fill="#FEF3C7"/>' +
       '</g></svg>';
   }
   // point d'attache en pixels, dans le repère de .tn-lutin non déplacé (ajouter B.x, retirer B.y)
@@ -1410,7 +1427,7 @@
   }
   function dessinerBallon(B, A, now) {
     var g = B.ballon, bs = B.bs, lx = B.bx - B.x, ly = B.by + B.y;
-    var t = Math.atan2(B.bx - A.x, A.y - B.by) * .38, kx = lx - Math.sin(t) * 55 * bs, ky = ly + Math.cos(t) * 55 * bs;
+    var t = Math.atan2(B.bx - A.x, A.y - B.by) * .38, kx = lx - Math.sin(t) * 51 * bs, ky = ly + Math.cos(t) * 51 * bs;
     g.corps.setAttribute("transform", "translate(" + fx(lx) + " " + fx(ly) + ") rotate(" + fx(t * 180 / Math.PI) + ") scale(" + Math.round(bs * 1000) / 1000 + ")");
     var ax, ay, mx, my, dx, dy, l, mou;
     if (B.lache) { ax = kx + 6 * Math.sin(now / 300); ay = ky + 52 * bs; }
@@ -1427,7 +1444,7 @@
     if (!g || !dt) return;
     var A = ancreBallon(B);
     B.bs += (tailleBallon(B) - B.bs) * Math.min(1, dt * 2.5);
-    B.D = 107 * B.bs;   // du centre du ballon au point d'attache (nœud + ficelle)
+    B.D = 107 * B.bs;   // du centre de l'étoile au point d'attache (perle + ficelle)
     if (B.bx == null) {   // première image : au repos, légèrement en arrière
       B.bx = A.x - B.dir * B.D * .29; B.by = A.y - B.D * .96; B.bvx = 0; B.bvy = 0;
     }
@@ -1442,7 +1459,7 @@
     var nx = B.bx + B.bvx * dt, ny = B.by + B.bvy * dt;
     if (!B.lache) {
       // bords de l'écran, seulement à l'arrêt (en route, il peut traîner hors de l'écran derrière le véhicule)
-      var sx = B.base.l + nx, sy = B.base.t + ny, rx = 48 * B.bs, rh = 58 * B.bs;
+      var sx = B.base.l + nx, sy = B.base.t + ny, rx = DEMI * B.bs, rh = 58 * B.bs;
       if ((B.etat === "pause" || B.etat === "fini") && B.base.l + A.x > 0 && B.base.l + A.x < innerWidth) {
         if (sx - rx < 4) nx += (4 - (sx - rx)) * .5;
         if (sx + rx > innerWidth - 4) nx -= (sx + rx - innerWidth + 4) * .5;
@@ -1458,13 +1475,13 @@
     B.bx = nx; B.by = ny; B.lx = B.x; B.ly = B.y;
     dessinerBallon(B, A, now);
   }
-  // sans animation (réglage « calme ») : ballon immobile au-dessus de l'arrière
+  // sans animation (réglage « calme ») : étoile immobile au-dessus de l'arrière
   function ballonFixe(s, nom) {
     var g = s.querySelector(".tn-ballon"), F = { x: 0, y: 0, dir: 1, rot: 0, ancre: ANCRES[nom] || [12, 95], etat: "pose" };
     F.bs = tailleBallon(F); F.D = 130 * F.bs;   // ficelle un peu plus longue : il flotte au-dessus du cadeau
     var A = ancreBallon(F), r = s.getBoundingClientRect();
     // un peu en arrière… sauf s'il sortirait de l'écran (lutin posé contre le bord gauche) : il penche alors vers l'avant
-    var cx = Math.max(A.x - F.D * .29, 6 + 48 * F.bs - r.left), ecart = cx - A.x;
+    var cx = Math.max(A.x - F.D * .29, 6 + DEMI * F.bs - r.left), ecart = cx - A.x;
     F.bx = cx; F.by = A.y - Math.sqrt(Math.max(0, F.D * F.D - ecart * ecart));
     F.ballon = { svg: g, corps: g.querySelector(".tn-ballon-corps"), fil: g.querySelector(".tn-ficelle"), noeud: g.querySelector(".tn-noeud-ficelle") };
     dessinerBallon(F, A, 0);
@@ -1561,7 +1578,7 @@
       ouvrir();
     });
     s.querySelector(".tn-bulle").addEventListener("click", ouvrir);
-    gb.querySelector(".tn-ballon-corps").addEventListener("click", function () { suivre("noel_ballon_clic"); ouvrir(); });
+    gb.querySelector(".tn-ballon-corps").addEventListener("click", function () { suivre("noel_etoile_clic"); ouvrir(); });
     s.querySelector(".tn-fermer").addEventListener("click", function () {
       ecrire(CLE + "-plus-tard", "1", true);
       suivre("noel_lutin_ferme");
