@@ -7,20 +7,24 @@
      on le chatouille et fait un salto au triple clic ;
    - au clic sur le cadeau : confettis, carte « 5 € offerts » avec compte à rebours jusqu'au 25/12 ;
    - sur l'accueil : ticket avec compte à rebours et sceau « 5 € offerts » sur le simulateur.
-   Chargé par site.js pendant les fêtes. Préversion : le .htaccess ne sert ce fichier qu'à l'IP du
-   propriétaire, les autres visiteurs reçoivent noel-vide.js.
+   Chargé par site.js pendant les fêtes. Préversion : le .htaccess ne sert ce fichier qu'aux IP du
+   propriétaire, les autres visiteurs reçoivent noel-vide.js, qui le charge à son tour à partir de
+   CONFIG.ouverture (5/12/2026, 9 h, heure de Paris).
    Tout est en position fixe ou absolue : aucun décalage de mise en page (CLS). */
 (function () {
   "use strict";
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04v";
+  var VERSION = "2026-12-05a";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
     // Après cette date, il reste la neige et la guirlande jusqu'au 6 janvier, sans lutin ni offre.
     finOffre: Date.UTC(2026, 11, 25, 23, 0, 0),
+    // Ouverture à tout le monde : samedi 5 décembre 2026 à 9 h, heure de Paris (8 h UTC). Avant, seules les IP
+    // du propriétaire reçoivent ce fichier (.htaccess) ; à cette heure-là, noel-vide.js le charge pour tous.
+    ouverture: Date.UTC(2026, 11, 5, 8, 0, 0),
     montant: "5 €",
     apparitionLutin: 900,                 // délai avant l'arrivée du lutin (ms), hors rideau
     lenteur: 1.5,                         // allure du lutin et du rideau sur ordinateur : 1 = allure du 04/12 (04r), 1.5 = 1,5 fois plus lent
@@ -1796,7 +1800,7 @@
     if (force) {
       try { localStorage.removeItem(CLE); sessionStorage.removeItem(CLE + "-plus-tard"); sessionStorage.removeItem(CLE + "-rideau"); } catch (e) {}
       // confirmation visible pour le propriétaire : IP reconnue et version en ligne
-      var ok = el("div", "", "Préversion des fêtes\u00a0: connexion reconnue \u2713 · lutin version " + VERSION +
+      var ok = el("div", "", (Date.now() >= CONFIG.ouverture ? "Fêtes en ligne pour tout le monde \u2713" : "Préversion des fêtes\u00a0: connexion reconnue \u2713") + " · lutin version " + VERSION +
         (mouvementReduit ? "<br>Cet appareil demande de réduire les animations\u00a0: elles sont quand même jouées (bouton pause en bas à droite pour les couper)." : "") +
         (calme ? "<br>Animations coupées dans ce navigateur (bouton lecture en bas à droite pour les relancer)." : ""));
       ok.setAttribute("role", "status");
