@@ -15,7 +15,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-04n";
+  var VERSION = "2026-12-04o";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -320,13 +320,9 @@
     "html.tn-calme .tn-lutin,html.tn-calme .tn-lutin *,html.tn-calme .tn-carte,html.tn-calme .tn-rayons,html.tn-calme .tn-montant,html.tn-calme .tn-badge,html.tn-calme .tn-sceau,html.tn-calme .tn-tic,html.tn-calme .tn-ciel::after,html.tn-calme .tn-lueur-a,html.tn-calme .tn-verre{animation:none !important;transition:none !important}",
     /* rideau : la page de Noël tirée par le lutin, comme un curseur avant/après */
     ".tn-rideau{position:fixed;top:0;bottom:0;left:0;width:4px;margin-left:-2px;z-index:149;pointer-events:none;background:linear-gradient(180deg,#FFF7D1,#F5B942 40%,#FDE68A);box-shadow:0 0 18px 5px rgba(245,185,66,.75),10px 0 26px rgba(15,23,42,.35)}",
-    ".tn-rideau span{position:absolute;top:calc(50% - 130px);padding:6px 12px;border-radius:999px;font:800 14px/1 " + POLICE + ";letter-spacing:.04em;white-space:nowrap;box-shadow:0 6px 18px rgba(15,23,42,.3)}",
-    ".tn-rideau .g{right:12px;background:linear-gradient(90deg,#B91C1C,#DC2626);color:#fff;border:2px solid #F5B942}",
-    ".tn-rideau .d{left:12px;background:#E2E8F0;color:#334155;border:2px solid #fff}",
-    "@media (max-width:768px){.tn-rideau span{top:calc(50% - 100px);font-size:12px;padding:5px 10px}}",
-    /* l'ancienne page, à droite de la ligne : en noir et blanc, un peu assombrie (la page de Noël reste en couleur) */
-    ".tn-avant{position:fixed;inset:0;z-index:139;pointer-events:none;background:rgba(15,23,42,.10);-webkit-backdrop-filter:grayscale(1) brightness(.9);backdrop-filter:grayscale(1) brightness(.9)}",
-    ".tn-avant.sans-filtre{background:rgba(100,116,139,.38)}",
+    /* l'ancienne page, à droite de la ligne : juste un peu ternie (couleurs gardées), la page de Noël reste éclatante */
+    ".tn-avant{position:fixed;inset:0;z-index:139;pointer-events:none;background:rgba(15,23,42,.04);-webkit-backdrop-filter:saturate(.55) brightness(.94);backdrop-filter:saturate(.55) brightness(.94)}",
+    ".tn-avant.sans-filtre{background:rgba(100,116,139,.18)}",
     ".tn-corde{position:fixed;left:0;top:0;width:100px;height:3px;z-index:149;pointer-events:none;background:#92400E;border-radius:2px;transform-origin:0 50%}",
 
     "@media (prefers-reduced-motion:reduce){.tn-lutin,.tn-lutin *,.tn-carte,.tn-rayons,.tn-montant,.tn-badge,.tn-sceau,.tn-tic,.tn-ciel::after{animation:none !important;transition:none !important}.tn-lutin{transform:none}}"
@@ -689,9 +685,9 @@
   var R = null;
   function preparerRideau() {
     var calques = [].slice.call(document.querySelectorAll(".tn-fond, .tn-ciel, .tn-cap, .tn-guirlande, .tn-bonnet, .tn-promo, .tn-sceau, .tn-neige, .tn-bandeau, .tn-tas")).concat(noeuds);
-    var ligne = el("div", "tn-rideau", '<span class="g">Noël \u2728</span><span class="d">Avant</span>'), corde = el("div", "tn-corde");
+    var ligne = el("div", "tn-rideau"), corde = el("div", "tn-corde");
     var avant = el("div", "tn-avant");
-    var filtre = window.CSS && CSS.supports && (CSS.supports("backdrop-filter", "grayscale(1)") || CSS.supports("-webkit-backdrop-filter", "grayscale(1)"));
+    var filtre = window.CSS && CSS.supports && (CSS.supports("backdrop-filter", "saturate(.5)") || CSS.supports("-webkit-backdrop-filter", "saturate(.5)"));
     if (!filtre) avant.classList.add("sans-filtre");
     [ligne, corde, avant].forEach(function (e) { e.setAttribute("aria-hidden", "true"); document.body.appendChild(e); });
     R = { fini: false, calques: calques, ligne: ligne, corde: corde, avant: avant };

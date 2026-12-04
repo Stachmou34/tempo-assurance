@@ -642,6 +642,11 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **04/12/2026 (rideau : simplement terni)** : retour du propriétaire, pas de noir et blanc ni d'étiquettes.
+  L'ancienne page, à droite de la ligne, garde ses couleurs et est juste un peu ternie
+  (`saturate(.55) brightness(.94)` ; voile gris léger si `backdrop-filter` n'existe pas) ; étiquettes « Noël » /
+  « Avant » retirées. Version `2026-12-04o`.
+
 - **04/12/2026 (rideau plus visible)** : crainte du propriétaire que l'effet passe inaperçu sur ordinateur. Le
   lutin tire désormais la page **au milieu de l'écran** (à mi-hauteur, sans ombre ni neige soulevée), puis redescend
   faire sa tournée en bas. Astuce pour distinguer les deux plans : pendant le passage, l'ancienne page (à droite de
