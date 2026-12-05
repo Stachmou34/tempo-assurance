@@ -41,6 +41,12 @@
 	.sim-price .big{font-size:2.3rem;font-weight:800;color:var(--navy);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 	.sim-price .per{color:var(--grey);font-size:.95rem}
 	.sim-price .per b{color:var(--navy);font-variant-numeric:tabular-nums}
+	/* Prix des fêtes 2026 : ancien prix barré au-dessus du prix à 5 € de moins (classe promo-fetes posée dans le <head>) */
+	.sim-avant,.sim-sr,.sim-fetes{display:none}
+	html.promo-fetes .sim-fetes{display:inline;font-weight:700;color:#B91C1C}
+	html.promo-fetes .sim-avant{display:block;flex-basis:100%;margin:0 0 -10px;color:var(--grey);font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums;text-decoration-thickness:1.5px}
+	html.promo-fetes .sim-sr{display:inline}
+	html.promo-fetes .sim-price .big{color:#B91C1C}
 	.hero .sim .btn{display:block;width:100%;text-align:center;margin-top:14px;background:var(--navy);color:#fff;font-size:1rem;box-shadow:0 8px 22px rgba(15,23,42,.28)}
 	.hero .sim .btn:hover{background:var(--blue)}
 	.sim-note{color:var(--grey);font-size:.76rem;margin:10px 0 0;text-align:center}
@@ -202,9 +208,9 @@
 						<p class="sim-label"><span id="sim-title">Votre tarif en direct</span></p>
 						<select id="sim-veh" class="sim-veh" aria-label="Choisir le type de vehicule"><option value="VL-VL" selected>Voiture</option><option value="VL-VU">Utilitaire / fourgon</option><option value="CC-Cap">Camping-car</option><option value="CAM-CAM3">Camion / poids lourd</option><option value="REM-REM2">Remorque</option><option value="REM-REM3">Caravane</option><option value="VSP-VSP">Voiturette sans permis</option><option value="QM-QM">Quad</option><option value="TCP-TCP">Bus / autocar</option><option value="TRA-TRA">Tracteur agricole</option></select>
 						<div class="sim-seg" role="group" aria-labelledby="sim-title"></div>
-						<p class="sim-price" aria-live="polite"><span class="big"><span id="sim-total">107,82</span>&nbsp;&euro;</span><span class="per">pour <span id="sim-jours">15 jours</span><br>soit <b id="sim-jour">7,19&nbsp;&euro;</b>/jour</span></p>
+						<p class="sim-price" aria-live="polite"><s class="sim-avant"><span class="px-sr">Prix habituel&nbsp;: </span><span id="sim-avant">107,82</span>&nbsp;&euro;</s><span class="big"><span class="px-sr sim-sr">prix des fêtes&nbsp;: </span><span id="sim-total">107,82</span>&nbsp;&euro;</span><span class="per">pour <span id="sim-jours">15 jours</span><br>soit <b id="sim-jour">7,19&nbsp;&euro;</b>/jour</span></p>
 						<button type="button" class="btn cta-btn-modal" id="sim-cta" data-prefill="categorie_vehi=VL-VL&amp;duree=15">Obtenir mon tarif exact</button>
-						<p class="sim-note">Tarif indicatif RC + défense-recours, base 23&nbsp;ans et plus. Prix exact au devis, sans inscription.</p>
+						<p class="sim-note">Tarif indicatif RC + défense-recours, base 23&nbsp;ans et plus. Prix exact au devis, sans inscription.<span class="sim-fetes"> Les 5&nbsp;€ des fêtes sont déduits au paiement.</span></p>
 					</div>
 				</div>
 			</section>
@@ -224,7 +230,10 @@
 				};
 				var seg=document.querySelector('#simulateur .sim-seg'),sel=document.getElementById('sim-veh');
 				var tot=document.getElementById('sim-total'),jrs=document.getElementById('sim-jours'),
-				    jour=document.getElementById('sim-jour'),cta=document.getElementById('sim-cta');
+				    jour=document.getElementById('sim-jour'),cta=document.getElementById('sim-cta'),
+				    avant=document.getElementById('sim-avant');
+				/* offre des fêtes : 5 € déduits du contrat, le prix par jour est recalculé sur le contrat */
+				var remise=document.documentElement.classList.contains('promo-fetes')?5:0;
 				if(!seg||!sel)return;
 				var cur='VL-VL',dur=15;
 				function fmt(n){return n.toFixed(2).replace('.',',');}
@@ -233,6 +242,8 @@
 					seg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
 					dur=Number(b.getAttribute('data-duree'));
 					var p=V[cur][dur];
+					if(avant)avant.textContent=fmt(p);
+					p-=remise;
 					tot.textContent=fmt(p);
 					jrs.textContent=dur+' jour'+(dur>1?'s':'');
 					jour.innerHTML=fmt(p/dur)+'&nbsp;&euro;';

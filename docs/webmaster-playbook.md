@@ -653,6 +653,9 @@ investir pour le SEO.
   Prolonger l'offre : changer `Date.UTC(2026,11,25,23,0,0)` dans les 33 pages et `CONFIG.finOffre` de `noel.js`.
   Nettoyage en janvier : retirer les blocs « Prix des fêtes 2026 » du `<head>` et remplacer chaque `.px` par son `.px-a`.
   Script de génération (hors dépôt) : liste fermée des prix de contrat, pour ne jamais toucher une taxe ou une amende.
+  Puis le simulateur de l'accueil : pendant l'offre, ancien prix barré au-dessus, prix à 5 € de moins en rouge, prix
+  par jour recalculé sur le contrat, et la mention « Les 5 € des fêtes sont déduits au paiement » sous le bouton
+  (le devis JL Assure affiche le prix plein, la remise tombe au paiement). Même classe `promo-fetes`.
 
 - **04/12/2026 (bandeau cookies, Consent Mode v2, conversion Google Ads)** : à la demande du propriétaire, avec le
   lancement de la campagne Google Ads des fêtes (compte « MCJ COURTAGE »). Sur les 71 pages mesurées, le bloc
