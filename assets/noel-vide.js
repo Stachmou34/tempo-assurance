@@ -1,9 +1,9 @@
 /* Animation des fêtes en préversion : ce visiteur n'est pas sur une IP du propriétaire (voir .htaccess).
-   Version 2026-12-05a (sert aussi à vérifier depuis l'extérieur que le site est bien déployé).
+   Version 2026-12-05b (sert aussi à vérifier depuis l'extérieur que le site est bien déployé).
    Ouverture à tout le monde le samedi 5 décembre 2026 à 9 h, heure de Paris (8 h UTC) : à partir de là,
    on charge la vraie animation ; le .htaccess la laisse passer quand l'adresse contient « ouvert ». */
 (function () {
-  window.tempoNoelVide = "2026-12-05a";
+  window.tempoNoelVide = "2026-12-05b";
   if (Date.now() >= Date.UTC(2026, 11, 5, 8, 0, 0)) {
     var s = document.createElement("script");
     s.src = "/assets/noel.js?v=1&ouvert";
