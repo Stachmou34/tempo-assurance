@@ -642,6 +642,18 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **05/12/2026 (prix barrés des fêtes)** : à la demande du propriétaire, sur les 33 pages qui affichent des prix en dur
+  (hors veille d'actualité et hors simulateur de l'accueil, qui calcule ses prix), chaque prix de contrat des grilles
+  (voiture, utilitaire, assistance, plus de 30 CV, poids lourd, tracteur, camping-car, caravane, remorque, voiturette)
+  est doublé : ancien prix barré + nouveau prix à 5 € de moins (248 prix). Les prix par jour sont recalculés sur le
+  contrat, sans retirer 5 € au jour : (prix − 5) / jours (ex. 90 jours : 4,47 € → 4,42 €/jour). Les deux prix sont dans
+  le HTML (`.px` > `s.px-a` + `.px-n`, avec « prix des fêtes : » pour les lecteurs d'écran) ; un script en ligne du
+  `<head>` pose la classe `promo-fetes` sur `<html>` du 05/12 9 h au 25/12 23 h 59 (Paris) : avant et après, seul
+  l'ancien prix s'affiche, non barré. Aucun décalage (CLS 0). Dans les tableaux, ancien prix au-dessus, nouveau dessous.
+  Prolonger l'offre : changer `Date.UTC(2026,11,25,23,0,0)` dans les 33 pages et `CONFIG.finOffre` de `noel.js`.
+  Nettoyage en janvier : retirer les blocs « Prix des fêtes 2026 » du `<head>` et remplacer chaque `.px` par son `.px-a`.
+  Script de génération (hors dépôt) : liste fermée des prix de contrat, pour ne jamais toucher une taxe ou une amende.
+
 - **04/12/2026 (bandeau cookies, Consent Mode v2, conversion Google Ads)** : à la demande du propriétaire, avec le
   lancement de la campagne Google Ads des fêtes (compte « MCJ COURTAGE »). Sur les 71 pages mesurées, le bloc
   d'analytics du `<head>` lit le choix du visiteur (`localStorage` « tempo-cookies », gardé 6 mois) et pose
