@@ -656,6 +656,11 @@ investir pour le SEO.
   Puis le simulateur de l'accueil : pendant l'offre, ancien prix barré au-dessus, prix à 5 € de moins en rouge, prix
   par jour recalculé sur le contrat, et la mention « Les 5 € des fêtes sont déduits au paiement » sous le bouton
   (le devis JL Assure affiche le prix plein, la remise tombe au paiement). Même classe `promo-fetes`.
+  Puis, sur l'accueil seulement : les prix des fêtes (simulateur, tableau) apparaissent au passage du rideau. Le
+  `<head>` de `index.html` pose `promo-rideau` s'il prévoit le rideau (pas de « animations coupées » ni de « plus
+  tard »), avec la place des nouveaux prix réservée (aucun décalage) ; `noel.js` passe en `promo-passage`, pose
+  `promo-on` + un petit saut doré sur chaque prix quand la ligne dorée traverse son milieu, puis `promo-fetes` à la fin.
+  Filet : sans rideau au bout de 5 s (noel.js non chargé), `promo-fetes` est posée quand même. Version `2026-12-05b`.
 
 - **04/12/2026 (bandeau cookies, Consent Mode v2, conversion Google Ads)** : à la demande du propriétaire, avec le
   lancement de la campagne Google Ads des fêtes (compte « MCJ COURTAGE »). Sur les 71 pages mesurées, le bloc

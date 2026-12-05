@@ -16,7 +16,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-05a";
+  var VERSION = "2026-12-05b";
   var CONFIG = {
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
@@ -715,7 +715,15 @@
     var filtre = window.CSS && CSS.supports && (CSS.supports("backdrop-filter", "saturate(.5)") || CSS.supports("-webkit-backdrop-filter", "saturate(.5)"));
     if (!filtre) avant.classList.add("sans-filtre");
     [ligne, corde, avant].forEach(function (e) { e.setAttribute("aria-hidden", "true"); document.body.appendChild(e); });
-    R = { fini: false, calques: calques, ligne: ligne, corde: corde, avant: avant };
+    R = { fini: false, calques: calques, ligne: ligne, corde: corde, avant: avant, prix: [] };
+    // accueil : les prix des fêtes (simulateur, tableau) apparaissent quand la ligne dorée les traverse.
+    // Le <head> de la page pose promo-rideau s'il prévoit le rideau ; sinon les prix des fêtes sont déjà affichés.
+    var racine = document.documentElement;
+    if (racine.classList.contains("promo-rideau")) {
+      racine.classList.remove("promo-rideau");
+      racine.classList.add("promo-passage");
+      R.prix = [].slice.call(document.querySelectorAll("#simulateur, .px"));
+    }
     ecrire(CLE + "-rideau", "1", true);   // vu pour cette visite dès qu'il commence (l'accueil le rejoue quand même)
     avancerRideau(-20);
   }
@@ -725,12 +733,29 @@
     R.calques.forEach(function (c) { c.style.clipPath = "inset(0 " + reste(c.getBoundingClientRect()) + "px 0 0)"; });
     peaux.forEach(function (b) { b.style.setProperty("--tn-d", reste(b.getBoundingClientRect()) + "px"); });
     R.ligne.style.transform = "translateX(" + fx(X) + "px)";
+    if (R.prix.length) R.prix = R.prix.filter(function (e) {
+      var r = e.getBoundingClientRect();
+      if (X < r.left + r.width / 2) return true;
+      revelerPrix(e);
+      return false;
+    });
     R.avant.style.clipPath = "inset(0 0 0 " + fx(Math.max(0, X)) + "px)";
     if (ax != null) R.corde.style.transform = "translate(" + fx(X) + "px," + fx(ay) + "px) scaleX(" + fx(Math.max(0, ax - X) / 100) + ")";
+  }
+  function revelerPrix(e) {
+    e.classList.add("promo-on", "promo-pop");
+    setTimeout(function () { e.classList.remove("promo-pop"); }, 800);
+    if (e.id === "simulateur") document.dispatchEvent(new Event("tn-promo"));
   }
   function finirRideau() {
     if (!R || R.fini) return;
     R.fini = true;
+    if (document.documentElement.classList.contains("promo-passage")) {   // prix pas encore traversés : on les montre
+      R.prix.forEach(revelerPrix); R.prix = [];
+      document.documentElement.classList.remove("promo-passage");
+      document.documentElement.classList.add("promo-fetes");
+      document.dispatchEvent(new Event("tn-promo"));
+    }
     R.calques.forEach(function (c) { c.style.clipPath = ""; });
     peaux.forEach(function (b) { b.style.removeProperty("--tn-d"); });
     R.ligne.remove(); R.corde.remove(); R.avant.remove();

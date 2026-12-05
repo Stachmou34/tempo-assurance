@@ -47,6 +47,21 @@
 	html.promo-fetes .sim-avant{display:block;flex-basis:100%;margin:0 0 -10px;color:var(--grey);font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums;text-decoration-thickness:1.5px}
 	html.promo-fetes .sim-sr{display:inline}
 	html.promo-fetes .sim-price .big{color:#B91C1C}
+	/* accueil : avant le passage du rideau, la place des prix des fêtes est réservée (aucun décalage), puis
+	   assets/noel.js pose promo-on sur le simulateur et sur chaque prix quand la ligne dorée les traverse */
+	html.promo-rideau .sim-avant,html.promo-passage .sim-avant{display:block;visibility:hidden;flex-basis:100%;margin:0 0 -10px;font-size:1.05rem;font-weight:600}
+	html.promo-rideau .sim-fetes,html.promo-passage .sim-fetes{display:inline;visibility:hidden;font-weight:700}
+	#simulateur.promo-on .sim-avant{visibility:visible;color:var(--grey);font-variant-numeric:tabular-nums;text-decoration-thickness:1.5px}
+	#simulateur.promo-on .sim-sr{display:inline}
+	#simulateur.promo-on .sim-fetes{visibility:visible;color:#B91C1C}
+	#simulateur.promo-on .sim-price .big{color:#B91C1C}
+	html.promo-rideau td .px,html.promo-passage td .px{display:inline-flex;flex-direction:column;align-items:center;line-height:1.2;vertical-align:middle}
+	html.promo-rideau td .px-a,html.promo-passage td .px-a{text-decoration:none}
+	html.promo-rideau td .px-n,html.promo-passage td .px-n{display:inline;visibility:hidden;font-weight:800}
+	.px.promo-on .px-n{display:inline-block;visibility:visible;font-weight:800;color:#B91C1C}
+	.px.promo-on .px-a{opacity:.62;text-decoration:line-through;text-decoration-thickness:1.5px;font-size:.85em}
+	.promo-pop .px-n,#simulateur.promo-pop .sim-price .big{animation:prix-pop .7s cubic-bezier(.3,1.6,.5,1)}
+	@keyframes prix-pop{0%{transform:scale(.6);opacity:0;text-shadow:0 0 0 rgba(245,185,66,0)}55%{transform:scale(1.18);opacity:1;text-shadow:0 0 14px rgba(245,185,66,.9)}100%{transform:scale(1);text-shadow:0 0 0 rgba(245,185,66,0)}}
 	.hero .sim .btn{display:block;width:100%;text-align:center;margin-top:14px;background:var(--navy);color:#fff;font-size:1rem;box-shadow:0 8px 22px rgba(15,23,42,.28)}
 	.hero .sim .btn:hover{background:var(--blue)}
 	.sim-note{color:var(--grey);font-size:.76rem;margin:10px 0 0;text-align:center}
@@ -128,7 +143,7 @@
 <!-- Prix des fêtes 2026 : ancien prix barré et nouveau prix (5 € déduits) jusqu'au 25/12 inclus.
      La classe promo-fetes n'est posée que pendant l'offre ; ensuite l'affichage normal revient seul. -->
 <style>.px-n{display:none}html:not(.promo-fetes) .px-a{text-decoration:none}html.promo-fetes .px-n{display:inline;font-weight:800;color:#B91C1C}html.promo-fetes .px-a{opacity:.62;font-weight:inherit;text-decoration:line-through;text-decoration-thickness:1.5px}html.promo-fetes td .px,html.promo-fetes th .px{display:inline-flex;flex-direction:column;align-items:center;line-height:1.2;vertical-align:middle}html.promo-fetes td .px-a,html.promo-fetes th .px-a{font-size:.85em}.px-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
-<script>(function(){var t=Date.now();if(t>=Date.UTC(2026,11,5,8,0,0)&&t<Date.UTC(2026,11,25,23,0,0))document.documentElement.classList.add('promo-fetes');})();</script>
+<script>(function(){var t=Date.now(),r=document.documentElement;if(t<Date.UTC(2026,11,5,8,0,0)||t>=Date.UTC(2026,11,25,23,0,0))return;function l(k,s){try{return(s?sessionStorage:localStorage).getItem(k);}catch(e){return null;}}/* accueil : si le lutin va tirer le rideau, les prix des fêtes apparaissent à son passage (assets/noel.js) */if(l('tempo-noel-calme')==='1'||l('tempo-noel-2026-plus-tard',1)){r.classList.add('promo-fetes');return;}r.classList.add('promo-rideau');setTimeout(function(){if(!r.classList.contains('promo-rideau'))return;r.classList.remove('promo-rideau');r.classList.add('promo-fetes');document.dispatchEvent(new Event('tn-promo'));},5000);})();</script>
 </head>
 <body>
 	<a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -233,7 +248,10 @@
 				    jour=document.getElementById('sim-jour'),cta=document.getElementById('sim-cta'),
 				    avant=document.getElementById('sim-avant');
 				/* offre des fêtes : 5 € déduits du contrat, le prix par jour est recalculé sur le contrat */
-				var remise=document.documentElement.classList.contains('promo-fetes')?5:0;
+				var simEl=document.getElementById('simulateur');
+				function remise(){return document.documentElement.classList.contains('promo-fetes')||simEl.classList.contains('promo-on')?5:0;}
+				/* le rideau des fêtes (assets/noel.js) révèle le prix des fêtes à son passage : on recalcule */
+				document.addEventListener('tn-promo',function(){var b=seg&&seg.querySelector('[aria-pressed="true"]');if(b)pick(b);});
 				if(!seg||!sel)return;
 				var cur='VL-VL',dur=15;
 				function fmt(n){return n.toFixed(2).replace('.',',');}
@@ -243,7 +261,7 @@
 					dur=Number(b.getAttribute('data-duree'));
 					var p=V[cur][dur];
 					if(avant)avant.textContent=fmt(p);
-					p-=remise;
+					p-=remise();
 					tot.textContent=fmt(p);
 					jrs.textContent=dur+' jour'+(dur>1?'s':'');
 					jour.innerHTML=fmt(p/dur)+'&nbsp;&euro;';
