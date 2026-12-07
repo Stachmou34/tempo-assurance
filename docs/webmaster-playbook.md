@@ -642,6 +642,20 @@ investir pour le SEO.
 
 ## 10. Journal des décisions
 
+- **07/12/2026 (rupture de mesure GA4 du 05/12, bandeau cookies)** : depuis la pose du bandeau Consent Mode v2 le
+  04/12 au soir, **GA4 ne compte plus les visiteurs qui refusent ou ignorent le bandeau**. Les sessions GA4 tombent à
+  148 le samedi 05/12 (223 le samedi 28/11) et 90 le dimanche 06/12 (192 le 29/11), soit **−43 % sur le week-end**,
+  alors que les **clics Search Console du 05/12 sont stables** (92 contre 97 le 28/11) et que Clarity, qui compte
+  aussi les visiteurs sans cookie, ne baisse que d'environ 26 % (sessions humaines sur 24 h). Le ratio sessions
+  « Organic Search » GA4 / clics Search Console passe d'environ 1,2 (27/11 → 04/12) à 0,85 le 05/12. Le 06/12, 23
+  sessions « Unassigned » sans page d'entrée apparaissent (1 d'habitude) : des signaux sans identifiant, à ne pas
+  lire comme un nouveau canal. **Conséquences** : (1) toute comparaison GA4 qui enjambe le 05/12 est faussée, comme
+  celle du 03/10 (§2 ter) ; comparer à partir du 12/12 sur la même base, ou rapporter les chiffres à Search Console ;
+  (2) la référence de trafic devient **Search Console** (clics) et Clarity, pas GA4 ; (3) `ouverture_tarificateur`
+  et la conversion Google Ads ne voient plus que les visiteurs qui ont accepté. Ce n'est pas une perte de trafic.
+  Hypothèse à vérifier en fin de semaine, quand Search Console aura le 06/12 : une partie de la baisse est réelle
+  (fin du pic du 04/12, ChatGPT en repli depuis le 02/12 : 10 à 22 sessions par jour contre 25 à 64 la semaine d'avant).
+
 - **05/12/2026 (prix barrés des fêtes)** : à la demande du propriétaire, sur les 33 pages qui affichent des prix en dur
   (hors veille d'actualité et hors simulateur de l'accueil, qui calcule ses prix), chaque prix de contrat des grilles
   (voiture, utilitaire, assistance, plus de 30 CV, poids lourd, tracteur, camping-car, caravane, remorque, voiturette)
