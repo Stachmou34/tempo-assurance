@@ -10,14 +10,19 @@
    Chargé par site.js pendant les fêtes. Préversion : le .htaccess ne sert ce fichier qu'aux IP du
    propriétaire, les autres visiteurs reçoivent noel-vide.js, qui le charge à son tour à partir de
    CONFIG.ouverture (5/12/2026, 9 h, heure de Paris).
-   Tout est en position fixe ou absolue : aucun décalage de mise en page (CLS). */
+   Tout est en position fixe ou absolue : aucun décalage de mise en page (CLS).
+   Depuis le 09/12/2026 (choix du propriétaire), CONFIG.offre vaut false : plus d'offre, plus de lutin ni de
+   véhicules, plus de rideau. Il reste la décoration : neige, guirlande, bonnet, ciel étoilé, nœuds et boutons
+   rouge et or jusqu'au 25/12, puis neige, guirlande et bonnet jusqu'au 6 janvier. */
 (function () {
   "use strict";
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-05b";
+  var VERSION = "2026-12-09a";
   var CONFIG = {
+    // false (09/12/2026) : décoration seule. true remettrait le lutin, les véhicules, le rideau et l'offre de 5 €.
+    offre: false,
     fin: new Date(2027, 0, 7),            // plus rien à partir du 7 janvier 2027
     // Fin de l'offre : 25 décembre 2026 inclus, heure de Paris (26/12 à 00 h = 25/12 à 23 h UTC).
     // Après cette date, il reste la neige et la guirlande jusqu'au 6 janvier, sans lutin ni offre.
@@ -1812,16 +1817,25 @@
   /* ------------------------------------------------------------------ démarrage */
   function demarrer() {
     decor();
-    var finie = Date.now() >= CONFIG.finOffre;
-    if (!finie) { bandeauMobile(); habiller(); }   // avant la neige, qui pose ses tas dans les boutons
+    var avantNoel = Date.now() < CONFIG.finOffre, offre = CONFIG.offre && avantNoel;
+    if (offre) bandeauMobile();
+    if (avantNoel) habiller();   // avant la neige, qui pose ses tas dans les boutons
     boutonPause();
     neige();
-    if (finie) return;   // après Noël : la neige seule
-    promoAccueil();
-    vivant();
     // ?lutin dans l'adresse : le lutin revient même si le cadeau a déjà été ouvert ;
     // ?lutin=bus (camion, tracteur...) : il arrive dans ce véhicule. Pratique pour tester.
+    // Sans offre, ?lutin affiche seulement la version en ligne (vérification du déploiement).
     var force = /[?&]lutin(=([a-z]+))?(&|$)/.exec(location.search);
+    if (force && !offre) {
+      var info = el("div", "", "Décoration de Noël seule (sans lutin ni offre) · version " + VERSION);
+      info.setAttribute("role", "status");
+      info.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#14532D;color:#fff;font:600 14px/1.3 system-ui,sans-serif;padding:10px 16px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center;width:max-content;max-width:calc(100vw - 24px)";
+      document.body.appendChild(info);
+      setTimeout(function () { info.remove(); }, 7000);
+    }
+    if (!offre) return;   // décoration seule (choix du 09/12), et après Noël
+    promoAccueil();
+    vivant();
     if (force) {
       try { localStorage.removeItem(CLE); sessionStorage.removeItem(CLE + "-plus-tard"); sessionStorage.removeItem(CLE + "-rideau"); } catch (e) {}
       // confirmation visible pour le propriétaire : IP reconnue et version en ligne
@@ -1852,7 +1866,7 @@
   // Retour sur l'accueil avec le bouton « Retour » : le navigateur réaffiche la page telle qu'on l'avait quittée
   // (déjà habillée, sans relancer les scripts). On recache Noël et le lutin repasse en tirant la page.
   window.addEventListener("pageshow", function (e) {
-    if (!e.persisted || reduit || Date.now() >= CONFIG.finOffre) return;
+    if (!e.persisted || reduit || !CONFIG.offre || Date.now() >= CONFIG.finOffre) return;
     if (!/^\/(index\.html)?$/.test(location.pathname) || lire(CLE + "-plus-tard", true)) return;
     if (voile && !voile.hidden) { voile.classList.remove("tn-vu"); voile.hidden = true; }
     if (scene) { var s = scene; scene = null; s.remove(); }

@@ -656,6 +656,18 @@ investir pour le SEO.
   Hypothèse à vérifier en fin de semaine, quand Search Console aura le 06/12 : une partie de la baisse est réelle
   (fin du pic du 04/12, ChatGPT en repli depuis le 02/12 : 10 à 22 sessions par jour contre 25 à 64 la semaine d'avant).
 
+- **09/12/2026 (fin de l'offre, décoration seule)** : à la demande du propriétaire (« enlever la promotion, les
+  voitures, juste garder la décoration de Noël, plus de baisses de prix »). Prix barrés retirés des 32 pages (236 prix
+  remis à l'identique, blocs « Prix des fêtes 2026 » du `<head>` supprimés) ; `index.html` remis tel qu'avant l'offre
+  (simulateur au prix plein, tableau sans prix barrés, plus de `promo-rideau`). `noel.js` : `CONFIG.offre = false`,
+  donc plus de lutin, de véhicules, de rideau, d'étoile « 5 € », de badge, de bandeau rouge ni de ticket sur l'accueil.
+  Il reste neige, guirlande, bonnet sur le logo, ciel étoilé, nœuds sur les cartes et boutons rouge et or jusqu'au
+  25/12, puis neige, guirlande et bonnet jusqu'au 6 janvier, avec le bouton pause. `?lutin` affiche « Décoration de
+  Noël seule » et la version `2026-12-09a`. Le code du lutin reste dans le fichier : `offre: true` le remettrait.
+  À faire côté Google Ads : retirer de l'annonce les titres « Fêtes : 5 € offerts » et « 5 € déduits jusqu'au 25/12 »
+  et la promotion (sinon l'annonce promet une remise que le site n'affiche plus). L'e-mail des fêtes (5 €) n'est plus
+  à envoyer.
+
 - **05/12/2026 (prix barrés des fêtes)** : à la demande du propriétaire, sur les 33 pages qui affichent des prix en dur
   (hors veille d'actualité et hors simulateur de l'accueil, qui calcule ses prix), chaque prix de contrat des grilles
   (voiture, utilitaire, assistance, plus de 30 CV, poids lourd, tracteur, camping-car, caravane, remorque, voiturette)
