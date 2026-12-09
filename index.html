@@ -41,27 +41,6 @@
 	.sim-price .big{font-size:2.3rem;font-weight:800;color:var(--navy);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 	.sim-price .per{color:var(--grey);font-size:.95rem}
 	.sim-price .per b{color:var(--navy);font-variant-numeric:tabular-nums}
-	/* Prix des fêtes 2026 : ancien prix barré au-dessus du prix à 5 € de moins (classe promo-fetes posée dans le <head>) */
-	.sim-avant,.sim-sr,.sim-fetes{display:none}
-	html.promo-fetes .sim-fetes{display:inline;font-weight:700;color:#B91C1C}
-	html.promo-fetes .sim-avant{display:block;flex-basis:100%;margin:0 0 -10px;color:var(--grey);font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums;text-decoration-thickness:1.5px}
-	html.promo-fetes .sim-sr{display:inline}
-	html.promo-fetes .sim-price .big{color:#B91C1C}
-	/* accueil : avant le passage du rideau, la place des prix des fêtes est réservée (aucun décalage), puis
-	   assets/noel.js pose promo-on sur le simulateur et sur chaque prix quand la ligne dorée les traverse */
-	html.promo-rideau .sim-avant,html.promo-passage .sim-avant{display:block;visibility:hidden;flex-basis:100%;margin:0 0 -10px;font-size:1.05rem;font-weight:600}
-	html.promo-rideau .sim-fetes,html.promo-passage .sim-fetes{display:inline;visibility:hidden;font-weight:700}
-	#simulateur.promo-on .sim-avant{visibility:visible;color:var(--grey);font-variant-numeric:tabular-nums;text-decoration-thickness:1.5px}
-	#simulateur.promo-on .sim-sr{display:inline}
-	#simulateur.promo-on .sim-fetes{visibility:visible;color:#B91C1C}
-	#simulateur.promo-on .sim-price .big{color:#B91C1C}
-	html.promo-rideau td .px,html.promo-passage td .px{display:inline-flex;flex-direction:column;align-items:center;line-height:1.2;vertical-align:middle}
-	html.promo-rideau td .px-a,html.promo-passage td .px-a{text-decoration:none}
-	html.promo-rideau td .px-n,html.promo-passage td .px-n{display:inline;visibility:hidden;font-weight:800}
-	.px.promo-on .px-n{display:inline-block;visibility:visible;font-weight:800;color:#B91C1C}
-	.px.promo-on .px-a{opacity:.62;text-decoration:line-through;text-decoration-thickness:1.5px;font-size:.85em}
-	.promo-pop .px-n,#simulateur.promo-pop .sim-price .big{animation:prix-pop .7s cubic-bezier(.3,1.6,.5,1)}
-	@keyframes prix-pop{0%{transform:scale(.6);opacity:0;text-shadow:0 0 0 rgba(245,185,66,0)}55%{transform:scale(1.18);opacity:1;text-shadow:0 0 14px rgba(245,185,66,.9)}100%{transform:scale(1);text-shadow:0 0 0 rgba(245,185,66,0)}}
 	.hero .sim .btn{display:block;width:100%;text-align:center;margin-top:14px;background:var(--navy);color:#fff;font-size:1rem;box-shadow:0 8px 22px rgba(15,23,42,.28)}
 	.hero .sim .btn:hover{background:var(--blue)}
 	.sim-note{color:var(--grey);font-size:.76rem;margin:10px 0 0;text-align:center}
@@ -140,10 +119,6 @@
 	<script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","url":"https://www.tempo-assurance.com/","dateModified":"2026-06-25","inLanguage":"fr-FR","isPartOf":{"@type":"WebSite","name":"Tempo-Assurance","url":"https://www.tempo-assurance.com/"}}
 	</script>
-<!-- Prix des fêtes 2026 : ancien prix barré et nouveau prix (5 € déduits) jusqu'au 25/12 inclus.
-     La classe promo-fetes n'est posée que pendant l'offre ; ensuite l'affichage normal revient seul. -->
-<style>.px-n{display:none}html:not(.promo-fetes) .px-a{text-decoration:none}html.promo-fetes .px-n{display:inline;font-weight:800;color:#B91C1C}html.promo-fetes .px-a{opacity:.62;font-weight:inherit;text-decoration:line-through;text-decoration-thickness:1.5px}html.promo-fetes td .px,html.promo-fetes th .px{display:inline-flex;flex-direction:column;align-items:center;line-height:1.2;vertical-align:middle}html.promo-fetes td .px-a,html.promo-fetes th .px-a{font-size:.85em}.px-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
-<script>(function(){var t=Date.now(),r=document.documentElement;if(t<Date.UTC(2026,11,5,8,0,0)||t>=Date.UTC(2026,11,25,23,0,0))return;function l(k,s){try{return(s?sessionStorage:localStorage).getItem(k);}catch(e){return null;}}/* accueil : si le lutin va tirer le rideau, les prix des fêtes apparaissent à son passage (assets/noel.js) */if(l('tempo-noel-calme')==='1'||l('tempo-noel-2026-plus-tard',1)){r.classList.add('promo-fetes');return;}r.classList.add('promo-rideau');setTimeout(function(){if(!r.classList.contains('promo-rideau'))return;r.classList.remove('promo-rideau');r.classList.add('promo-fetes');document.dispatchEvent(new Event('tn-promo'));},5000);})();</script>
 </head>
 <body>
 	<a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -223,9 +198,9 @@
 						<p class="sim-label"><span id="sim-title">Votre tarif en direct</span></p>
 						<select id="sim-veh" class="sim-veh" aria-label="Choisir le type de vehicule"><option value="VL-VL" selected>Voiture</option><option value="VL-VU">Utilitaire / fourgon</option><option value="CC-Cap">Camping-car</option><option value="CAM-CAM3">Camion / poids lourd</option><option value="REM-REM2">Remorque</option><option value="REM-REM3">Caravane</option><option value="VSP-VSP">Voiturette sans permis</option><option value="QM-QM">Quad</option><option value="TCP-TCP">Bus / autocar</option><option value="TRA-TRA">Tracteur agricole</option></select>
 						<div class="sim-seg" role="group" aria-labelledby="sim-title"></div>
-						<p class="sim-price" aria-live="polite"><s class="sim-avant"><span class="px-sr">Prix habituel&nbsp;: </span><span id="sim-avant">107,82</span>&nbsp;&euro;</s><span class="big"><span class="px-sr sim-sr">prix des fêtes&nbsp;: </span><span id="sim-total">107,82</span>&nbsp;&euro;</span><span class="per">pour <span id="sim-jours">15 jours</span><br>soit <b id="sim-jour">7,19&nbsp;&euro;</b>/jour</span></p>
+						<p class="sim-price" aria-live="polite"><span class="big"><span id="sim-total">107,82</span>&nbsp;&euro;</span><span class="per">pour <span id="sim-jours">15 jours</span><br>soit <b id="sim-jour">7,19&nbsp;&euro;</b>/jour</span></p>
 						<button type="button" class="btn cta-btn-modal" id="sim-cta" data-prefill="categorie_vehi=VL-VL&amp;duree=15">Obtenir mon tarif exact</button>
-						<p class="sim-note">Tarif indicatif RC + défense-recours, base 23&nbsp;ans et plus. Prix exact au devis, sans inscription.<span class="sim-fetes"> Les 5&nbsp;€ des fêtes sont déduits au paiement.</span></p>
+						<p class="sim-note">Tarif indicatif RC + défense-recours, base 23&nbsp;ans et plus. Prix exact au devis, sans inscription.</p>
 					</div>
 				</div>
 			</section>
@@ -245,13 +220,7 @@
 				};
 				var seg=document.querySelector('#simulateur .sim-seg'),sel=document.getElementById('sim-veh');
 				var tot=document.getElementById('sim-total'),jrs=document.getElementById('sim-jours'),
-				    jour=document.getElementById('sim-jour'),cta=document.getElementById('sim-cta'),
-				    avant=document.getElementById('sim-avant');
-				/* offre des fêtes : 5 € déduits du contrat, le prix par jour est recalculé sur le contrat */
-				var simEl=document.getElementById('simulateur');
-				function remise(){return document.documentElement.classList.contains('promo-fetes')||simEl.classList.contains('promo-on')?5:0;}
-				/* le rideau des fêtes (assets/noel.js) révèle le prix des fêtes à son passage : on recalcule */
-				document.addEventListener('tn-promo',function(){var b=seg&&seg.querySelector('[aria-pressed="true"]');if(b)pick(b);});
+				    jour=document.getElementById('sim-jour'),cta=document.getElementById('sim-cta');
 				if(!seg||!sel)return;
 				var cur='VL-VL',dur=15;
 				function fmt(n){return n.toFixed(2).replace('.',',');}
@@ -260,8 +229,6 @@
 					seg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
 					dur=Number(b.getAttribute('data-duree'));
 					var p=V[cur][dur];
-					if(avant)avant.textContent=fmt(p);
-					p-=remise();
 					tot.textContent=fmt(p);
 					jrs.textContent=dur+' jour'+(dur>1?'s':'');
 					jour.innerHTML=fmt(p/dur)+'&nbsp;&euro;';
@@ -429,12 +396,12 @@
 				<caption>Tarifs voiture et utilitaire jusqu'à 30&nbsp;CV, base 23&nbsp;ans et plus.</caption>
 				<thead><tr><th scope="col">Durée</th><th scope="col">Prix</th><th scope="col">Coût par jour</th></tr></thead>
 				<tbody>
-					<tr><th scope="row">1 jour</th><td><span class="px" title="Offre des fêtes : 5 € déduits au paiement de chaque contrat, jusqu'au 25/12 inclus"><s class="px-a">50,74&nbsp;&euro;</s><span class="px-n"> <span class="px-sr">prix des fêtes&nbsp;: </span>45,74&nbsp;&euro;</span></span></td><td><span class="px" title="Offre des fêtes : 5 € déduits au paiement de chaque contrat, jusqu'au 25/12 inclus"><s class="px-a">50,74&nbsp;&euro;</s><span class="px-n"> <span class="px-sr">prix des fêtes&nbsp;: </span>45,74&nbsp;&euro;</span></span></td></tr>
-					<tr><th scope="row">3 jours</th><td><span class="px" title="Offre des fêtes : 5 € déduits au paiement de chaque contrat, jusqu'au 25/12 inclus"><s class="px-a">68,58&nbsp;&euro;</s><span class="px-n"> <span class="px-sr">prix des fêtes&nbsp;: </span>63,58&nbsp;&euro;</span></span></td><td><span class="px" title="Offre des fêtes : 5 € déduits au paiement de chaque contrat, jusqu'au 25/12 inclus"><s class="px-a">22,86&nbsp;&euro;</s><span class="px-n"> <span class="px-sr">prix des fêtes&nbsp;: </span>21,19&nbsp;&euro;</span></span></td></tr>
-					<tr><th scope="row">7 jours</th><td><span class="px" title="Offre des fêtes : 5 € déduits au paiement de chaque contrat, jusqu'au 25/12 inclus"><s class="px-a">83,58&nbsp;&euro;</s><span class="px-n"> <span class="px-sr">prix des fêtes&nbsp;: </span>78,58&nbsp;&euro;</span></span></td><td><span class="px" title="Offre des fêtes : 5 € déduits au paiement de chaque contrat, jusqu'au 25/12 inclus"><s class="px-a">11,94&nbsp;&euro;</s><span class="px-n"> <span class="px-sr">prix des fêtes&nbsp;: </span>11,23&nbsp;&euro;</span></span></td></tr>
-					<tr><th scope="row">15 jours</th><td><span class="px" title="Offre des fêtes : 5 € déduits au paiement de chaque contrat, jusqu'au 25/12 inclus"><s class="px-a">107,82&nbsp;&euro;</s><span class="px-n"> <span class="px-sr">prix des fêtes&nbsp;: </span>102,82&nbsp;&euro;</span></span></td><td><span class="px" title="Offre des fêtes : 5 € déduits au paiement de chaque contrat, jusqu'au 25/12 inclus"><s class="px-a">7,19&nbsp;&euro;</s><span class="px-n"> <span class="px-sr">prix des fêtes&nbsp;: </span>6,85&nbsp;&euro;</span></span></td></tr>
-					<tr><th scope="row">30 jours</th><td><span class="px" title="Offre des fêtes : 5 € déduits au paiement de chaque contrat, jusqu'au 25/12 inclus"><s class="px-a">189,15&nbsp;&euro;</s><span class="px-n"> <span class="px-sr">prix des fêtes&nbsp;: </span>184,15&nbsp;&euro;</span></span></td><td><span class="px" title="Offre des fêtes : 5 € déduits au paiement de chaque contrat, jusqu'au 25/12 inclus"><s class="px-a">6,31&nbsp;&euro;</s><span class="px-n"> <span class="px-sr">prix des fêtes&nbsp;: </span>6,14&nbsp;&euro;</span></span></td></tr>
-					<tr><th scope="row">90 jours</th><td><span class="px" title="Offre des fêtes : 5 € déduits au paiement de chaque contrat, jusqu'au 25/12 inclus"><s class="px-a">402,66&nbsp;&euro;</s><span class="px-n"> <span class="px-sr">prix des fêtes&nbsp;: </span>397,66&nbsp;&euro;</span></span></td><td><span class="px" title="Offre des fêtes : 5 € déduits au paiement de chaque contrat, jusqu'au 25/12 inclus"><s class="px-a">4,47&nbsp;&euro;</s><span class="px-n"> <span class="px-sr">prix des fêtes&nbsp;: </span>4,42&nbsp;&euro;</span></span></td></tr>
+					<tr><th scope="row">1 jour</th><td>50,74&nbsp;&euro;</td><td>50,74&nbsp;&euro;</td></tr>
+					<tr><th scope="row">3 jours</th><td>68,58&nbsp;&euro;</td><td>22,86&nbsp;&euro;</td></tr>
+					<tr><th scope="row">7 jours</th><td>83,58&nbsp;&euro;</td><td>11,94&nbsp;&euro;</td></tr>
+					<tr><th scope="row">15 jours</th><td>107,82&nbsp;&euro;</td><td>7,19&nbsp;&euro;</td></tr>
+					<tr><th scope="row">30 jours</th><td>189,15&nbsp;&euro;</td><td>6,31&nbsp;&euro;</td></tr>
+					<tr><th scope="row">90 jours</th><td>402,66&nbsp;&euro;</td><td>4,47&nbsp;&euro;</td></tr>
 				</tbody>
 			</table>
 			</div>
