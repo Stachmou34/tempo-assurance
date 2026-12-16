@@ -657,6 +657,20 @@ investir pour le SEO.
   Hypothèse à vérifier en fin de semaine, quand Search Console aura le 06/12 : une partie de la baisse est réelle
   (fin du pic du 04/12, ChatGPT en repli depuis le 02/12 : 10 à 22 sessions par jour contre 25 à 64 la semaine d'avant).
 
+- **16/12/2026 (raccourci sur l'écran d'accueil)** : à la demande du propriétaire, après analyse GA4 (71 % de visites
+  sur téléphone, un tiers de retours, 20 % d'accès directs). Module en fin de `assets/site.js` (`site.js?v=20`) :
+  Android (Chrome, Samsung) : le bouton ouvre la fenêtre d'installation (`beforeinstallprompt`) ; iPhone et iPad
+  (Safari seulement, pas les navigateurs des applis) : un site ne peut pas s'ajouter lui-même, le bouton montre les
+  3 gestes (Partager, « Sur l'écran d'accueil », Ajouter) et nomme l'icône « Tempo ». Deux emplacements : une ligne
+  en bas du menu mobile (toutes les pages) et, une seule fois, une bande en bas d'écran quand on ferme la fenêtre du
+  tarificateur après 3 min ou plus (souscription probable ; `closeModal` envoie `tempo-tarificateur-ferme` avec la
+  durée). Rien sur ordinateur ni quand le site est ouvert depuis l'icône. Mémoire : `localStorage` « tempo-ecran-accueil »
+  (`propose`, `ferme`, `ajoute`). Mesures GA4 : `ecran_accueil_propose`, `_clic`, `_choix`, `_installe`, `_ferme`,
+  `_guide_compris` et `ouverture_ecran_accueil` (site lancé depuis l'icône, une fois par visite : la vraie preuve
+  d'usage, l'iPhone ne dit pas si l'ajout est fait). Test : `?raccourci` affiche la bande sur téléphone.
+  `site.webmanifest` complété (`id`, `start_url`, `scope`, `lang`, `description`). Le bouton pause de la neige se
+  cache sous le menu, la fenêtre du tarificateur et la bande.
+
 - **09/12/2026 (fin de l'offre, décoration seule)** : à la demande du propriétaire (« enlever la promotion, les
   voitures, juste garder la décoration de Noël, plus de baisses de prix »). Prix barrés retirés des 32 pages (236 prix
   remis à l'identique, blocs « Prix des fêtes 2026 » du `<head>` supprimés) ; `index.html` remis tel qu'avant l'offre
