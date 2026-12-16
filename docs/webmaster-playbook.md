@@ -185,7 +185,8 @@ vraie requête de marque est « tempo assurance », 1 725 impressions.
   conditions générales Accelerant n'ont pas été lues : ceux du site venaient des CG HDI et ont été retirés le 15/10.
 - Interdits absolus : moto, « camion < 3,5 t », annoncer 23 ans comme minimum, prix 90 j à 290,16 €.
 - **Aucun prix inventé.** Source unique de vérité : `tarifs.md` (8 grilles par catégorie).
-  Attention : la voiturette démarre à 10 jours, les poids lourds s'arrêtent à 15 jours.
+  Attention : la voiturette démarre à 10 jours, les poids lourds s'arrêtent à 15 jours, **le camping-car de
+  plus de 3,5 t (CAM-Fou) aussi** (confirmé par le propriétaire le 16/12/2026).
 - **La carte verte n'existe plus.** Supprimée en France le **1er avril 2024**
   (décret n° 2023-1152 du 8 décembre 2023). La preuve d'assurance passe par le
   **Fichier des Véhicules Assurés (FVA)**, interrogé sur la plaque, et l'assureur remet un
