@@ -658,6 +658,16 @@ investir pour le SEO.
   Hypothèse à vérifier en fin de semaine, quand Search Console aura le 06/12 : une partie de la baisse est réelle
   (fin du pic du 04/12, ChatGPT en repli depuis le 02/12 : 10 à 22 sessions par jour contre 25 à 64 la semaine d'avant).
 
+- **16/12/2026 (raccourci sur l'accueil, menu sans numéro, plus de pause sur téléphone)** : à la demande du
+  propriétaire. Encadré « Tempo, comme une appli » sur l'accueil, sous le simulateur (`#raccourci-accueil`, rempli par
+  `site.js` sur téléphone seulement, sous la ligne de flottaison : CLS 0) ; `ecran_accueil_propose` envoyé quand il
+  est vu (`emplacement: accueil`). Ligne « 7j/7 · 09 78 31 02 93 » retirée du pied du menu mobile (73 pages ; la
+  tuile « Appeler » reste). `noel.js` (`2026-12-16a`) : plus de bouton pause sur téléphone (≤ 768 px), et un ancien
+  choix « animations coupées » n'y compte plus ; le bouton reste sur ordinateur. `site.js?v=21`.
+  Faire l'ajout à la place du client : impossible sur iPhone (Apple ne le permet à aucun site). Seule voie, un profil
+  de configuration (.mobileconfig) avec un « Web Clip » : plus de gestes (télécharger, Réglages, Installer, code) et
+  un avertissement « non signé ». Écarté. Sur Android, c'est déjà le cas (Chrome : site installable, aucune erreur).
+
 - **16/12/2026 (raccourci sur l'écran d'accueil)** : à la demande du propriétaire, après analyse GA4 (71 % de visites
   sur téléphone, un tiers de retours, 20 % d'accès directs). Module en fin de `assets/site.js` (`site.js?v=20`) :
   Android (Chrome, Samsung) : le bouton ouvre la fenêtre d'installation (`beforeinstallprompt`) ; iPhone et iPad
