@@ -19,7 +19,7 @@
   if (window.__tempoNoel) return;
   window.__tempoNoel = true;
 
-  var VERSION = "2026-12-09a";
+  var VERSION = "2026-12-16a";
   var CONFIG = {
     // false (09/12/2026) : décoration seule. true remettrait le lutin, les véhicules, le rideau et l'offre de 5 €.
     offre: false,
@@ -51,6 +51,8 @@
   try {
     if (/[?&]lutin\b/.test(location.search)) localStorage.removeItem("tempo-noel-calme");   // l'aperçu montre toujours tout
     calme = localStorage.getItem("tempo-noel-calme") === "1";
+    // téléphone : plus de bouton pause (choix du propriétaire, 16/12) ; un ancien choix « coupé » n'y compte plus
+    if (window.matchMedia && window.matchMedia("(max-width: 768px)").matches) calme = false;
   } catch (e) {}
   var forcerAnimations = mouvementReduit && !calme;
   var reduit = calme;
@@ -1237,6 +1239,7 @@
   }
 
   function boutonPause() {
+    if (mobile) return;   // téléphone : pas de bouton pause (16/12)
     var b = el("button", "tn-pause", calme
       ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5 L13.5 8 L4 13.5 Z" fill="currentColor"/></svg>'
       : '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="9.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"/></svg>');

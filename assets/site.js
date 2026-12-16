@@ -550,7 +550,8 @@
    Android (Chrome, Samsung Internet) : le bouton ouvre la fenêtre d'installation du navigateur.
    iPhone et iPad (Safari) : un site ne peut pas s'ajouter lui-même à l'écran d'accueil ; le bouton
    montre les gestes à faire (Partager, « Sur l'écran d'accueil », Ajouter).
-   Proposé à 2 endroits :
+   Proposé à 3 endroits :
+   - sur l'accueil, juste sous le simulateur (encadré dans #raccourci-accueil) ;
    - en bas du menu mobile, sur toutes les pages ;
    - une seule fois, quand on ferme la fenêtre du tarificateur après y être resté 3 min ou plus
      (souscription probable) : petite bande en bas de l'écran, jamais avant ni pendant la souscription.
@@ -586,7 +587,7 @@
   var safari = ios && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|LinkedInApp|Twitter|Pinterest/.test(ua);
   var tactile = mm('(pointer: coarse)');
   var invite = null;                 // Android : l'invitation d'installation, gardée pour le clic
-  var bande = null, guide = null, lienMenu = null;
+  var bande = null, guide = null, lienMenu = null, carte = null;
   function possible() { return lire() !== 'ajoute' && (safari || !!invite); }
   function appareil() { return safari ? 'iphone' : 'android'; }
 
@@ -600,7 +601,7 @@
     if (!tactile || lire() === 'ajoute') return;   // ordinateur : on laisse faire le navigateur
     e.preventDefault();
     invite = e;
-    menu();
+    menu(); carteAccueil();
   });
   window.addEventListener('appinstalled', function () {
     ecrire('ajoute');
@@ -637,6 +638,11 @@
       '.ea-fleche{position:absolute;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#F5B942;color:#141414;font:800 13px/1 var(--font,system-ui,sans-serif);white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:ea-saut 1.1s ease-in-out infinite}' +
       '.ea-fleche b{font-size:18px;line-height:1}' +
       '@keyframes ea-saut{50%{transform:translateX(-50%) translateY(7px)}}' +
+      '.ea-accueil{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;max-width:560px;margin:22px auto 4px;padding:14px;border:1px solid #E2E8F0;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.08);text-align:left}' +
+      '.ea-accueil img{width:48px;height:48px;border-radius:12px;flex:none;box-shadow:0 2px 8px rgba(15,23,42,.18)}' +
+      '.ea-accueil p{margin:0;flex:1 1 200px;min-width:0;color:#5B6779;font-size:.92rem;line-height:1.4}.ea-accueil b{display:block;color:#0F172A;font-size:1rem}' +
+      '.ea-accueil button{flex:1 1 100%;min-height:46px;border:0;border-radius:12px;background:#0F172A;color:#fff;font:800 15px/1 var(--font,system-ui,sans-serif);cursor:pointer}' +
+      '.ea-accueil button:focus-visible{outline:3px solid #F5B942;outline-offset:2px}' +
       '.ea-bande button:focus-visible,.ea-carte button:focus-visible,.msheet-ea:focus-visible{outline:3px solid #F5B942;outline-offset:2px}';
     document.head.appendChild(st);
   }
@@ -694,7 +700,7 @@
         e.userChoice.then(function (c) {
           var r = c && c.outcome || 'inconnu';
           suivre('ecran_accueil_choix', { resultat: r, emplacement: emplacement });
-          if (r === 'accepted') ecrire('ajoute');
+          if (r === 'accepted') { ecrire('ajoute'); retirerMenu(); }
         }, function () {});
       } catch (err) {}
       return;
@@ -719,7 +725,33 @@
     });
     pied.appendChild(lienMenu);
   }
-  function retirerMenu() { if (lienMenu && !possible()) { lienMenu.remove(); lienMenu = null; } }
+  function retirerMenu() {
+    if (possible()) return;
+    if (lienMenu) { lienMenu.remove(); lienMenu = null; }
+    if (carte) { carte.remove(); carte = null; }
+  }
+
+  // 3. accueil : encadré sous le simulateur (placé sous la ligne de flottaison sur téléphone : aucun décalage visible)
+  function carteAccueil() {
+    var place = document.getElementById('raccourci-accueil');
+    if (carte || !place || !possible()) return;
+    style();
+    carte = document.createElement('div');
+    carte.className = 'ea-accueil';
+    carte.innerHTML = '<img src="/apple-touch-icon.png?v=2" alt="" width="48" height="48">' +
+      '<p><b>Tempo, comme une appli</b>Ajoutez Tempo à votre écran d\'accueil pour le retrouver en un toucher.</p>' +
+      '<button type="button">Ajouter à mon écran d\'accueil</button>';
+    carte.querySelector('button').addEventListener('click', function () { ajouter('accueil'); });
+    place.appendChild(carte);
+    if ('IntersectionObserver' in window) {   // « proposé » compté quand l'encadré est vraiment vu
+      var vu = new IntersectionObserver(function (e) {
+        if (!e[0].isIntersecting) return;
+        vu.disconnect();
+        suivre('ecran_accueil_propose', { emplacement: 'accueil', appareil: appareil() });
+      }, { threshold: .6 });
+      vu.observe(carte);
+    }
+  }
 
   // 2. fin du tarificateur : la bande, une seule fois
   function montrerBande() {
@@ -760,7 +792,7 @@
 
   // pour tester : ?raccourci dans l'adresse affiche la bande comme après une souscription
   function demarrer() {
-    menu();
+    menu(); carteAccueil();
     if (/[?&]raccourci\b/.test(location.search)) {
       try { localStorage.removeItem(CLE); } catch (e) {}
       setTimeout(montrerBande, 600);
