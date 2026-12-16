@@ -103,7 +103,7 @@
 
 ## Notes
 - L'assistance n'existe que pour la voiture/utilitaire.
-- Durées disponibles : voiture et camping-car 1 à 90 jours ; camion, poids lourd, bus, remorque 1 à 15 jours ; voiturette 10 à 30 jours.
+- Durées disponibles : voiture et camping-car ≤ 3,5 t 1 à 90 jours ; camping-car > 3,5 t, camion, poids lourd, bus, remorque 1 à 15 jours (confirmé par le propriétaire le 16/12/2026 pour le camping-car > 3,5 t) ; voiturette 10 à 30 jours.
 - Outre-mer (DOM) et assurance frontière (véhicules immatriculés hors EEE, 30 ou 90 jours) : tarifs spécifiques au devis.
 
 ## Liens
