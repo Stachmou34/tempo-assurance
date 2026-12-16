@@ -1,6 +1,11 @@
 {
+  "id": "/",
   "name": "Tempo-Assurance",
   "short_name": "Tempo",
+  "description": "Assurance temporaire en ligne : devis, souscription et attestation immédiate.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
       "src": "/favicon-192.png",

@@ -345,6 +345,7 @@
     /* bouton pour couper / relancer les animations */
     ".tn-pause{position:fixed;right:12px;bottom:12px;z-index:152;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid #CBD5E1;background:rgba(255,255,255,.94);color:#0F172A;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.18)}",
     ".tn-pause svg{width:16px;height:16px}",
+    "body.no-scroll .tn-pause,body:has(.ea-bande) .tn-pause{display:none}",   // ni sur le menu ou la fenêtre du tarificateur, ni sur la bande « écran d'accueil »
     ".tn-pause:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px}",
     "@media (max-width:768px){.tn-pause{right:8px;bottom:var(--tn-bas,calc(78px + env(safe-area-inset-bottom)))}}",
     "html.tn-calme .tn-lutin,html.tn-calme .tn-lutin *,html.tn-calme .tn-carte,html.tn-calme .tn-rayons,html.tn-calme .tn-montant,html.tn-calme .tn-badge,html.tn-calme .tn-sceau,html.tn-calme .tn-tic,html.tn-calme .tn-ciel::after,html.tn-calme .tn-lueur-a,html.tn-calme .tn-verre{animation:none !important;transition:none !important}",

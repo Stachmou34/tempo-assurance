@@ -105,6 +105,7 @@
   var modal = document.getElementById('modal-souscription');
   var modalClose = document.getElementById('btn-fermer-modal');
   var lastModalFocus = null;
+  var modalOuvertA = 0;   /* durée passée dans le tarificateur, pour le raccourci écran d'accueil (plus bas) */
 
   function openModal(extra) {
     if (!modal) return;
@@ -127,6 +128,7 @@
       frame.style.transition = 'height .25s ease';
       frame.style.height = '420px';
     }
+    if (!modal.classList.contains('show')) modalOuvertA = Date.now();
     modal.classList.add('show');
     modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('no-scroll');
@@ -134,10 +136,15 @@
   }
   function closeModal() {
     if (!modal) return;
+    var ouverte = modal.classList.contains('show');
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('no-scroll');
     if (lastModalFocus && lastModalFocus.focus) { lastModalFocus.focus(); lastModalFocus = null; } /* restaure le focus sur le déclencheur */
+    if (ouverte && modalOuvertA) {
+      try { document.dispatchEvent(new CustomEvent('tempo-tarificateur-ferme', { detail: { duree: Date.now() - modalOuvertA } })); } catch (e) {}
+      modalOuvertA = 0;
+    }
   }
   if (modal) {
     if (modalClose) modalClose.addEventListener('click', closeModal);
@@ -535,6 +542,229 @@
       x.addEventListener('click', function () { ouvrir(true); });
     });
     if (!window.tempoCookies) ouvrir(false);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+})();
+
+/* ---------- Raccourci Tempo sur l'écran d'accueil (téléphone) ----------
+   Android (Chrome, Samsung Internet) : le bouton ouvre la fenêtre d'installation du navigateur.
+   iPhone et iPad (Safari) : un site ne peut pas s'ajouter lui-même à l'écran d'accueil ; le bouton
+   montre les gestes à faire (Partager, « Sur l'écran d'accueil », Ajouter).
+   Proposé à 2 endroits :
+   - en bas du menu mobile, sur toutes les pages ;
+   - une seule fois, quand on ferme la fenêtre du tarificateur après y être resté 3 min ou plus
+     (souscription probable) : petite bande en bas de l'écran, jamais avant ni pendant la souscription.
+   Rien sur ordinateur, ni dans les navigateurs intégrés aux applis (Facebook, Instagram...), ni quand
+   le site est déjà ouvert depuis l'icône.
+   Mesures GA4 : ecran_accueil_propose, ecran_accueil_clic, ecran_accueil_choix (Android),
+   ecran_accueil_installe (Android), ecran_accueil_ferme, ouverture_ecran_accueil (site lancé depuis l'icône). */
+(function () {
+  var CLE = 'tempo-ecran-accueil';   // '' jamais proposé, 'propose', 'ferme', 'ajoute'
+  var DUREE_MIN = 180000;            // 3 min dans le tarificateur
+  var ua = navigator.userAgent || '';
+  var mm = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); };
+  function suivre(nom, p) {
+    try { if (window.clarity) window.clarity('event', nom); } catch (e) {}
+    if (typeof window.gtag !== 'function') return;
+    var o = { page_path: location.pathname };
+    for (var k in p || {}) o[k] = p[k];
+    window.gtag('event', nom, o);
+  }
+  function lire() { try { return localStorage.getItem(CLE) || ''; } catch (e) { return ''; } }
+  function ecrire(v) { try { localStorage.setItem(CLE, v); } catch (e) {} }
+
+  // déjà ouvert depuis l'icône : on le mesure (une fois par visite) et on ne propose rien
+  if (mm('(display-mode: standalone)') || navigator.standalone === true) {
+    try {
+      if (!sessionStorage.getItem(CLE)) { sessionStorage.setItem(CLE, '1'); suivre('ouverture_ecran_accueil'); }
+    } catch (e) {}
+    ecrire('ajoute');
+    return;
+  }
+
+  var ios = /iPhone|iPod|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var safari = ios && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|LinkedInApp|Twitter|Pinterest/.test(ua);
+  var tactile = mm('(pointer: coarse)');
+  var invite = null;                 // Android : l'invitation d'installation, gardée pour le clic
+  var bande = null, guide = null, lienMenu = null;
+  function possible() { return lire() !== 'ajoute' && (safari || !!invite); }
+  function appareil() { return safari ? 'iphone' : 'android'; }
+
+  if (safari && !document.querySelector('meta[name="apple-mobile-web-app-title"]')) {
+    var m = document.createElement('meta');   // nom sous l'icône : « Tempo » plutôt que le titre de la page
+    m.name = 'apple-mobile-web-app-title'; m.content = 'Tempo';
+    document.head.appendChild(m);
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    if (!tactile || lire() === 'ajoute') return;   // ordinateur : on laisse faire le navigateur
+    e.preventDefault();
+    invite = e;
+    menu();
+  });
+  window.addEventListener('appinstalled', function () {
+    ecrire('ajoute');
+    suivre('ecran_accueil_installe', { appareil: 'android' });
+    invite = null; retirerMenu(); fermerBande();
+  });
+
+  function style() {
+    if (document.getElementById('ea-style')) return;
+    var st = document.createElement('style');
+    st.id = 'ea-style';
+    st.textContent =
+      '.msheet-ea{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:10px;border:1px dashed rgba(255,255,255,.3);border-radius:12px;background:none;color:#fff;font:700 .9rem/1.2 var(--font,system-ui,sans-serif);cursor:pointer}' +
+      '.msheet-ea span{font-size:1.1rem}' +
+      '.ea-bande{position:fixed;left:10px;right:10px;bottom:10px;z-index:170;display:flex;align-items:center;gap:11px;max-width:520px;margin:0 auto;padding:11px 10px 11px 12px;border-radius:16px;background:#0F172A;color:#fff;box-shadow:0 14px 40px rgba(15,23,42,.45);font:400 14px/1.35 var(--font,system-ui,sans-serif);transform:translateY(140%);opacity:0;transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .35s}' +
+      '.ea-bande.ea-vue{transform:none;opacity:1}' +
+      '.ea-bande img{width:40px;height:40px;border-radius:10px;flex:none;background:#fff}' +
+      '.ea-bande p{margin:0;flex:1;min-width:0}.ea-bande b{display:block;font-weight:800}.ea-bande p span{color:#CBD5E1;font-size:13px}' +
+      '.ea-bande .ea-ajouter{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:11px;background:#F5B942;color:#141414;font:800 14px/1 var(--font,system-ui,sans-serif);cursor:pointer}' +
+      '.ea-x{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:15px;cursor:pointer}' +
+      '.ea-guide{position:fixed;inset:0;z-index:2000;display:flex;align-items:flex-end;justify-content:center}' +
+      '.ea-voile{position:absolute;inset:0;background:rgba(7,11,20,.6)}' +
+      '.ea-carte{position:relative;width:100%;max-width:460px;margin:0 10px calc(64px + env(safe-area-inset-bottom));padding:20px 18px 16px;border-radius:20px;background:#fff;color:#0F172A;box-shadow:0 20px 60px rgba(0,0,0,.4);font:400 15px/1.4 var(--font,system-ui,sans-serif)}' +
+      '.ea-carte .ea-x{position:absolute;top:10px;right:10px;background:#F1F5F9;color:#0F172A}' +
+      '.ea-entete{display:flex;align-items:center;gap:12px;margin:0 40px 14px 0}' +
+      '.ea-entete img{width:48px;height:48px;border-radius:12px;box-shadow:0 2px 8px rgba(15,23,42,.2)}' +
+      '.ea-entete p{margin:0;font-weight:800;font-size:17px;line-height:1.25}' +
+      '.ea-etapes{list-style:none;margin:0;padding:0;display:grid;gap:10px}' +
+      '.ea-etapes li{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0}' +
+      '.ea-etapes .ea-n{flex:none;width:26px;height:26px;border-radius:50%;background:#0F172A;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}' +
+      '.ea-etapes svg{flex:none;width:22px;height:22px;margin-left:auto;color:#1D4ED8}' +
+      '.ea-etapes small{display:block;color:#5B6779;font-size:12.5px}' +
+      '.ea-ok{display:block;width:100%;margin-top:14px;min-height:46px;border:0;border-radius:12px;background:#0F172A;color:#fff;font:800 15px/1 var(--font,system-ui,sans-serif);cursor:pointer}' +
+      '.ea-fleche{position:absolute;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#F5B942;color:#141414;font:800 13px/1 var(--font,system-ui,sans-serif);white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:ea-saut 1.1s ease-in-out infinite}' +
+      '.ea-fleche b{font-size:18px;line-height:1}' +
+      '@keyframes ea-saut{50%{transform:translateX(-50%) translateY(7px)}}' +
+      '.ea-bande button:focus-visible,.ea-carte button:focus-visible,.msheet-ea:focus-visible{outline:3px solid #F5B942;outline-offset:2px}';
+    document.head.appendChild(st);
+  }
+
+  var PARTAGER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>';
+  var PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+
+  // iPhone : les gestes à faire, au-dessus de la barre de Safari
+  function montrerGuide(emplacement) {
+    if (guide) return;
+    style();
+    var avant = document.activeElement;
+    guide = document.createElement('div');
+    guide.className = 'ea-guide';
+    guide.setAttribute('role', 'dialog');
+    guide.setAttribute('aria-modal', 'true');
+    guide.setAttribute('aria-labelledby', 'ea-titre');
+    guide.innerHTML =
+      '<div class="ea-voile"></div>' +
+      '<div class="ea-carte">' +
+        '<button type="button" class="ea-x" aria-label="Fermer">&#10005;</button>' +
+        '<div class="ea-entete"><img src="/apple-touch-icon.png?v=2" alt="" width="48" height="48"><p id="ea-titre">Tempo sur votre écran d\'accueil, en 3 gestes</p></div>' +
+        '<ol class="ea-etapes">' +
+          '<li><span class="ea-n">1</span><span>Touchez <b>Partager</b> dans la barre de Safari<small>Pas visible ? Touchez d\'abord « &middot;&middot;&middot; »</small></span>' + PARTAGER + '</li>' +
+          '<li><span class="ea-n">2</span><span>Choisissez <b>Sur l\'écran d\'accueil</b><small>Faites défiler la liste si besoin</small></span>' + PLUS + '</li>' +
+          '<li><span class="ea-n">3</span><span>Touchez <b>Ajouter</b>, en haut à droite</span></li>' +
+        '</ol>' +
+        '<button type="button" class="ea-ok">J\'ai compris</button>' +
+      '</div>' +
+      '<div class="ea-fleche" aria-hidden="true">Barre de Safari, en bas <b>&#8595;</b></div>';
+    document.body.appendChild(guide);
+    function fermer() {
+      if (!guide) return;
+      guide.remove(); guide = null;
+      document.removeEventListener('keydown', echap);
+      if (avant && avant.focus) avant.focus();
+    }
+    function echap(e) { if (e.key === 'Escape') fermer(); }
+    guide.querySelector('.ea-x').addEventListener('click', fermer);
+    guide.querySelector('.ea-voile').addEventListener('click', fermer);
+    guide.querySelector('.ea-ok').addEventListener('click', function () { suivre('ecran_accueil_guide_compris', { emplacement: emplacement }); fermer(); });
+    document.addEventListener('keydown', echap);
+    guide.querySelector('.ea-ok').focus();
+  }
+
+  function ajouter(emplacement) {
+    suivre('ecran_accueil_clic', { emplacement: emplacement, appareil: appareil() });
+    fermerBande(true);
+    if (invite) {
+      var e = invite;
+      invite = null;                 // une invitation ne sert qu'une fois
+      retirerMenu();
+      try {
+        e.prompt();
+        e.userChoice.then(function (c) {
+          var r = c && c.outcome || 'inconnu';
+          suivre('ecran_accueil_choix', { resultat: r, emplacement: emplacement });
+          if (r === 'accepted') ecrire('ajoute');
+        }, function () {});
+      } catch (err) {}
+      return;
+    }
+    if (safari) montrerGuide(emplacement);
+  }
+
+  // 1. menu mobile : une ligne sous le numéro de téléphone
+  function menu() {
+    if (lienMenu || !possible()) return;
+    var pied = document.querySelector('.msheet-foot');
+    if (!pied) return;
+    style();
+    lienMenu = document.createElement('button');
+    lienMenu.type = 'button';
+    lienMenu.className = 'msheet-ea';
+    lienMenu.innerHTML = '<span aria-hidden="true">&#128242;</span> Ajouter Tempo à mon écran d\'accueil';
+    lienMenu.addEventListener('click', function () {
+      var f = document.querySelector('.msheet-close');
+      if (f) f.click();              // on ferme le menu d'abord
+      setTimeout(function () { ajouter('menu'); }, f ? 280 : 0);
+    });
+    pied.appendChild(lienMenu);
+  }
+  function retirerMenu() { if (lienMenu && !possible()) { lienMenu.remove(); lienMenu = null; } }
+
+  // 2. fin du tarificateur : la bande, une seule fois
+  function montrerBande() {
+    if (bande || guide || !possible() || lire()) return;
+    if (document.querySelector('.ck')) return;   // bandeau cookies à l'écran : on ne superpose pas
+    style();
+    bande = document.createElement('div');
+    bande.className = 'ea-bande';
+    bande.setAttribute('role', 'region');
+    bande.setAttribute('aria-label', 'Raccourci Tempo');
+    bande.innerHTML = '<img src="/apple-touch-icon.png?v=2" alt="" width="40" height="40">' +
+      '<p><b>Pour la prochaine fois</b><span>Gardez Tempo sur votre écran d\'accueil.</span></p>' +
+      '<button type="button" class="ea-ajouter">Ajouter</button>' +
+      '<button type="button" class="ea-x" aria-label="Fermer">&#10005;</button>';
+    var sticky = document.querySelector('.sticky-cta');
+    if (sticky && getComputedStyle(sticky).display !== 'none' && sticky.offsetHeight) bande.style.bottom = (sticky.offsetHeight + 10) + 'px';
+    document.body.appendChild(bande);
+    ecrire('propose');
+    suivre('ecran_accueil_propose', { emplacement: 'fin_tarificateur', appareil: appareil() });
+    bande.querySelector('.ea-ajouter').addEventListener('click', function () { ajouter('fin_tarificateur'); });
+    bande.querySelector('.ea-x').addEventListener('click', function () {
+      ecrire('ferme');
+      suivre('ecran_accueil_ferme', { emplacement: 'fin_tarificateur' });
+      fermerBande(true);
+    });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (bande) bande.classList.add('ea-vue'); }); });
+  }
+  function fermerBande(vite) {
+    if (!bande) return;
+    var b = bande; bande = null;
+    b.classList.remove('ea-vue');
+    setTimeout(function () { b.remove(); }, vite ? 0 : 350);
+  }
+  document.addEventListener('tempo-tarificateur-ferme', function (e) {
+    if ((e.detail && e.detail.duree || 0) < DUREE_MIN) return;
+    setTimeout(montrerBande, 500);
+  });
+
+  // pour tester : ?raccourci dans l'adresse affiche la bande comme après une souscription
+  function demarrer() {
+    menu();
+    if (/[?&]raccourci\b/.test(location.search)) {
+      try { localStorage.removeItem(CLE); } catch (e) {}
+      setTimeout(montrerBande, 600);
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();
