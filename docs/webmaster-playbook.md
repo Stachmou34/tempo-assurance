@@ -659,6 +659,22 @@ investir pour le SEO.
   Hypothèse à vérifier en fin de semaine, quand Search Console aura le 06/12 : une partie de la baisse est réelle
   (fin du pic du 04/12, ChatGPT en repli depuis le 02/12 : 10 à 22 sessions par jour contre 25 à 64 la semaine d'avant).
 
+- **18/12/2026 (CLS mobile : la cause est dans le tunnel JL Assure)** : Search Console, Core Web Vitals mobile :
+  53 URL « lentes » (un seul groupe, exemple l'accueil), **CLS du groupe 0,46**, passage au rouge vers le 18-21/11,
+  validation en échec le 11/12. Notre mesure terrain (`web_vitals`, page principale) reste bonne : CLS moyen 0,027 sur
+  1 312 pages Chrome mobile depuis le 23/11, 0 en laboratoire. Écart expliqué : **Chrome (donc CrUX et Search Console)
+  compte aussi les décalages à l'intérieur des iframes**, que le script de la page ne voit pas. Mesuré le 18/12 dans
+  l'iframe du tunnel (Pixel 7, page devis) : à chaque réponse, les questions déjà répondues (`div.form-group
+  collapsed`) se replient et bougent : 0,07 (catégorie), 0,13 (pays), 0,12 (âge), 0,13 (puissance), **0,42**
+  (« demande de carte grise », 5 blocs déplacés d'un coup), plus le widget « Besoin d'aide ? » qui glisse ~0,8 s après.
+  Sur Android, choisir dans une liste déroulante native n'envoie aucun événement d'entrée à la page : ces décalages
+  ne sont pas excusés (`hadRecentInput` faux). Rien à corriger côté Tempo : la correction est chez JL Assure
+  (replier les questions sans déplacer celles du dessus, ou animer en `transform`, ou réserver la hauteur ; widget
+  d'aide en `position: fixed` ou animé en `transform`). Message envoyé au propriétaire pour JL. Alternative écartée
+  pour l'instant : ouvrir le tunnel sur jlassure.com hors iframe (perte du parcours sur le site). Après correction
+  par JL, attendre 28 jours de données puis relancer « Valider la correction ». Accès refusés depuis la session :
+  API CrUX et PageSpeed (403), API Admin GA4 (401, dimensions `debug_target`/`metric_rating` toujours non déclarées).
+
 - **16/12/2026 (raccourci sur l'accueil, menu sans numéro, plus de pause sur téléphone)** : à la demande du
   propriétaire. Encadré « Tempo, comme une appli » sur l'accueil, sous le simulateur (`#raccourci-accueil`, rempli par
   `site.js` sur téléphone seulement, sous la ligne de flottaison : CLS 0) ; `ecran_accueil_propose` envoyé quand il
