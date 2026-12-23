@@ -4,7 +4,7 @@
 > Dernière mise à jour : 2026-10-15 (grille « Ventilation de prime au 15/10/2026 », prix de vente avec frais de courtage, arrondis au centime).
 
 ## Conditions
-- Durée : 1 à 90 jours, sans engagement.
+- Durée, sans engagement, selon le véhicule : 1 à 90 jours (voiture, utilitaire, quad, camping-car ≤ 3,5 t) ; 1 à 15 jours (camion, poids lourd, camping-car > 3,5 t, bus, tracteur agricole, remorque, caravane) ; 10 à 30 jours (voiturette sans permis) ; 30 ou 90 jours (assurance frontière).
 - Conducteur : 21 ans minimum, permis depuis 2 ans et plus.
 - Garanties : responsabilité civile + défense et recours ; assistance en option (voiture/utilitaire uniquement).
 - Souscription, attestation d'assurance 100 % en ligne, immédiates.

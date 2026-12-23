@@ -3,6 +3,9 @@ RewriteEngine On
 RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} !^www\. [NC]
 RewriteRule ^ https://www.tempo-assurance.com%{REQUEST_URI} [R=301,L]
+# Une seule adresse pour l'accueil : /index.html demande par un visiteur -> /
+RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
+RewriteRule ^index\.html$ https://www.tempo-assurance.com/ [R=301,L]
 # === Fetes 2026 : preversion reservee aux IP du proprietaire jusqu'au samedi 5/12/2026 a 9 h (Paris) ===
 # Tout autre visiteur recoit noel-vide.js a la place de l'animation. A partir du 5/12 a 9 h (heure de
 # Paris, horloge du visiteur), noel-vide.js recharge l'animation avec "ouvert" dans l'adresse, que la
@@ -98,8 +101,15 @@ RewriteRule .* - [F]
 </IfModule>
 
 RedirectMatch 404 /\.git
-# Blocage des fichiers de documentation interne (.md)
-RedirectMatch 404 (?i)\.md$
+# Blocage des fichiers de documentation interne (.md), sauf /tarifs.md : grille de prix publique,
+# vers laquelle llms.txt envoie les assistants IA (elle etait bloquee par erreur jusqu'au 23/12/2026)
+RedirectMatch 404 (?i)^/(?!tarifs\.md$).*\.md$
+<Files "tarifs.md">
+  ForceType "text/plain; charset=utf-8"
+</Files>
+<Files "llms.txt">
+  ForceType "text/plain; charset=utf-8"
+</Files>
 
 # ===== PERFORMANCE =====
 # Compression gzip des ressources texte

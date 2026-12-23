@@ -38,6 +38,16 @@ for (const f of pages) {
     }
   });
 
+  // 1ter. archives de la veille : chacune est une page a part entiere. Copiee depuis veille-auto.html,
+  //       elle garde sinon le titre et l'adresse canonique de l'edition courante (12 archives le 23/12/2026).
+  if (/^veille-auto-\d{4}-\d\d-\d\d\.html$/.test(f)) {
+    const u = `https://www.tempo-assurance.com/${f}`;
+    if (!h.includes(`rel="canonical" href="${u}"`)) err.push(`${f} : l'adresse canonique doit etre ${u}`);
+    if (!h.includes(`property="og:url" content="${u}"`)) err.push(`${f} : og:url doit etre ${u}`);
+    const t = (h.match(/<title>(.*?)<\/title>/) || [])[1] || '';
+    if (!/n°\d+/.test(t)) err.push(`${f} : titre propre a l'edition attendu (« Veille auto n°15 (13 decembre 2026) : ... »)`);
+  }
+
   // 2. apostrophes typographiques dans le contenu
   const nApo = (main.match(new RegExp(APO, 'g')) || []).length;
   if (nApo) err.push(`${f} : ${nApo} apostrophe(s) typographique(s) dans le contenu`);

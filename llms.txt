@@ -1,19 +1,19 @@
 # Tempo-Assurance — assurance auto temporaire en ligne (France)
 
-> Dernière mise à jour : 2026-06.
+> Dernière mise à jour : 2026-12-23.
 
-> Tempo-Assurance (marque du courtier français MCJ COURTAGE, en partenariat avec JL Assure) permet d'assurer un véhicule pour une durée de 1 à 90 jours, 100 % en ligne : devis immédiat, paiement sécurisé par carte bancaire (banque Crédit Mutuel), Attestation d'assurance éditable aussitôt. À partir de 4,47 € par jour (tarif dégressif, sur la base de 90 jours).
+> Tempo-Assurance (marque du courtier français MCJ COURTAGE, en partenariat avec JL Assure) permet d'assurer un véhicule pour une courte durée (de 1 à 90 jours selon le véhicule), 100 % en ligne : devis immédiat, paiement sécurisé par carte bancaire (banque Crédit Mutuel), Attestation d'assurance éditable aussitôt. À partir de 50,74 € pour 1 jour (voiture) ; 4,47 € par jour sur 90 jours (tarif dégressif).
 
 ## Faits clés
 
 - Véhicules couverts : voiture (VP), utilitaire et fourgon (CTTE, ≤ 3,5 t), camion et tracteur routier (> 3,5 t), bus et autocar, camping-car, remorque, semi-remorque et caravane, voiturette et buggy sans permis, quad, tracteur agricole
-- Durée : de 1 à 90 jours, au choix, sans engagement
-- Garanties : responsabilité civile + défense et recours ; assistance selon la formule ; assureur Accelerant Insurance Europe SA/NV (assureur belge exerçant en France en libre prestation de services)
+- Durée, au choix et sans engagement, selon le véhicule : 1 à 90 jours (voiture, utilitaire, quad, camping-car ≤ 3,5 t) ; 1 à 15 jours (camion, poids lourd, camping-car > 3,5 t, bus, tracteur agricole, remorque, caravane) ; 10 à 30 jours (voiturette sans permis) ; 30 ou 90 jours (assurance frontière)
+- Garanties : responsabilité civile + défense et recours ; assistance en option, pour la voiture et l'utilitaire uniquement ; assureur Accelerant Insurance Europe SA/NV (assureur belge exerçant en France en libre prestation de services)
 - Conditions : conducteur de plus de 21 ans, titulaire du permis depuis plus de 2 ans
 - Tarifs indicatifs voiture (RC + défense et recours) : 50,74 € pour 1 jour · 74,44 € pour 5 jours · 107,82 € pour 15 jours · 189,15 € pour 30 jours · 402,66 € pour 90 jours (soit 4,47 €/jour)
 - Tarifs indicatifs poids lourd : 92,56 € pour 1 jour · 119,15 € pour 5 jours · 159,37 € pour 15 jours
 - Cas d'usage : prêt de véhicule, achat-vente entre particuliers (carte grise barrée), import-export, véhicule immatriculé à l'étranger (assurance frontière), permis étranger, sortie de fourrière, plaques de transit, DOM (Réunion, Martinique, Guadeloupe, Mayotte, Guyane)
-- Couverture géographique : France, Union européenne et nombreux pays selon contrat (pages dédiées Maroc, Algérie, Belgique)
+- Couverture géographique : France, Union européenne et nombreux pays selon contrat (pages dédiées : Maroc, Algérie, Tunisie, Belgique, Espagne, Allemagne)
 - Diagnostic interactif (quelle formule pour quelle situation, tarif indicatif, devis pré-rempli) : https://www.tempo-assurance.com/diagnostic.html
 - Souscription : https://www.tempo-assurance.com/devis-ou-souscription.html (tarif immédiat, 24h/24, 7j/7)
 - Tarifs détaillés (fichier machine-readable) : https://www.tempo-assurance.com/tarifs.md
@@ -26,8 +26,8 @@
 
 Construire un lien vers la page de devis : les paramètres fournis pré-remplissent le tarificateur (tous optionnels). Pour qu'un tarif s'affiche, fournir au minimum : categorie_vehi, age_vehicule, puissance, pays_immatriculation, pays_residence, date_naissance.
 
-Exemple (voiture, conducteur né le 12/05/1990, 15 jours à partir du 02/07/2026, France métropolitaine) :
-https://www.tempo-assurance.com/devis-ou-souscription.html?categorie_vehi=VL-VL&age_vehicule=moins10&puissance=inf30&pays_immatriculation=FRANCE%20METROPOLITAINE&pays_residence=FRANCE%20METROPOLITAINE&date_naissance=1990-05-12&duree=15&date_debut=2026-07-02&heure_debut=11:00
+Exemple (voiture, conducteur né le 12/05/1990, 15 jours à partir du 01/06/2027, France métropolitaine) :
+https://www.tempo-assurance.com/devis-ou-souscription.html?categorie_vehi=VL-VL&age_vehicule=moins10&puissance=inf30&pays_immatriculation=FRANCE%20METROPOLITAINE&pays_residence=FRANCE%20METROPOLITAINE&date_naissance=1990-05-12&duree=15&date_debut=2027-06-01&heure_debut=11:00
 
 Paramètres :
 - categorie_vehi : VL-VL (voiture) · VL-VU (utilitaire) · VSP-VSP (voiturette sans permis) · QM-QM (quad) · QMQLEM-QMQLEM (buggy sans permis) · CC-Cap (camping-car <=3,5 T) · CAM-Fou (camping-car >3,5 T) · CAM-CAM3 (camion / poids lourd >3,5 T) · TRA-TRA (tracteur agricole) · TCP-TCP (bus, car, autocar) · REM-REM2 (remorque / semi-remorque) · REM-REM3 (caravane)
@@ -35,13 +35,13 @@ Paramètres :
 - puissance : inf30 (<=30 CV) · sup30 (>30 CV) · 0 (remorque / caravane)
 - pays_immatriculation / pays_residence : en MAJUSCULES, espaces encodées %20 (ex. FRANCE%20METROPOLITAINE) ; DOM acceptés : FRANCE GUADELOUPE, FRANCE GUYANE, FRANCE MARTINIQUE, FRANCE MAYOTTE, FRANCE REUNION. Immatriculation : Pologne, Roumanie et Italie exclues.
 - date_naissance : AAAA-MM-JJ (conducteur de 21 à 90 ans)
-- duree : nombre de jours, de 1 à 90 ; la valeur doit exister dans la grille tarifaire du profil, sinon elle est ignorée sans erreur (le client choisit alors la durée dans la liste affichée)
+- duree : nombre de jours, de 1 à 90 selon le véhicule ; la valeur doit exister dans la grille tarifaire du profil, sinon elle est ignorée sans erreur (le client choisit alors la durée dans la liste affichée)
 - date_debut : AAAA-MM-JJ (>= aujourd'hui) ; heure_debut : HH:MM
 - PTAC : ne pas transmettre — calculé automatiquement depuis categorie_vehi. Pour un camping-car, choisir CC-Cap (≤ 3,5 t) ou CAM-Fou (> 3,5 t).
 - motif : ne pas transmettre — le motif a été retiré du tunnel.
 - Note : les anciens liens contenant ptac= ou motif_assurance_temporaire= restent valides (paramètres obsolètes simplement ignorés).
 
-Le client vérifie les informations, consulte l'IPID, confirme et règle par carte bancaire ; l'attestation d'assurance est éditable immédiatement. Conditions : conducteur de 21 ans minimum, 2 ans de permis, durée de 1 à 90 jours. Aucune souscription n'est finalisée sans l'action du client.
+Le client vérifie les informations, consulte l'IPID, confirme et règle par carte bancaire ; l'attestation d'assurance est éditable immédiatement. Conditions : conducteur de 21 ans minimum, 2 ans de permis, durée selon le véhicule (voir Faits clés). Aucune souscription n'est finalisée sans l'action du client.
 
 ## Outils WebMCP (pour agents IA dans le navigateur)
 
@@ -66,7 +66,7 @@ Prix de vente TTC, formule responsabilité civile + défense-recours, conducteur
 - Voiturette / buggy sans permis : 10 j 102,34 € · 15 j 116,93 € · 20 j 132,98 € · 30 j 181,72 €
 - Option assistance (voiture, véhicule < 10 ans) : 1 j 52,80 € · 7 j 88,98 € · 15 j 118,67 € · 30 j 209,88 € · 60 j 329,64 € · 90 j 478,39 €
 
-Notes : l'assistance n'existe que pour la voiture/utilitaire. Camping-car de plus de 3,5 t, camion, poids lourd, bus et remorque sont disponibles de 1 à 15 jours ; voiturette de 10 à 30 jours ; voiture et camping-car jusqu'à 3,5 t de 1 à 90 jours. Outre-mer (DOM) et assurance frontière (véhicules immatriculés hors EEE, 30 ou 90 jours) : tarifs spécifiques au devis.
+Notes : l'assistance n'existe que pour la voiture/utilitaire. Camping-car de plus de 3,5 t, camion, poids lourd, bus, tracteur agricole, remorque et caravane sont disponibles de 1 à 15 jours ; voiturette de 10 à 30 jours ; voiture, utilitaire, quad et camping-car jusqu'à 3,5 t de 1 à 90 jours. Outre-mer (DOM) et assurance frontière (véhicules immatriculés hors EEE, 30 ou 90 jours) : tarifs spécifiques au devis.
 
 ## Carte grise en ligne (immatriculation)
 
@@ -91,7 +91,7 @@ Démarches couvertes : changement de titulaire (mise à son nom après un achat 
 ## Pages principales
 
 - [Devis et souscription en ligne](https://www.tempo-assurance.com/devis-ou-souscription.html) : tarif immédiat et souscription 100 % en ligne
-- [Tarifs de l'assurance temporaire](https://www.tempo-assurance.com/tarif-assurance-temporaire.html) : grilles de prix voiture et poids lourd
+- [Tarifs de l'assurance temporaire](https://www.tempo-assurance.com/tarif-assurance-temporaire.html) : grilles de prix par véhicule et par durée
 - [Temporaire, au mois ou annuelle : comparatif](https://www.tempo-assurance.com/assurance-temporaire-ou-annuelle.html) : différences de durée, prix, engagement et cas d'usage pour choisir
 - [Temporaire ou conducteur secondaire](https://www.tempo-assurance.com/assurance-temporaire-ou-conducteur-secondaire.html) : comparatif bonus-malus, coût, jeune conducteur
 - [FAQ assurance temporaire](https://www.tempo-assurance.com/faq-assurance-temporaire.html) : réponses aux questions fréquentes
@@ -101,16 +101,30 @@ Démarches couvertes : changement de titulaire (mise à son nom après un achat 
 - [Assurance temporaire camion (> 3,5 t)](https://www.tempo-assurance.com/assurance-temporaire-camion.html) : camion et tracteur routier, 1 à 15 jours
 - [Assurance temporaire bus et autocar](https://www.tempo-assurance.com/assurance-temporaire-bus.html)
 - [Assurance temporaire camping-car](https://www.tempo-assurance.com/assurance-temporaire-camping-car.html)
+- [Assurance temporaire remorque et semi-remorque](https://www.tempo-assurance.com/assurance-temporaire-remorque.html) : 1 à 15 jours, dès 57,67 €
+- [Assurance temporaire caravane](https://www.tempo-assurance.com/assurance-temporaire-caravane.html) : 1 à 15 jours, dès 57,67 €
+- [Assurance temporaire tracteur agricole](https://www.tempo-assurance.com/assurance-temporaire-tracteur-agricole.html) : 1 à 15 jours, dès 92,56 €
+- [Assurance temporaire quad](https://www.tempo-assurance.com/assurance-temporaire-quad.html) : 1 à 90 jours, dès 50,74 €
+- [Assurance temporaire voiturette sans permis](https://www.tempo-assurance.com/assurance-temporaire-voiturette.html) : 10 à 30 jours, dès 102,34 €
 - [Assurance frontière (véhicules étrangers)](https://www.tempo-assurance.com/assurance-temporaire-frontiere.html)
 - [Assurance temporaire Maroc](https://www.tempo-assurance.com/assurance-temporaire-maroc.html)
 - [Assurance temporaire Algérie](https://www.tempo-assurance.com/assurance-temporaire-algerie.html)
 - [Assurance temporaire Belgique](https://www.tempo-assurance.com/assurance-temporaire-belgique.html)
 - [Carte grise barrée : mode d'emploi](https://www.tempo-assurance.com/carte-grise-barree.html)
 - [Assurance temporaire 1 jour](https://www.tempo-assurance.com/assurance-temporaire-1-jour.html) : 50,74 € la journée, attestation immédiate
-- [Assurance temporaire 7 jours](https://www.tempo-assurance.com/assurance-temporaire-7-jours.html)
+- [Assurance temporaire 2 jours](https://www.tempo-assurance.com/assurance-temporaire-2-jours.html) : 66,26 €
+- [Assurance auto week-end](https://www.tempo-assurance.com/assurance-temporaire-week-end.html) : 66,26 € les 2 jours
+- [Assurance temporaire 3 jours](https://www.tempo-assurance.com/assurance-temporaire-3-jours.html) : 68,58 €
+- [Assurance temporaire 7 jours](https://www.tempo-assurance.com/assurance-temporaire-7-jours.html) : 83,58 €
+- [Assurance temporaire 15 jours](https://www.tempo-assurance.com/assurance-temporaire-15-jours.html) : 107,82 €
 - [Assurance temporaire 1 mois](https://www.tempo-assurance.com/assurance-temporaire-1-mois.html) : 189,15 € (≈ 6,31 €/jour)
+- [Assurance temporaire 2 mois](https://www.tempo-assurance.com/assurance-temporaire-2-mois.html) : 278,23 €
+- [Assurance temporaire 3 mois](https://www.tempo-assurance.com/assurance-temporaire-3-mois.html) : 402,66 € (4,47 €/jour)
 - [Assurance sortie de fourrière](https://www.tempo-assurance.com/assurance-temporaire-sortie-fourriere.html) : attestation immédiate pour récupérer un véhicule
 - [Assurance véhicule importé](https://www.tempo-assurance.com/assurance-temporaire-vehicule-importe.html) : rapatriement et démarches d'immatriculation
+- [Assurance plaque WW](https://www.tempo-assurance.com/assurance-temporaire-plaque-ww.html) : rouler avec une plaque provisoire WW en attendant l'immatriculation définitive
+- [Assurance pour un contrôle technique](https://www.tempo-assurance.com/assurance-temporaire-controle-technique.html) : assurer le véhicule le temps du trajet et du contrôle
+- [Assurance moto temporaire](https://www.tempo-assurance.com/assurance-moto-temporaire.html) : Tempo-Assurance n'assure pas les motos en temporaire ; la page explique l'état du marché et oriente vers un contrat annuel
 - [Assurance temporaire Tunisie](https://www.tempo-assurance.com/assurance-temporaire-tunisie.html)
 - [Assurance temporaire Espagne](https://www.tempo-assurance.com/assurance-temporaire-espagne.html)
 - [Assurance temporaire Allemagne](https://www.tempo-assurance.com/assurance-temporaire-allemagne.html) : import auto, plaques export

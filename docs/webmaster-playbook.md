@@ -366,6 +366,8 @@ estimateurs, tarificateur) est testée en cliquant jusqu'au résultat avant le c
 
 - **Dimanche** : veille auto (`veille-auto.html`), édition n+1, archivage de la précédente
   en `veille-auto-AAAA-MM-JJ.html` avec bandeau « édition archivée ». Voir `blog-calendrier.md`.
+  Dans l'archive, remplacer aussi le titre (« Veille auto n°15 (13 décembre 2026) : départs de Noël »), `og:title`,
+  `og:url`, l'adresse canonique et `mainEntityOfPage` par ceux de l'archive (contrôlé par `verif-qualite.mjs`).
 - **Lundi** : brève d'actualité dans `actualites.html`.
 - Enregistrer toute nouvelle page dans `blog.html`, `sitemap.xml` et `llms.txt`.
 
@@ -658,6 +660,25 @@ investir pour le SEO.
   et la conversion Google Ads ne voient plus que les visiteurs qui ont accepté. Ce n'est pas une perte de trafic.
   Hypothèse à vérifier en fin de semaine, quand Search Console aura le 06/12 : une partie de la baisse est réelle
   (fin du pic du 04/12, ChatGPT en repli depuis le 02/12 : 10 à 22 sessions par jour contre 25 à 64 la semaine d'avant).
+
+- **23/12/2026 (audit SEO et IA : 5 corrections)** : à la demande du propriétaire.
+  1. `tarifs.md` répondait 404 en ligne depuis sa création (29/06) : la règle du `.htaccess` qui bloque les `.md`
+     internes le bloquait aussi, alors que `llms.txt` y envoie les assistants IA. Exception ajoutée pour `/tarifs.md`
+     seul ; les autres `.md` restent en 404. Règles testées dans un Apache local.
+  2. Durées : « 1 à 90 jours » était écrit pour tous les véhicules (`llms.txt`, `tarifs.md`, page « tous véhicules »,
+     accueil, pied de page) et la FAQ annonçait 1 à 90 jours pour un camion (15 maximum). Écrire « selon le véhicule »
+     dès qu'une phrase cite un camion, un bus, une remorque, une caravane ou une voiturette. `llms.txt` complété
+     (15 pages absentes) et daté.
+  3. `dateModified` aligné sur le `lastmod` du sitemap quand il était plus ancien (hors archives de la veille, qui
+     gardent la date de leur édition). Quand une page change, mettre les deux à jour ensemble.
+  4. 12 archives de la veille avaient le titre et l'adresse canonique de l'édition courante tout en étant dans le
+     sitemap : titre et adresse propres, comme les éditions 1 à 3. Contrôle bloquant ajouté.
+  5. Image de partage `images/partage-tempo-assurance.jpg` (1200 × 630) sur les 55 pages qui n'en avaient pas ; rue
+     ajoutée à l'adresse des données structurées ; `/index.html` redirigé vers `/` ; lien vers À propos sur l'accueil.
+  Tunnel JL Assure : décalages disparus au 23/12 (0,002 sur les questions 1 à 5, contre 0,42 le 18/12 ; une question
+  par écran). Attendre que Search Console repasse au vert (données sur 28 jours) avant « Valider la correction ».
+  À mesurer à partir du 20/01/2027 : part de ChatGPT dans les sessions GA4 (20 % du 28/09 au 01/11, 11,5 % du 30/11 au
+  20/12). Lire la part, pas le volume : le bandeau cookies du 05/12 fait baisser toutes les sources.
 
 - **18/12/2026 (CLS mobile : la cause est dans le tunnel JL Assure)** : Search Console, Core Web Vitals mobile :
   53 URL « lentes » (un seul groupe, exemple l'accueil), **CLS du groupe 0,46**, passage au rouge vers le 18-21/11,
