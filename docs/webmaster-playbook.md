@@ -663,6 +663,26 @@ investir pour le SEO.
   Hypothèse à vérifier en fin de semaine, quand Search Console aura le 06/12 : une partie de la baisse est réelle
   (fin du pic du 04/12, ChatGPT en repli depuis le 02/12 : 10 à 22 sessions par jour contre 25 à 64 la semaine d'avant).
 
+- **26/12/2026 (réponses IA de Google : point de départ et 3 pages réécrites)** : demande du propriétaire (« être dans
+  la réponse »). Relevé du 26/12 fait par lui, session privée, 10 recherches : 10 Aperçus IA sur 10, **Tempo cité dans
+  6** (assurance auto temporaire, immédiate en ligne, comment souscrire, laquelle choisir, combien coûte, plaque WW),
+  absent de 4 (assurance auto 1 jour, carte grise barrée, jour de l'achat, prêt à un jeune conducteur). Search Console,
+  rapport IA générative 27/11-24/12 : 24,2 k impressions, 852 clics, soit environ 23 % et 35 % du site. Ce rapport
+  n'est pas dans l'API : à relever à la main. Réglage « IA générative dans la Recherche » : **Inclure** (obligatoire
+  depuis le 02/12/2026, ne jamais le passer sur Exclure).
+  Règles Google (guide « AI optimization », lu le 26/12) : pas d'optimisation spéciale, `llms.txt` et `.md` ignorés par
+  Google, une page par variante de question = abus de contenu en masse. Ce qui compte : contenu exact, à jour, que les
+  autres n'ont pas. Donc enrichir les pages existantes, pas en créer.
+  Pages réécrites, titres et H1 inchangés : **1 jour** (prix par véhicule, choix entre 1, 2 et 3 jours, FVA et 72 h,
+  étapes, étranger), **carte grise barrée** (réponse en tête, assurance du vendeur, tableau par situation),
+  **voiture d'occasion** (étapes du jour de l'achat). Erreur corrigée : le contrat du vendeur ne s'arrête pas à la vente,
+  il est suspendu **le lendemain à 0 h** (art. L.121-11 du Code des assurances).
+  Tableaux sur mobile : `.tableau` a une largeur minimale de 560 px qui cache les colonnes de prix ; utiliser
+  `tableau mentions` et autoriser le retour à la ligne.
+  **À remesurer vers le 26/01/2027** : mêmes 10 recherches, et rapport IA de Search Console.
+  À confirmer par JL Assure : la FAQ dit qu'un contrat doit durer plus de 3 jours pour valoir à l'étranger, alors que
+  des pages pays (Belgique) annoncent 1 à 90 jours.
+
 - **23/12/2026 (audit SEO et IA : 5 corrections)** : à la demande du propriétaire.
   1. `tarifs.md` répondait 404 en ligne depuis sa création (29/06) : la règle du `.htaccess` qui bloque les `.md`
      internes le bloquait aussi, alors que `llms.txt` y envoie les assistants IA. Exception ajoutée pour `/tarifs.md`
