@@ -680,8 +680,17 @@ investir pour le SEO.
   Tableaux sur mobile : `.tableau` a une largeur minimale de 560 px qui cache les colonnes de prix ; utiliser
   `tableau mentions` et autoriser le retour à la ligne.
   **À remesurer vers le 26/01/2027** : mêmes 10 recherches, et rapport IA de Search Console.
-  À confirmer par JL Assure : la FAQ dit qu'un contrat doit durer plus de 3 jours pour valoir à l'étranger, alors que
-  des pages pays (Belgique) annoncent 1 à 90 jours.
+  **Étranger, tranché le 26/12** : aucune durée minimale. CG Accelerant en vigueur (réf. CG_AUTOTEMPO_AERIAL_102026, §1.2) :
+  France et pays non rayés sur la carte internationale ou le Mémo Véhicule Assuré ; article L.211-4 : toute l'Union
+  européenne, quelle que soit la durée. La FAQ (« plus de 3 jours ») était fausse, corrigée.
+  Document : https://www.jlassure.com/jladownload/VPASS/Conditions_G%C3%A9nrales_ACL.pdf (AERIAL Assurances pour le
+  compte d'Accelerant). Autres points lus, **à faire confirmer par JL Assure avant d'être publiés en chiffres** :
+  contrat non renouvelable (la page devis de JL dit le contraire) ; conducteur : 2 sinistres matériels et 1 corporel
+  responsables maximum, aucune condamnation alcool ou stupéfiants, pas de suspension ni d'annulation de permis depuis
+  5 ans, pas de résiliation pour sinistre, infraction, alcool ou stupéfiants, pas de conducteur malussé (la résiliation
+  pour non-paiement n'est pas dans la liste) ; exclus : véhicules de société et de fonction, livraison, transport
+  pour compte d'autrui ou à titre onéreux, auto-école, loueurs avec plaque étrangère, deux-roues.
+  Page Documentation : 2 liens PDF morts (404) remplacés par les adresses actuelles.
 
 - **23/12/2026 (audit SEO et IA : 5 corrections)** : à la demande du propriétaire.
   1. `tarifs.md` répondait 404 en ligne depuis sa création (29/06) : la règle du `.htaccess` qui bloque les `.md`
