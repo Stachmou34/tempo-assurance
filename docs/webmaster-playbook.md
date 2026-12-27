@@ -183,7 +183,8 @@ vraie requête de marque est « tempo assurance », 1 725 impressions.
   **MCJ Courtage, ORIAS 26008651**.
 - **Voiturette (voiture sans permis) : le contrat accepte un conducteur sans aucun permis** (confirmé par le
   propriétaire le 27/12/2026). La règle « permis depuis 2 ans » ne s'y applique donc pas. La loi exige le permis AM
-  pour les personnes nées à partir du 01/01/1988. Permis suspendu ou annulé : non tranché, ne rien promettre.
+  pour les personnes nées à partir du 01/01/1988. Permis B suspendu ou annulé : accepté aussi (confirmé le
+  27/12/2026), à condition que le juge n'ait pas interdit les véhicules sans permis. Toujours dire cette condition.
 - **Ne jamais citer de critère d'antécédents chiffré** (nombre d'accidents, sinistres, condamnations) tant que les
   conditions générales Accelerant n'ont pas été lues : ceux du site venaient des CG HDI et ont été retirés le 15/10.
 - Interdits absolus : moto, « camion < 3,5 t », annoncer 23 ans comme minimum, prix 90 j à 290,16 €.
