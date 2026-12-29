@@ -1216,3 +1216,7 @@ investir pour le SEO.
   actuelle au registre de l'ACPR liste la branche 10 (responsabilité civile automobile), sans date. Questions posées au
   propriétaire pour JL Assure : date du changement, conditions générales et document d'information Accelerant,
   confirmation écrite de l'autorisation pour la branche 10 en France et de son représentant pour les sinistres en France.
+- **29/12/2026** : la surveillance SSL lisait le certificat de la passerelle réseau de la routine (émetteur « Anthropic »),
+  pas celui du site. Elle annonçait « valide 23 jours » alors que le vrai certificat (GlobalSign AlphaSSL, annuel) expirait
+  5 jours plus tard, le 03/01/2027. Corrigé : passage par le proxy, émetteur affiché, alerte à 30 jours. **Leçon** : une date
+  d'expiration qui avance chaque jour n'était pas un renouvellement, c'était le signe qu'on ne mesurait pas le bon objet.
