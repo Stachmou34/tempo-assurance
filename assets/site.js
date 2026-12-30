@@ -107,6 +107,13 @@
   var lastModalFocus = null;
   var modalOuvertA = 0;   /* durée passée dans le tarificateur, pour le raccourci écran d'accueil (plus bas) */
 
+  /* Téléphone : hauteur de fenêtre FIXE dès l'ouverture (30/12/2026). Avant, elle partait de 420 px puis
+     s'étirait et se recentrait quand jlassure postait sa hauteur : CLS de 0,115 à chaque ouverture, compté
+     par Google car il arrive plus de 500 ms après l'appui. svh : ne bouge pas avec la barre du navigateur. */
+  function modalFixe() {
+    return !!(window.matchMedia && window.matchMedia('(max-width:760px)').matches);
+  }
+
   function openModal(extra) {
     if (!modal) return;
     lastModalFocus = document.activeElement;
@@ -123,10 +130,18 @@
     if (frame) {
       var c = modal.querySelector('.modal-content');
       var bd = modal.querySelector('.modal-body');
-      if (c) { c.style.height = 'auto'; c.style.maxHeight = '92vh'; }
       if (bd) { bd.style.overflow = 'auto'; bd.style.minHeight = '0'; }
-      frame.style.transition = 'height .25s ease';
-      frame.style.height = '420px';
+      if (modalFixe()) {
+        if (c) { c.style.height = '92vh'; c.style.height = '92svh'; c.style.maxHeight = 'none'; }
+        if (bd) bd.style.flex = '1 1 auto';
+        frame.style.transition = 'none';
+        frame.style.minHeight = '100%';
+        if (!frame.style.height) frame.style.height = '100%';
+      } else {
+        if (c) { c.style.height = 'auto'; c.style.maxHeight = '92vh'; }
+        frame.style.transition = 'height .25s ease';
+        frame.style.height = '420px';
+      }
     }
     if (!modal.classList.contains('show')) modalOuvertA = Date.now();
     modal.classList.add('show');
@@ -198,7 +213,7 @@
     var body = modalEl.querySelector('.modal-body');
     var frame = modalEl.querySelector('iframe');
     if (!content || !frame) return;
-    frame.style.transition = 'height .25s ease';
+    if (!modalFixe()) frame.style.transition = 'height .25s ease';
     if (body) { body.style.overflow = 'auto'; body.style.minHeight = '0'; }
     var t;
     window.addEventListener('message', function (e) {
@@ -208,8 +223,8 @@
       if (isNaN(h) || h < 200) return;
       clearTimeout(t);
       t = setTimeout(function () {
-        content.style.height = 'auto';
-        content.style.maxHeight = '92vh';
+        /* téléphone : seule l'iframe grandit, à l'intérieur d'une fenêtre qui ne bouge pas */
+        if (!modalFixe()) { content.style.height = 'auto'; content.style.maxHeight = '92vh'; }
         frame.style.height = h + 'px';
       }, 250);
     }, false);

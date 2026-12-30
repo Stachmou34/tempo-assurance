@@ -13,6 +13,7 @@
  */
 import { createHash } from 'crypto';
 import { connect } from 'tls';
+import { request as requeteHttp } from 'http';
 import { existsSync } from 'node:fs';
 import { execSync } from 'child_process';
 
@@ -27,7 +28,7 @@ const PAGES = [
 ];
 /* Seuils : au-dela, on alerte. */
 const SEUIL_LENT = 2.0;        // secondes
-const SEUIL_SSL  = 15;         // jours restants
+const SEUIL_SSL  = 30;         // jours restants
 
 const alertes = [], infos = [];
 const md5 = s => createHash('md5').update(s).digest('hex').slice(0, 12);
@@ -101,20 +102,49 @@ try {
   infos.push(`Deploiement : controle impossible (${e.message.split('\n')[0]})`);
 }
 
-/* ---------- 3. Certificat SSL ---------- */
-await new Promise(res => {
-  const sock = connect({ host: HOTE, port: 443, servername: HOTE }, () => {
+/* ---------- 3. Certificat SSL ----------
+ * Dans l'environnement de la routine, une connexion TLS directe tombe sur une passerelle qui
+ * presente SON certificat (emetteur « Anthropic »), renouvele chaque jour. Jusqu'au 29/12/2026
+ * le script lisait celui-la et annoncait « valide 29 jours » alors que le vrai certificat
+ * GlobalSign expirait le 03/01/2027. On passe donc par le proxy quand il existe, et on refuse
+ * de conclure si l'emetteur n'est pas une autorite publique. */
+const lireCertificat = () => new Promise((res, rej) => {
+  const lire = sock => {
     const c = sock.getPeerCertificate();
-    if (!c || !c.valid_to) { infos.push('SSL : certificat illisible'); sock.end(); return res(); }
-    const jours = Math.floor((new Date(c.valid_to) - Date.now()) / 86400000);
-    const d = new Date(c.valid_to).toISOString().slice(0, 10);
-    if (jours <= SEUIL_SSL) alertes.push(`CERTIFICAT SSL : expire dans ${jours} jour(s), le ${d}`);
-    else infos.push(`SSL : valide encore ${jours} jours (jusqu'au ${d})`);
-    sock.end(); res();
-  });
-  sock.on('error', e => { infos.push(`SSL : verification impossible (${e.message})`); res(); });
-  sock.setTimeout(8000, () => { infos.push('SSL : delai depasse'); sock.destroy(); res(); });
+    sock.destroy();
+    c && c.valid_to ? res(c) : rej(new Error('certificat illisible'));
+  };
+  /* Un certificat expire doit etre lu et signale, pas confondu avec une panne reseau. */
+  const tls = opts => {
+    const s = connect({ servername: HOTE, rejectUnauthorized: false, ...opts }, () => lire(s));
+    s.on('error', rej);
+  };
+  setTimeout(() => rej(new Error('delai depasse')), 15000).unref();
+  const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
+  if (!proxy) return tls({ host: HOTE, port: 443 });
+  const u = new URL(proxy);
+  const headers = u.username ? { 'Proxy-Authorization': 'Basic ' + Buffer.from(
+    `${decodeURIComponent(u.username)}:${decodeURIComponent(u.password)}`).toString('base64') } : {};
+  const r = requeteHttp({ host: u.hostname, port: u.port || 80, method: 'CONNECT', path: `${HOTE}:443`, headers });
+  r.on('connect', (rep, socket) => rep.statusCode === 200
+    ? tls({ socket }) : rej(new Error(`proxy HTTP ${rep.statusCode}`)));
+  r.on('error', rej);
+  r.end();
 });
+try {
+  const c = await lireCertificat();
+  const emetteur = `${c.issuer?.O || '?'}, ${c.issuer?.CN || '?'}`;
+  const fin = new Date(c.valid_to);
+  const jours = Math.floor((fin - Date.now()) / 86400000);
+  const d = fin.toISOString().slice(0, 10);
+  if (/anthropic|egress|gateway|proxy/i.test(emetteur))
+    alertes.push(`SSL NON VERIFIE : certificat de la passerelle reseau (${emetteur}), pas celui du site`);
+  else if (jours < 0) alertes.push(`CERTIFICAT SSL EXPIRE depuis le ${d} (${emetteur})`);
+  else if (jours <= SEUIL_SSL) alertes.push(`CERTIFICAT SSL : expire dans ${jours} jour(s), le ${d} (${emetteur})`);
+  else infos.push(`SSL : valide encore ${jours} jours, jusqu'au ${d} (${emetteur})`);
+} catch (e) {
+  alertes.push(`SSL NON VERIFIE : ${e.message}`);
+}
 
 /* ---------- Rapport ---------- */
 infos.forEach(i => console.log('  ' + i));

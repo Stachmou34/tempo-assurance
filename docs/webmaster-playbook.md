@@ -1216,3 +1216,16 @@ investir pour le SEO.
   actuelle au registre de l'ACPR liste la branche 10 (responsabilité civile automobile), sans date. Questions posées au
   propriétaire pour JL Assure : date du changement, conditions générales et document d'information Accelerant,
   confirmation écrite de l'autorisation pour la branche 10 en France et de son représentant pour les sinistres en France.
+- **29/12/2026** : la surveillance SSL lisait le certificat de la passerelle réseau de la routine (émetteur « Anthropic »),
+  pas celui du site. Elle annonçait « valide 23 jours » alors que le vrai certificat (GlobalSign AlphaSSL, annuel) expirait
+  5 jours plus tard, le 03/01/2027. Corrigé : passage par le proxy, émetteur affiché, alerte à 30 jours. **Leçon** : une date
+  d'expiration qui avance chaque jour n'était pas un renouvellement, c'était le signe qu'on ne mesurait pas le bon objet.
+- **30/12/2026 (CLS mobile : une part venait aussi de chez nous)** : Search Console affiche un groupe de 53 URL à 0,13
+  (0,46 le 18/12), `/assurance-temporaire-auto.html` à 0,54, accueil à 0,10. Chargement et défilement : 0 sur les 5 pages
+  testées. Mais à l'**ouverture de la fenêtre du tarificateur**, `.modal-content` partait de 420 px puis s'étirait et se
+  recentrait en 250 ms à la réception de la hauteur jlassure : **0,115 par ouverture**, non excusé car plus de 500 ms après
+  l'appui. La conclusion du 18/12 (« rien à corriger côté Tempo ») était donc incomplète. Corrigé dans `site.js` (v22),
+  sous 760 px : fenêtre à hauteur fixe (`92svh`), seule l'iframe grandit à l'intérieur. Mesuré : 0,114 → 0 (questions 1
+  à 5), 0 aussi à 320 px, en paysage, avec un contenu de 1 500 px et à la réouverture. Iframe JL : 0,002 au plus.
+  Non testé : questions 7 à 9 et suite du tunnel (panne JL du 26/12 liée à l'adresse IP). Ordinateur inchangé.
+  Après mise en ligne : « Valider la correction », puis 28 jours de données.
