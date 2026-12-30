@@ -1229,3 +1229,9 @@ investir pour le SEO.
   à 5), 0 aussi à 320 px, en paysage, avec un contenu de 1 500 px et à la réouverture. Iframe JL : 0,002 au plus.
   Non testé : questions 7 à 9 et suite du tunnel (panne JL du 26/12 liée à l'adresse IP). Ordinateur inchangé.
   Après mise en ligne : « Valider la correction », puis 28 jours de données.
+- **30/12/2026 (PageSpeed accueil)** : mobile 95, ordinateur 100 ; accessibilité, bonnes pratiques, SEO 100. Le test (18 h 51)
+  précède la mise en ligne de `site.js` v22. Parcours complet refait en ligne ensuite, 390 px, processeur ralenti ×4
+  (chargement, défilement, cookies, menu, tarificateur ouvert puis fermé) : **CLS 0** sur l'accueil et la page auto.
+  `noel.js` : aucun effet sur le CLS, mais 1,9 à 2,3 s de travail processeur contre 0,4 à 0,5 s sans lui. Fin automatique
+  le 07/01 ; retirer ensuite le fichier et ses appels. Logo AVIF : type inconnu du serveur, donc ni type ni cache ;
+  corrigé dans `.htaccess` (cache 1 an, comme le PNG : **renommer le fichier si le logo change**).
