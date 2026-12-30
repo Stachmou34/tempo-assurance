@@ -119,6 +119,11 @@ RedirectMatch 404 (?i)^/(?!tarifs\.md$).*\.md$
     application/xml application/rss+xml image/svg+xml
 </IfModule>
 
+# Type des images AVIF, inconnu du serveur : sans lui, le logo partait sans type ni durée de cache
+<IfModule mod_mime.c>
+  AddType image/avif .avif
+</IfModule>
+
 # Cache navigateur des ressources statiques
 <IfModule mod_expires.c>
   ExpiresActive On
@@ -131,6 +136,7 @@ RedirectMatch 404 (?i)^/(?!tarifs\.md$).*\.md$
   ExpiresByType image/svg+xml "access plus 1 year"
   ExpiresByType image/x-icon "access plus 1 year"
   ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 year"
   ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType application/font-woff "access plus 1 year"
   ExpiresByType text/html "access plus 0 seconds"
