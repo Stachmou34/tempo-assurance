@@ -20,7 +20,8 @@ const MAX_BODY = 1 << 20; /* 1 Mo */
 
 function json(res, status, obj) {
   const body = JSON.stringify(obj);
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(body) });
+  /* no-transform : le proxy (Cloudflare) garde le Content-Length au lieu de découper la réponse */
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(body), 'Cache-Control': 'no-store, no-transform' });
   res.end(body);
 }
 
@@ -34,8 +35,7 @@ const server = http.createServer(function (req, res) {
   /* Sondes de découverte OAuth (clients MCP, p.ex. Claude) : un 404 explicite
      indique que le connecteur est « sans authentification » (outils en lecture
      seule, publics). À garder AVANT le catch-all token ci-dessous. */
-  if (req.method === 'GET' && (url === '/.well-known/oauth-protected-resource' ||
-      url === '/.well-known/oauth-authorization-server')) {
+  if (req.method === 'GET' && /^\/\.well-known\/(oauth-protected-resource|oauth-authorization-server|openid-configuration)(\/|$)/.test(url)) {
     res.writeHead(404); return res.end('no auth');
   }
 
@@ -49,6 +49,10 @@ const server = http.createServer(function (req, res) {
   }
 
   if (url !== '/mcp' && url !== '/muse') { res.writeHead(404); return res.end('Not found'); }
+
+  /* GET /muse : 405, prévu par la norme MCP quand le serveur n'émet rien de lui-même. Un canal
+     ouvert et muet serait coupé par le proxy, ce que le client prend pour une panne. */
+  if (req.method === 'GET' && url === '/muse') { res.writeHead(405, { Allow: 'POST', 'Content-Length': 0 }); return res.end(); }
 
   /* GET /mcp : ouverture du canal SSE (aucun message proactif à émettre ici) */
   if (req.method === 'GET') {
@@ -78,6 +82,11 @@ const server = http.createServer(function (req, res) {
     });
   });
 });
+
+/* Le proxy de Render réutilise ses connexions : avec les 5 s par défaut de Node, une requête peut
+   arriver sur une connexion que l'on vient de fermer (coupure sans réponse, vue le 01/01/2027). */
+server.keepAliveTimeout = 120000;
+server.headersTimeout = 125000;
 
 if (require.main === module) {
   server.listen(PORT, function () {

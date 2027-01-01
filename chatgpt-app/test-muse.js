@@ -39,3 +39,20 @@ const faux = { apiKey: 'k', fetchImpl: async function (u, o) { const b = JSON.pa
   assert.ok(/RC \+ Défense et Recours, frais/.test(await t('CAM-CAM3', 'moins10')));
   console.log('  ✓ /mcp : garanties annoncées selon le véhicule');
 })().catch(function (e) { console.error(e); process.exit(1); });
+
+/* Transport HTTP : /muse et découverte OAuth */
+(async function () {
+  process.env.OPENAI_DOMAIN_VERIFICATION = 'jeton';
+  const { server } = require('./server-http');
+  await new Promise(function (r) { server.listen(0, '127.0.0.1', r); });
+  const B = 'http://127.0.0.1:' + server.address().port;
+  const g = await fetch(B + '/muse'); assert.strictEqual(g.status, 405);
+  const l = await fetch(B + '/muse', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) });
+  const corps = await l.text(); assert.ok(l.status === 200 && Number(l.headers.get('content-length')) === Buffer.byteLength(corps) && /no-transform/.test(l.headers.get('cache-control')));
+  for (const u of ['oauth-protected-resource', 'oauth-protected-resource/muse', 'oauth-authorization-server/muse', 'openid-configuration']) assert.strictEqual((await fetch(B + '/.well-known/' + u)).status, 404);
+  assert.strictEqual(await (await fetch(B + '/.well-known/openai-apps-challenge')).text(), 'jeton');
+  const c = new AbortController(); const m = await fetch(B + '/mcp', { signal: c.signal }); assert.ok(m.status === 200 && /event-stream/.test(m.headers.get('content-type'))); c.abort();
+  assert.ok(server.keepAliveTimeout > 100000);
+  console.log('  ✓ transport : /muse, longueur annoncée, OAuth absent, /mcp inchangé');
+  server.closeAllConnections(); server.close();
+})().catch(function (e) { console.error(e); process.exit(1); });
