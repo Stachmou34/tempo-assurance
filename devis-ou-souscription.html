@@ -62,7 +62,7 @@
     "areaServed": "FR",
     "availableLanguage": "French"
   },
-  "priceRange": "de 50,74 € (1 jour) à 478,39 € (90 jours) — dégressif, dès 4,47 €/jour",
+  "priceRange": "de 50,74 € (1 jour) à 486,49 € (90 jours) — dégressif, dès 4,47 €/jour",
   "areaServed": "FR"
 }
 	</script>
@@ -92,6 +92,13 @@
 	     Consent Mode v2. Le choix du visiteur (bandeau dans assets/site.js) est lu ici avant de charger Google ;
 	     sans accord, aucun cookie n'est déposé (Clarity fonctionne alors sans cookie). -->
 	<script>
+		/* Lien pré-rempli : retire la date de naissance de l'adresse AVANT toute mesure d'audience ; site.js lit la copie. */
+		(function () {
+			window.__tempoRecherche = location.search;
+			if (!/[?&]date_naissance=/.test(location.search) || !window.history || !history.replaceState) return;
+			var q = location.search.slice(1).split('&').filter(function (p) { return p.indexOf('date_naissance=') !== 0; }).join('&');
+			history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+		})();
 		window.dataLayer = window.dataLayer || [];
 		function gtag(){dataLayer.push(arguments);}
 		(function () {
@@ -209,7 +216,7 @@
 						<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Défense pénale &amp; recours suite à accident</li>
 						<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <a href="faq-assurance-temporaire.html#q-est-ce-que-l-attestation-d-assurance-provisoire-qu" target="_blank" rel="noopener" title="L'attestation est-elle valable pour circuler ? (nouvel onglet)" style="color:inherit;text-decoration-style:dotted;text-underline-offset:3px">Attestation d'assurance éditable immédiatement</a></li>
 						<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <a href="faq-assurance-temporaire.html#q-peut-on-resilier-un-contrat-auto-tempo" target="_blank" rel="noopener" title="Pas de reconduction : le contrat s'arrête seul à la date choisie (nouvel onglet)" style="color:inherit;text-decoration-style:dotted;text-underline-offset:3px">Sans engagement, de 1 à 90 jours, au choix</a></li>
-						<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Assistance selon la formule et le véhicule</li>
+						<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Assistance en option (voiture et utilitaire)</li>
 					</ul>
 				</div>
 				<div class="gbox price">
@@ -287,7 +294,7 @@
 					<li><a href="a-propos.html">À propos</a></li>
 					<li><a href="mentions-legales.html">Mentions légales</a></li>
 						<li><a href="confidentialite-ia.html">Confidentialité IA</a></li>
-						<li><a href="cgu-ia.html">CGU assistants IA</a></li>
+						<li><a href="conditions-utilisation-ia.html">CGU assistants IA</a></li>
 				</ul>
 			</div>
 			<div class="footer-col">
@@ -300,7 +307,7 @@
 		</div>
 		<div class="footer-bottom">&copy; 2026 MCJ COURTAGE &mdash; Tous droits réservés</div>
 	</footer>
-	<script src="assets/site.js?v=22" defer></script>
+	<script src="assets/site.js?v=23" defer></script>
 <script>
 /* Clic sans effet : identifier ce sur quoi les visiteurs tapent en vain.
 

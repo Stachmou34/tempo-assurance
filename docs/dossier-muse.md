@@ -22,14 +22,15 @@ Réponses en anglais, prêtes à recopier.
 | Icon | `favicon-512.png` (512 x 512) |
 | Privacy policy | https://www.tempo-assurance.com/confidentialite-ia.html |
 | Terms of service | https://www.tempo-assurance.com/conditions-utilisation-ia.html |
+| API or MCP documentation | https://www.tempo-assurance.com/documentation-connecteur-ia.html |
 | Support contact | contact@mcj-courtage.com |
 | Security contact | technique@mcj-courtage.com |
 
 **Long description**
-> Tempo Assurance helps people in France find the price of temporary motor insurance: the day they buy a used car, for a borrowed van, a trailer, a camper van or an imported vehicle. The connector returns live total prices for up to five durations at once, together with the eligibility rules and what is not covered. It is read-only. It does not sell, book or charge anything.
+> Tempo Assurance helps people in France find the price of temporary motor insurance: the day they buy a used car, for a borrowed van, a trailer or an imported vehicle. The connector returns live total prices for up to five durations at once, together with the eligibility rules and what is not covered. It is read-only. It does not sell, book or charge anything.
 
 **Who it is for**
-> Drivers aged 21 or over, with at least two years of driving licence, who need cover for 1 to 90 days depending on the vehicle.
+> Drivers aged 21 or over, with at least two years of driving licence, who need cover for 1 to 90 days depending on the vehicle. The two-year rule does not apply to licence-free microcars.
 
 **How it improves on the browser**
 > On the website, comparing durations means answering a nine-step form and changing the duration each time. The connector compares up to five durations in a single call, from the same live pricing service. It also returns structured limits (minimum and maximum days per vehicle, driver requirements, exclusions), so Muse can rule out an impossible request before the user starts a form.
@@ -70,7 +71,7 @@ Réponses en anglais, prêtes à recopier.
 | `comparer_prix_assurance_temporaire` | Read | Vehicle type, age and power, countries, driver age, 1 to 5 durations, optional start date | Total price in EUR per duration, coverage, exclusions, seller, quote link | None |
 | `conditions_assurance_temporaire` | Read | Vehicle type (optional) | Durations, driver requirements, exclusions, link to the general terms | None |
 
-**Statuses**: `quoted`, `no_price`, `not_offered`, `unavailable`, `not_eligible`, `missing_input`, `invalid_input`. If the pricing service is down, the connector returns `unavailable` and never an invented price.
+**Statuses**: `ok`, `quoted`, `no_price`, `not_offered`, `unavailable`, `not_eligible`, `missing_input`, `invalid_input`. If the pricing service is down, the connector returns `unavailable` and never an invented price.
 
 **Test call**
 ```json

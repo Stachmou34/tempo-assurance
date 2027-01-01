@@ -2,13 +2,13 @@
   "name": "tempo-assurance-chatgpt-app",
   "version": "0.1.0",
   "private": true,
-  "description": "Prototype MVP-light : serveur MCP pour une application ChatGPT Tempo-Assurance (devis indicatif + lien pré-rempli).",
+  "description": "Serveur MCP de Tempo-Assurance : application ChatGPT et connecteur Claude (/mcp), connecteur Muse en lecture seule (/muse).",
   "main": "server.js",
   "bin": { "tempo-mcp": "server.js" },
   "scripts": {
     "start": "node server.js",
     "start:http": "node server-http.js",
-    "test": "node test.js && node test-muse.js"
+    "test": "node test.js && node test-muse.js && node test-regles.js"
   },
   "license": "UNLICENSED"
 }

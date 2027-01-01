@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 function champ($k) {
-    return isset($_POST[$k]) ? trim((string) $_POST[$k]) : '';
+    return (isset($_POST[$k]) && is_string($_POST[$k])) ? trim($_POST[$k]) : '';
 }
 function ligne_sure($s) {
     // neutralise toute injection d'en-têtes mail
@@ -46,11 +46,8 @@ $telephone = ligne_sure(champ('telephone'));
 $email     = ligne_sure(champ('email'));
 $message   = champ('message');
 
-/* Question anti-spam (les deux opérandes voyagent avec le formulaire). */
-$a = (int) champ('captcha_a');
-$b = (int) champ('captcha_b');
-$reponse = (int) champ('captcha');
-if ($a < 1 || $b < 1 || ($a + $b) !== $reponse) {
+/* Question anti-spam posée dans contact.html : 3 + 4. La réponse est fixée ici, sinon un robot choisit ses chiffres. */
+if ((int) champ('captcha') !== 7) {
     retour_erreur('captcha');
 }
 
@@ -60,7 +57,7 @@ if ($nom === '' || $email === '' || $message === '') {
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     retour_erreur('email');
 }
-if (mb_strlen($message) > 5000) {
+if (mb_strlen($message) > 5000 || mb_strlen($nom) > 120 || mb_strlen($email) > 160 || mb_strlen($telephone) > 30) {
     retour_erreur('longueur');
 }
 
@@ -76,7 +73,12 @@ $entetes = "From: formulaire@tempo-assurance.com\r\n"
          . "Bcc: " . $COPIE_CACHEE . "\r\n"
          . "Content-Type: text/plain; charset=UTF-8\r\n";
 
-@mail($DESTINATAIRE, '=?UTF-8?B?' . base64_encode($sujet) . '?=', $corps, $entetes);
+/* Un envoi refusé par le serveur ne doit pas passer pour un message reçu. */
+$envoye = @mail($DESTINATAIRE, '=?UTF-8?B?' . base64_encode($sujet) . '?=', $corps, $entetes);
+if (!$envoye) {
+    error_log('contact-form.php : envoi refuse par le serveur de messagerie');
+    retour_erreur('envoi');
+}
 
 header('Location: ' . $PAGE_OK);
 exit;

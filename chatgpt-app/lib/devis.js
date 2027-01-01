@@ -9,6 +9,7 @@
 const { LABELS, CATEGORIES, gridFor } = require('./tarifs');
 const { fetchTarif } = require('./jlassureApi');
 const { sessionEnabled } = require('./prefill');
+const { bornes } = require('./muse');
 
 const DEVIS_URL = 'https://www.tempo-assurance.com/devis-ou-souscription.html';
 
@@ -80,11 +81,19 @@ function echoArgs(p) {
    Genre (J.1) -> categorie_vehi ; P.6 (CV) -> puissance ; F.2 (kg) -> camping-car
    ≤/> 3,5 t (CC-Cap vs CAM-Fou) ; date 1re mise en circulation -> age_vehicule. */
 const GENRE_MAP = {
-  'VP': 'VL-VL', 'CTTE': 'VL-VU', 'CAM': 'CAM-CAM3', 'TRR': 'REM-REM2',
+  'VP': 'VL-VL', 'CTTE': 'VL-VU', 'CAM': 'CAM-CAM3', 'TRR': 'CAM-CAM3',
   'REM': 'REM-REM2', 'RESP': 'REM-REM2', 'SREM': 'REM-REM2', 'CARAVANE': 'REM-REM3',
   'TCP': 'TCP-TCP', 'TRA': 'TRA-TRA', 'QM': 'QM-QM', 'VASP': 'CC-Cap'
 };
-function parseYear(s) { const m = String(s).match(/(\d{4})/); return m ? Number(m[1]) : null; }
+/* Moins de 10 ans, au jour près quand la date est complète (JJ/MM/AAAA ou AAAA-MM-JJ) ; à l'année sinon. null si illisible. */
+function moinsDe10Ans(s, aujourdhui) {
+  const t = String(s), now = aujourdhui || new Date();
+  const fr = t.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/), iso = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  const d = iso ? [iso[1], iso[2], iso[3]] : fr ? [fr[3], fr[2], fr[1]] : null;
+  if (d) return new Date(Number(d[0]) + 10, Number(d[1]) - 1, Number(d[2])) > now;
+  const an = t.match(/(\d{4})/);
+  return an ? now.getFullYear() - Number(an[1]) < 10 : null;
+}
 
 function normalizeFromCarteGrise(params) {
   const p = Object.assign({}, params);
@@ -106,8 +115,8 @@ function normalizeFromCarteGrise(params) {
   }
   delete p.ptac;
   if ((p.age_vehicule === undefined || p.age_vehicule === null || p.age_vehicule === '') && p.date_mise_circulation) {
-    const y = parseYear(p.date_mise_circulation);
-    if (y) { p.age_vehicule = (new Date().getFullYear() - y) < 10 ? 'moins10' : 'plus10'; deduits.push('âge du véhicule'); }
+    const jeune = moinsDe10Ans(p.date_mise_circulation);
+    if (jeune !== null) { p.age_vehicule = jeune ? 'moins10' : 'plus10'; deduits.push('âge du véhicule'); }
   }
   return { params: p, deduits: deduits };
 }
@@ -127,6 +136,13 @@ function missingTarifFields(p) {
   if (empty(p.pays_residence)) miss.push('le pays de résidence du conducteur');
   if (empty(p.date_naissance) && p.age_conducteur == null) miss.push("l'âge ou la date de naissance du conducteur");
   return miss;
+}
+
+function ageConducteur(p) {
+  if (!empty(p.age_conducteur) && !isNaN(Number(p.age_conducteur))) return Number(p.age_conducteur);
+  const m = String(p.date_naissance || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return null;
+  const t = parisParts(0), k = Number(t.year) - Number(m[1]);
+  return (t.month + t.day) < (m[2] + m[3]) ? k - 1 : k;
 }
 
 /* Garanties du prix renvoyé par l'API. Voiture et utilitaire de moins de 10 ans : le prix INCLUT l'assistance
@@ -166,6 +182,13 @@ async function devisAssuranceTemporaire(params, opts) {
     };
   }
 
+  /* Limites du produit, vérifiées ici aussi : l'API peut être indisponible et la grille ne les connaît pas. */
+  const age = ageConducteur(params);
+  const b = bornes(cat), dd = params.duree != null ? Number(params.duree) : null;
+  const refus = age !== null && (age < 21 || age > 90) ? "Le conducteur doit avoir entre 21 et 90 ans."
+    : dd !== null && (dd < b[0] || dd > b[1]) ? 'Durée possible pour ce véhicule : ' + b[0] + ' à ' + b[1] + ' jours.' : null;
+  if (refus) return { source: 'refus', hors_perimetre: true, categorie: LABELS[cat], message: refus + ' Une question ? 09 78 31 02 93.' };
+
   /* 1) Tarif RÉEL via l'API jlassure (sans aucune valeur supposée) */
   const api = await fetchTarif(params, opts);
   if (api.ok && api.data) {
@@ -195,7 +218,7 @@ async function devisAssuranceTemporaire(params, opts) {
     return {
       source: 'jlassure_api',
       categorie: cat ? LABELS[cat] : null,
-      tarif: (data.prix_vente != null && d != null) ? { duree: d, prix_vente: euro(data.prix_vente), prix_reel: true } : null,
+      tarif: (data.prix_vente != null && d != null) ? { duree: d, prix_vente: euro(data.prix_vente), prix_reel: true, garanties: garantiesApi(params) } : null,
       durees_disponibles: data.durees || null,
       lien_devis_pre_rempli: url,
       echo_args: echoArgs(params),
@@ -249,7 +272,7 @@ function tarifsParCategorie(params) {
     .map(function (d) { return { duree: d, prix_indicatif: euro(grid[d]) }; });
   return {
     categorie: LABELS[cat],
-    puissance: params.puissance || 'inf30 (par défaut)',
+    puissance: (cat === 'REM-REM2' || cat === 'REM-REM3') ? 'sans objet' : (params.puissance || 'inf30 (par défaut)'),
     grille: table,
     message: LABELS[cat] + ' — tarifs indicatifs : ' +
       table.map(function (r) { return r.duree + 'j ' + r.prix_indicatif; }).join(' · ')
@@ -257,6 +280,6 @@ function tarifsParCategorie(params) {
 }
 
 module.exports = {
-  DEVIS_URL, PREFILL_KEYS, buildDevisUrl,
+  moinsDe10Ans, DEVIS_URL, PREFILL_KEYS, buildDevisUrl,
   devisAssuranceTemporaire, tarifsParCategorie
 };

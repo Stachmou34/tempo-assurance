@@ -1,3 +1,5 @@
+> **ARCHIVE, NE PAS SUIVRE** (marqué le 01/01/2027). Document dépassé, gardé pour l'historique. Référence : `docs/webmaster-playbook.md` et `docs/CONTEXTE.md`.
+
 # Planning éditorial global — Tempo-Assurance
 
 > Vue d'ensemble de **tous les flux de contenu** : cadence, rôle, et ce qu'on évite. Règle de fond : **qualité > quantité**, pas de page « pauvre » ni doorway (le site a déjà 26 pages « explorées non indexées » — n'en rajoutons pas).

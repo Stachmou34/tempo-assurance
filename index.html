@@ -90,7 +90,7 @@
     "areaServed": "FR",
     "availableLanguage": "French"
   },
-  "priceRange": "de 50,74 € (1 jour) à 478,39 € (90 jours) — dégressif, dès 4,47 €/jour",
+  "priceRange": "de 50,74 € (1 jour) à 486,49 € (90 jours) — dégressif, dès 4,47 €/jour",
   "areaServed": "FR"
 }
 	</script>
@@ -236,7 +236,7 @@
 					tot.textContent=fmt(p);
 					jrs.textContent=dur+' jour'+(dur>1?'s':'');
 					jour.innerHTML=fmt(p/dur)+'&nbsp;&euro;';
-					cta.setAttribute('data-prefill','categorie_vehi='+cur+'&duree='+dur);
+					cta.setAttribute('data-prefill','categorie_vehi='+cur+'&duree='+dur+(cur.indexOf('REM')===0?'&puissance=0':''));
 				}
 				function build(){
 					var ds=Object.keys(V[cur]).map(Number).sort(function(a,b){return a-b;});
@@ -344,7 +344,7 @@
 			<p class="btn-center" id="cta-mid"><button type="button" class="btn cta-btn-modal">Calculer mon tarif en 2 min</button></p>
 
 			<h2>Comment ça marche &amp; conditions d'adhésion</h2>
-			<p>L'assurance temporaire est une garantie à durée limitée (1 à 90 jours), destinée aux conducteurs roulant peu et ne souhaitant pas s'assurer à l'année. Elle s'adresse aux conducteurs de <strong>plus de 21 ans</strong> titulaires du permis depuis <strong>plus de 2 ans</strong>. Avant de souscrire, vous devez lire les Conditions de Souscription et de Garantie de la Compagnie, justifier de votre résidence et nous adresser le <strong>permis de conduire (recto-verso)</strong> et la <strong>carte grise</strong> du véhicule à assurer. Toute déclaration inexacte est soumise aux sanctions des articles L.113-8 et 9 du code des assurances (<strong><em>nullité du contrat pour fausse déclaration</em></strong>).</p>
+			<p>L'assurance temporaire est une garantie à durée limitée (1 à 90 jours), destinée aux conducteurs roulant peu et ne souhaitant pas s'assurer à l'année. Elle s'adresse aux conducteurs de <strong>21&nbsp;ans et plus</strong>, titulaires du permis depuis <strong>2&nbsp;ans au moins</strong>. Avant de souscrire, vous devez lire les Conditions de Souscription et de Garantie de la Compagnie, puis nous adresser le <strong>permis de conduire (recto-verso)</strong> et la <strong>carte grise</strong> du véhicule à assurer. Toute déclaration inexacte est soumise aux sanctions des articles L.113-8 et 9 du code des assurances (<strong><em>nullité du contrat pour fausse déclaration</em></strong>).</p>
 
 			<h2>Toutes nos assurances temporaires</h2>
 			<nav class="maillage" aria-label="Toutes nos assurances temporaires">
@@ -430,7 +430,8 @@
 				<li><strong>Vous devez passer un <a href="assurance-temporaire-controle-technique.html">contrôle technique</a></strong> avec un véhicule qui n'est pas encore assuré.</li>
 				<li><strong>Vous récupérez un véhicule en <a href="assurance-temporaire-sortie-fourriere.html">sortie de fourrière</a></strong> et il faut une attestation immédiate pour repartir.</li>
 				<li><strong>Vous importez un véhicule</strong> ou vous roulez avec une <a href="assurance-temporaire-plaque-ww.html">plaque WW</a> en attendant l'immatriculation définitive.</li>
-				<li><strong>Vous partez à l'étranger</strong>, ou vous conduisez en France un véhicule immatriculé hors Union européenne&nbsp;: c'est l'<a href="assurance-temporaire-frontiere.html">assurance frontière</a>.</li>
+				<li><strong>Vous partez dans l'Union européenne</strong>&nbsp;: le contrat temporaire vous couvre, quelle que soit sa durée.</li>
+				<li><strong>Vous conduisez en France un véhicule immatriculé hors de l'Espace économique européen</strong>&nbsp;: c'est l'<a href="assurance-temporaire-frontiere.html">assurance frontière</a>.</li>
 			</ul>
 
 			<h2 id="garanties">Ce qui est couvert, et ce qui ne l'est pas</h2>
@@ -442,7 +443,7 @@
 				<li><strong>Non couvert&nbsp;:</strong> le <strong>vol</strong> et le <strong>bris de glace</strong>&nbsp;;</li>
 				<li><strong>Non couvert&nbsp;:</strong> les <strong>dommages à votre propre véhicule</strong>.</li>
 			</ul>
-			<p><strong>Il n'existe pas de formule tous risques en assurance temporaire</strong>, ni chez nous ni ailleurs. Si vous comptez garder le véhicule, prévoyez un contrat annuel une fois la carte grise établie&nbsp;: c'est la seule façon d'être couvert sur vos propres dommages. Pour comparer les deux, voir <a href="assurance-temporaire-ou-annuelle.html">temporaire ou annuelle</a>.</p>
+			<p><strong>Nous ne proposons pas de formule tous risques en assurance temporaire</strong>. Si vous comptez garder le véhicule, prévoyez un contrat annuel une fois la carte grise établie&nbsp;: c'est la seule façon d'être couvert sur vos propres dommages. Pour comparer les deux, voir <a href="assurance-temporaire-ou-annuelle.html">temporaire ou annuelle</a>.</p>
 
 			<h2 id="faq">Questions fréquentes</h2>
 			<h3>À partir de quel âge peut-on souscrire&nbsp;?</h3>
@@ -454,9 +455,9 @@
 			<h3>Que se passe-t-il à la fin du contrat&nbsp;?</h3>
 			<p>Il s'arrête tout seul, à la date et à l'heure prévues. <strong>Aucune reconduction, aucun engagement, aucune résiliation à envoyer.</strong> Si vous avez encore besoin du véhicule, vous souscrivez un nouveau contrat.</p>
 			<h3>Puis-je assurer un véhicule qui n'est pas à mon nom&nbsp;?</h3>
-			<p>Oui, c'est même le cas le plus courant&nbsp;: véhicule d'un proche, véhicule fraîchement acheté dont la carte grise est encore au nom du vendeur, véhicule de société.</p>
+			<p>Oui, c'est même le cas le plus courant&nbsp;: véhicule d'un proche, véhicule fraîchement acheté dont la carte grise est encore au nom du vendeur.</p>
 			<h3>Le contrat est-il valable à l'étranger&nbsp;?</h3>
-			<p>Dans l'Union européenne, la reconnaissance est automatique. Pour les pays hors reconnaissance automatique, comme le Maroc ou la Tunisie, c'est la <a href="assurance-temporaire-frontiere.html">carte internationale d'assurance</a> qui est exigée, et elle relève de l'assurance frontière.</p>
+			<p>Dans l'Union européenne, la reconnaissance est automatique. Ailleurs, le contrat ne vaut que dans les pays indiqués, et non rayés, sur vos documents. Le Maroc, la Tunisie et la Turquie, par exemple, ne sont pas couverts.</p>
 
 			<p class="btn-center"><a class="cta-btn" href="devis-ou-souscription.html">Obtenir mon tarif en 2&nbsp;minutes</a></p>
 
@@ -500,7 +501,7 @@
 					<li><a href="a-propos.html">À propos</a></li>
 					<li><a href="mentions-legales.html">Mentions légales</a></li>
 						<li><a href="confidentialite-ia.html">Confidentialité IA</a></li>
-						<li><a href="cgu-ia.html">CGU assistants IA</a></li>
+						<li><a href="conditions-utilisation-ia.html">CGU assistants IA</a></li>
 				</ul>
 			</div>
 			<div class="footer-col">
@@ -525,7 +526,7 @@
 		</div>
 	</div>
 	<div class="sticky-cta"><a class="cta-btn-modal" href="devis-ou-souscription.html">Obtenir mon tarif en 2 min</a></div>
-	<script src="assets/site.js?v=22" defer></script>
+	<script src="assets/site.js?v=23" defer></script>
 <script>
 /* Clic sans effet : identifier ce sur quoi les visiteurs tapent en vain.
 

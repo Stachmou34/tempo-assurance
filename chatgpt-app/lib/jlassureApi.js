@@ -93,6 +93,39 @@ async function createPrefillSession(payload, opts) {
 const DOCS_ENDPOINT = 'https://www.jlassure.com/sousfiche/api_prefill_docs.php';
 const MAX_DOC_BYTES = 10 * 1024 * 1024; /* 10 Mo max par fichier (limite JL Assure) */
 
+/* L'adresse de la pièce vient de l'appelant, et l'outil est public : sans contrôle, notre serveur pourrait être
+   utilisé pour lire des adresses internes. HTTPS seulement, nom de domaine public, aucune redirection. */
+function ipPrivee(ip) {
+  const v = String(ip).toLowerCase().replace(/^::ffff:/, '');
+  if (v.indexOf(':') !== -1) return /^(::1?$|f[cd]|fe[89ab])/.test(v);
+  const p = v.split('.').map(Number);
+  return p[0] === 0 || p[0] === 10 || p[0] === 127 || p[0] >= 224 || (p[0] === 100 && p[1] >= 64 && p[1] < 128) ||
+    (p[0] === 169 && p[1] === 254) || (p[0] === 172 && p[1] >= 16 && p[1] < 32) || (p[0] === 192 && p[1] === 168);
+}
+async function adresseAutorisee(url, lookup) {
+  let u; try { u = new URL(url); } catch (_) { return false; }
+  if (u.protocol !== 'https:' || u.username || u.password || (u.port && u.port !== '443')) return false;
+  if (require('net').isIP(u.hostname.replace(/^\[|\]$/g, '')) || !/\./.test(u.hostname) || /\.(local|internal|localhost)$/i.test(u.hostname)) return false;
+  try {
+    const r = await (lookup || function (h) { return require('dns').promises.lookup(h, { all: true }); })(u.hostname);
+    return r.length > 0 && r.every(function (a) { return !ipPrivee(a.address); });
+  } catch (_) { return false; }
+}
+
+/* Lit la réponse en s'arrêtant à la taille maximale. */
+async function lireBorne(res) {
+  const annonce = Number(res.headers && res.headers.get ? res.headers.get('content-length') : 0);
+  if (annonce > MAX_DOC_BYTES) return null;
+  if (!res.body || !res.body.getReader) { const b = await res.arrayBuffer(); return b.byteLength > MAX_DOC_BYTES ? null : b; }
+  const lecteur = res.body.getReader(), morceaux = []; let n = 0;
+  for (;;) {
+    const x = await lecteur.read(); if (x.done) break;
+    n += x.value.byteLength; if (n > MAX_DOC_BYTES) { try { await lecteur.cancel(); } catch (_) {} return null; }
+    morceaux.push(Buffer.from(x.value));
+  }
+  const b = Buffer.concat(morceaux); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+}
+
 /* Télécharge une pièce depuis l'URL temporaire fournie par ChatGPT (openai/fileParams).
    Renvoie { ok, bytes, mimeType } ou { ok:false, reason }. Transit éphémère : rien n'est
    écrit sur disque, le buffer est transmis puis abandonné. */
@@ -100,13 +133,15 @@ async function downloadDocument(url, opts) {
   opts = opts || {};
   const f = opts.fetchImpl || (typeof fetch === 'function' ? fetch : null);
   if (!f) return { ok: false, reason: 'no_fetch' };
+  /* fetchImpl injecté = test sans réseau : on ne résout le nom que si une résolution est fournie */
+  if ((!opts.fetchImpl || opts.lookup) && !(await adresseAutorisee(url, opts.lookup))) return { ok: false, reason: 'adresse_refusee' };
   const controller = (typeof AbortController === 'function') ? new AbortController() : null;
   const timer = controller ? setTimeout(function () { controller.abort(); }, opts.timeoutMs || 20000) : null;
   try {
-    const res = await f(url, { signal: controller ? controller.signal : undefined });
+    const res = await f(url, { redirect: 'error', signal: controller ? controller.signal : undefined });
     if (!res.ok) return { ok: false, reason: 'http_' + res.status };
-    const buf = await res.arrayBuffer();
-    if (buf.byteLength > MAX_DOC_BYTES) return { ok: false, reason: 'file_too_large' };
+    const buf = await lireBorne(res);
+    if (buf === null) return { ok: false, reason: 'file_too_large' };
     if (buf.byteLength === 0) return { ok: false, reason: 'empty_file' };
     return { ok: true, bytes: buf, mimeType: res.headers && res.headers.get ? (res.headers.get('content-type') || null) : null };
   } catch (e) {
@@ -153,5 +188,5 @@ async function uploadPrefillDocs(prefillToken, files, opts) {
   }
 }
 
-module.exports = { ENDPOINT, SESSION_ENDPOINT, DOCS_ENDPOINT, MAX_DOC_BYTES,
+module.exports = { adresseAutorisee, ipPrivee, ENDPOINT, SESSION_ENDPOINT, DOCS_ENDPOINT, MAX_DOC_BYTES,
   apiInput, fetchTarif, createPrefillSession, downloadDocument, uploadPrefillDocs };

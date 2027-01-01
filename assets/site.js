@@ -8,14 +8,16 @@
   var PREFILL_KEYS = ['categorie_vehi', 'age_vehicule', 'puissance',
     'pays_immatriculation', 'pays_residence', 'date_naissance',
     'duree', 'date_debut', 'heure_debut'];
-  function prefillQuery() {
+  function prefillQuery(sauf) {
     var sp;
-    try { sp = new URLSearchParams(location.search); } catch (_) { return ''; }
+    /* page devis : la recherche d'origine est mise de côté avant la mesure d'audience, pour que la date de
+       naissance d'un lien pré-rempli ne parte ni chez Google ni chez Microsoft (01/01/2027) */
+    try { sp = new URLSearchParams(window.__tempoRecherche || location.search); } catch (_) { return ''; }
     var out = [];
     PREFILL_KEYS.forEach(function (k) {
       var v = sp.get(k);
       /* v peut valoir "0" (ex. puissance=0 pour une remorque) : ne rejeter que null/vide */
-      if (v !== null && v !== '') out.push(k + '=' + encodeURIComponent(v));
+      if (v !== null && v !== '' && !(sauf && sauf[k])) out.push(k + '=' + encodeURIComponent(v));
     });
     /* Heure de début par défaut : si une date de début est fournie sans heure,
        on propose l'heure courante + 15 min (le client peut la modifier). */
@@ -26,8 +28,11 @@
     }
     return out.join('&');
   }
-  function withPrefill(url) {
-    var q = prefillQuery();
+  /* extra : pré-remplissage propre à un bouton ; il remplace les mêmes paramètres de l'adresse */
+  function withPrefill(url, extra) {
+    var sauf = {};
+    if (extra) extra.split('&').forEach(function (p) { sauf[p.split('=')[0]] = true; });
+    var q = [prefillQuery(sauf), extra || ''].filter(Boolean).join('&');
     if (!q || !url) return url;
     return url + (url.indexOf('?') > -1 ? '&' : '?') + q;
   }
@@ -59,13 +64,16 @@
   function closeNav() {
     if (!sheet || !navOpen) return;
     sheet.classList.remove('open');
-    document.body.classList.remove('no-scroll');
+    /* la fenêtre du tarificateur vient d'être ouverte depuis le menu : elle garde le blocage du défilement et le focus */
+    var fen = document.getElementById('modal-souscription');
+    var tarificateur = !!(fen && fen.classList.contains('show'));
+    if (!tarificateur) document.body.classList.remove('no-scroll');
     if (toggle) toggle.setAttribute('aria-expanded', 'false');
     navOpen = false;
     var hide = function () { sheet.hidden = true; };
     if (reduceMotion) hide(); else setTimeout(hide, 260);
     /* rendre le focus au bouton déclencheur (accessibilité clavier) */
-    if (toggle && toggle.focus) toggle.focus();
+    if (!tarificateur && toggle && toggle.focus) toggle.focus();
   }
   if (toggle && sheet) {
     toggle.addEventListener('click', openNav);
@@ -118,11 +126,11 @@
     if (!modal) return;
     lastModalFocus = document.activeElement;
     var frame = modal.querySelector('iframe[data-src]');
-    if (frame && !frame.src) {
-      var url = withPrefill(frame.getAttribute('data-src'));
-      /* pré-remplissage propre à un bouton (ex. data-prefill="categorie_vehi=VL-VU") */
-      if (extra) url += (url.indexOf('?') > -1 ? '&' : '?') + extra;
-      frame.src = url;
+    /* pré-remplissage propre à un bouton (ex. data-prefill="categorie_vehi=VL-VU"). Si le visiteur choisit une autre
+       durée ou un autre véhicule après coup, on recharge ; un bouton sans choix garde la saisie en cours. */
+    if (frame && (!frame.src || (extra && extra !== frame.__pre))) {
+      frame.src = withPrefill(frame.getAttribute('data-src'), extra);
+      frame.__pre = extra || '';
     }
     /* Démarrer l'iframe COMPACTE (avant que jlassure mesure sa hauteur) :
        le contenu remplit l'iframe, donc une iframe petite => hauteur compacte
@@ -155,6 +163,7 @@
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('no-scroll');
+    if (lastModalFocus && lastModalFocus.offsetParent === null && toggle) lastModalFocus = toggle; /* ouvert depuis le menu, refermé depuis */
     if (lastModalFocus && lastModalFocus.focus) { lastModalFocus.focus(); lastModalFocus = null; } /* restaure le focus sur le déclencheur */
     if (ouverte && modalOuvertA) {
       try { document.dispatchEvent(new CustomEvent('tempo-tarificateur-ferme', { detail: { duree: Date.now() - modalOuvertA } })); } catch (e) {}

@@ -1,3 +1,5 @@
+> **ARCHIVE, NE PAS SUIVRE** (marqué le 01/01/2027). Document dépassé, gardé pour l'historique. Référence : `docs/webmaster-playbook.md` et `docs/CONTEXTE.md`.
+
 # Message à envoyer à Certimat / AssuCarteGrise
 
 > Objet : Intégration iframe carte grise sur tempo-assurance.com — whitelist domaine + conditions partenaire (partner=7999)

@@ -1,3 +1,5 @@
+> **ARCHIVE, NE PAS SUIVRE** (marqué le 01/01/2027). Document dépassé, gardé pour l'historique. Référence : `docs/webmaster-playbook.md` et `docs/CONTEXTE.md`.
+
 # Plan OCR & cas d'usage — App ChatGPT Tempo-Assurance
 
 > Document de cadrage. Créé : 2026-06-19. À valider avant implémentation.

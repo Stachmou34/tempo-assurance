@@ -1,3 +1,5 @@
+> **ARCHIVE, NE PAS SUIVRE** (marqué le 01/01/2027). Document dépassé, gardé pour l'historique. Référence : `docs/webmaster-playbook.md` et `docs/CONTEXTE.md`.
+
 # Stratégie SEO programmatique — Tempo-Assurance
 
 > Skill : `programmatic-seo`. Règle d'or : **qualité > quantité**, **pas de doorway pages**, **valeur unique par page**.

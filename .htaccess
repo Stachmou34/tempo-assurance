@@ -100,6 +100,8 @@ RewriteRule .* - [F]
 </FilesMatch>
 </IfModule>
 
+# Anciennes conditions de l'assistant IA, reunies le 01/01/2027 avec celles des connecteurs
+Redirect 301 /cgu-ia.html https://www.tempo-assurance.com/conditions-utilisation-ia.html
 RedirectMatch 404 /\.git
 # Dossiers et fichiers internes : presents sur le serveur parce que le deploiement se fait par git, mais jamais
 # publics (01/01/2027 : leur contenu etait listable). Le site n'en charge aucun.

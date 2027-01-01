@@ -17,3 +17,6 @@ jobs:
           node-version: '20'
       - name: Controle qualite du site
         run: node scripts/verif-qualite.mjs
+      - name: Tests du serveur des assistants IA
+        run: npm test --silent
+        working-directory: chatgpt-app
