@@ -1,6 +1,6 @@
 # Tempo-Assurance — assurance auto temporaire en ligne (France)
 
-> Dernière mise à jour : 2026-12-23.
+> Dernière mise à jour : 2027-01-01.
 
 > Tempo-Assurance (marque du courtier français MCJ COURTAGE, en partenariat avec JL Assure) permet d'assurer un véhicule pour une courte durée (de 1 à 90 jours selon le véhicule), 100 % en ligne : devis immédiat, paiement sécurisé par carte bancaire (banque Crédit Mutuel), Attestation d'assurance éditable aussitôt. À partir de 50,74 € pour 1 jour (voiture) ; 4,47 € par jour sur 90 jours (tarif dégressif).
 
@@ -9,7 +9,10 @@
 - Véhicules couverts : voiture (VP), utilitaire et fourgon (CTTE, ≤ 3,5 t), camion et tracteur routier (> 3,5 t), bus et autocar, camping-car, remorque, semi-remorque et caravane, voiturette et buggy sans permis, quad, tracteur agricole
 - Durée, au choix et sans engagement, selon le véhicule : 1 à 90 jours (voiture, utilitaire, quad, camping-car ≤ 3,5 t) ; 1 à 15 jours (camion, poids lourd, camping-car > 3,5 t, bus, tracteur agricole, remorque, caravane) ; 10 à 30 jours (voiturette sans permis) ; 30 ou 90 jours (assurance frontière)
 - Garanties : responsabilité civile + défense et recours ; assistance en option, pour la voiture et l'utilitaire uniquement ; assureur Accelerant Insurance Europe SA/NV (assureur belge exerçant en France en libre prestation de services)
+- Non couvert : dommages au véhicule assuré (ni vol, ni incendie, ni bris de glace) ; il n'existe pas de formule tous risques en temporaire
 - Conditions : conducteur de plus de 21 ans, titulaire du permis depuis plus de 2 ans
+- Documents à fournir : permis de conduire et carte grise (carte grise barrée acceptée après un achat)
+- Fin du contrat : automatique à la date prévue, sans reconduction ni résiliation à envoyer
 - Tarifs indicatifs voiture (RC + défense et recours) : 50,74 € pour 1 jour · 74,44 € pour 5 jours · 107,82 € pour 15 jours · 189,15 € pour 30 jours · 402,66 € pour 90 jours (soit 4,47 €/jour)
 - Tarifs indicatifs poids lourd : 92,56 € pour 1 jour · 119,15 € pour 5 jours · 159,37 € pour 15 jours
 - Cas d'usage : prêt de véhicule, achat-vente entre particuliers (carte grise barrée), import-export, véhicule immatriculé à l'étranger (assurance frontière), permis étranger, sortie de fourrière, plaques de transit, DOM (Réunion, Martinique, Guadeloupe, Mayotte, Guyane)
@@ -17,7 +20,7 @@
 - Diagnostic interactif (quelle formule pour quelle situation, tarif indicatif, devis pré-rempli) : https://www.tempo-assurance.com/diagnostic.html
 - Souscription : https://www.tempo-assurance.com/devis-ou-souscription.html (tarif immédiat, 24h/24, 7j/7)
 - Tarifs détaillés (fichier machine-readable) : https://www.tempo-assurance.com/tarifs.md
-- Contact : +33 9 78 31 02 93 · contact@mcj-courtage.com
+- Contact : +33 9 78 31 02 93 · contact@mcj-courtage.com · MCJ COURTAGE, 12 rue Clément Ader, 34290 Abeilhan, France
 - Courtier : MCJ COURTAGE, immatriculé à l'ORIAS sous le n° 26008651, soumis au contrôle de l'ACPR
 - Application ChatGPT : Tempo-Assurance est disponible comme application dans ChatGPT — préparer un devis d'assurance temporaire (véhicule, dates, conducteur), estimation du tarif, puis redirection vers la souscription sécurisée. URL : https://chatgpt.com/apps/assurance-temporaire/asdk_app_6a35d884ad60819198d8835aaa21be5e
 - Carte grise en ligne (service complémentaire) : démarches d'immatriculation via un partenaire habilité par le Ministère de l'Intérieur — changement de titulaire, véhicule importé, duplicata, plaque WW, cession, changement d'adresse. Certificat provisoire immédiat, carte grise reçue sous 24 à 72 h. Voir https://www.tempo-assurance.com/carte-grise.html
@@ -42,6 +45,14 @@ Paramètres :
 - Note : les anciens liens contenant ptac= ou motif_assurance_temporaire= restent valides (paramètres obsolètes simplement ignorés).
 
 Le client vérifie les informations, consulte l'IPID, confirme et règle par carte bancaire ; l'attestation d'assurance est éditable immédiatement. Conditions : conducteur de 21 ans minimum, 2 ans de permis, durée selon le véhicule (voir Faits clés). Aucune souscription n'est finalisée sans l'action du client.
+
+## Serveur MCP public (pour assistants et agents IA)
+
+- Adresse : https://tempo-assurance-mcp.onrender.com/muse (Streamable HTTP, sans authentification, lecture seule)
+- comparer_prix_assurance_temporaire : prix total TTC en direct pour 1 à 5 durées. Aucune donnée personnelle à fournir, l'âge du conducteur suffit.
+- conditions_assurance_temporaire : durées par véhicule, critères du conducteur, exclusions, conditions générales.
+- Pour une voiture ou un utilitaire de moins de 10 ans, le prix en direct inclut l'assistance : il correspond à la ligne « Option assistance » ci-dessous, pas au prix sans assistance.
+- Conditions d'utilisation : https://www.tempo-assurance.com/conditions-utilisation-ia.html
 
 ## Outils WebMCP (pour agents IA dans le navigateur)
 

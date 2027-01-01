@@ -15,7 +15,9 @@ const SUPPORTED_PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 function res(id, result) { return { jsonrpc: '2.0', id: id, result: result }; }
 function err(id, code, message) { return { jsonrpc: '2.0', id: id, error: { code: code, message: message } }; }
 
-async function dispatch(msg) {
+/* profil (facultatif) : { tools, serverInfo } pour servir un autre jeu d'outils (ex. /muse). */
+async function dispatch(msg, profil) {
+  const outils = profil ? profil.tools : TOOLS;
   const id = msg.id;
   switch (msg.method) {
     case 'initialize': {
@@ -23,8 +25,8 @@ async function dispatch(msg) {
       const negotiated = SUPPORTED_PROTOCOLS.indexOf(requested) !== -1 ? requested : PROTOCOL_VERSION;
       return res(id, {
         protocolVersion: negotiated,
-        capabilities: { tools: {}, resources: {} },
-        serverInfo: SERVER_INFO
+        capabilities: profil ? { tools: {} } : { tools: {}, resources: {} },
+        serverInfo: profil ? profil.serverInfo : SERVER_INFO
       });
     }
     case 'notifications/initialized':
@@ -34,7 +36,7 @@ async function dispatch(msg) {
       return res(id, {});
     case 'tools/list':
       return res(id, {
-        tools: TOOLS.map(function (t) {
+        tools: outils.map(function (t) {
           const def = {
             name: t.name,
             title: t.title,
@@ -48,15 +50,15 @@ async function dispatch(msg) {
         })
       });
     case 'resources/list':
-      return res(id, { resources: RESOURCES });
+      return res(id, { resources: profil ? [] : RESOURCES });
     case 'resources/read': {
-      const c = readResource((msg.params || {}).uri);
+      const c = profil ? null : readResource((msg.params || {}).uri);
       if (!c) return err(id, -32602, 'Ressource inconnue : ' + ((msg.params || {}).uri));
       return res(id, { contents: [c] });
     }
     case 'tools/call': {
       const params = msg.params || {};
-      const tool = TOOLS.find(function (t) { return t.name === params.name; });
+      const tool = outils.find(function (t) { return t.name === params.name; });
       if (!tool) return err(id, -32602, 'Outil inconnu : ' + params.name);
       let out;
       try { out = await tool.handler(params.arguments || {}); }

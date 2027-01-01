@@ -8,7 +8,7 @@
   "scripts": {
     "start": "node server.js",
     "start:http": "node server-http.js",
-    "test": "node test.js"
+    "test": "node test.js && node test-muse.js"
   },
   "license": "UNLICENSED"
 }

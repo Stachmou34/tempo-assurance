@@ -1235,3 +1235,21 @@ investir pour le SEO.
   `noel.js` : aucun effet sur le CLS, mais 1,9 à 2,3 s de travail processeur contre 0,4 à 0,5 s sans lui. Fin automatique
   le 07/01 ; retirer ensuite le fichier et ses appels. Logo AVIF : type inconnu du serveur, donc ni type ni cache ;
   corrigé dans `.htaccess` (cache 1 an, comme le PNG : **renommer le fichier si le logo change**).
+- **01/01/2027 (Muse, l'assistant de Meta)** : ouvert dans l'UE depuis décembre 2026, il accepte des connecteurs MCP et un
+  annuaire (platform.muse.ai). Ajout de `/muse` sur le serveur Render : 2 outils en lecture seule (prix pour 1 à 5 durées,
+  conditions), sans date de naissance ni pièce ; `/mcp` (ChatGPT, Claude) inchangé. Nouvelle page
+  `conditions-utilisation-ia.html`, point 10 ajouté à `confidentialite-ia.html`, dossier dans `docs/dossier-muse.md`.
+  Constat : pour voiture et utilitaire, l'API tarif JL renvoie un prix **avec assistance** (7 jours, moins de 10 ans :
+  88,99 €, contre 83,58 € sans), alors que l'application ChatGPT annonce « RC + Défense et Recours ». À confirmer par JL
+  Assure, puis corriger le texte de `/mcp`. Camping-car : l'API ne répondait pas ce jour-là.
+- **01/01/2027 (audit de citation fait par Muse, vérifié point par point)** : **faux** sur `llms.txt` (il annonçait un e-mail
+  contact@tempo-assurance.com, un 06, Saint-Martin-d'Hères et du tous risques : rien de tout ça dans le fichier en ligne ; le
+  remplacer aurait supprimé barème, recette du lien et pages). **Juste** sur la FAQ : 11 réponses réécrites (paiement par
+  téléphone, horaires 9 h-23 h, défense et recours « sur appel », fautes), JSON-LD aligné, questions et ancres inchangées.
+  ORIAS visible sur l'accueil, robots Meta nommés, `llms.txt` complété. `/mcp` annonce l'assistance quand le prix l'inclut
+  (voiture et utilitaire de moins de 10 ans). **Assureur non ajouté sur l'accueil** : la confirmation écrite demandée à JL
+  Assure le 15/10 n'est pas consignée. Décidé par le propriétaire le 01/01 :
+  e-mail unique **contact@mcj-courtage.com** dans le pied de page des 75 pages (l'ancienne adresse matemporaire.com reste le
+  destinataire de `contact-form.php`, avec copie à mcj-courtage). Note Trustpilot : 4,2/5, 27 avis (capture du 01/01 ; à
+  vérifier chaque mois).
+  **Leçon** : vérifier chaque affirmation d'un audit d'IA contre les fichiers avant de l'appliquer.
