@@ -101,6 +101,12 @@ RewriteRule .* - [F]
 </IfModule>
 
 RedirectMatch 404 /\.git
+# Dossiers et fichiers internes : presents sur le serveur parce que le deploiement se fait par git, mais jamais
+# publics (01/01/2027 : leur contenu etait listable). Le site n'en charge aucun.
+RedirectMatch 404 (?i)^/(docs|donnees|scripts|chatgpt-app|design)(/|$)
+RedirectMatch 404 (?i)^/render\.yaml$
+# Pas de liste des fichiers pour les dossiers publics
+RedirectMatch 404 (?i)^/(assets|images)/(.*/)?$
 # Blocage des fichiers de documentation interne (.md), sauf /tarifs.md : grille de prix publique,
 # vers laquelle llms.txt envoie les assistants IA (elle etait bloquee par erreur jusqu'au 23/12/2026)
 RedirectMatch 404 (?i)^/(?!tarifs\.md$).*\.md$
