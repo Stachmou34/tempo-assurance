@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP connector documentation | Tempo Assurance</title>
+<meta name="description" content="Technical documentation of the Tempo Assurance MCP connector: endpoint, tools, inputs, outputs, statuses and limits.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://www.tempo-assurance.com/documentation-connecteur-ia.html">
+<style>
+  :root{--navy:#0F172A;--blue:#2563EB;--grey:#64748B;--text:#1F2937;--light:#F8FAFC;--border:#E2E8F0;--font:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  *{box-sizing:border-box}body{margin:0;font-family:var(--font);color:var(--text);background:var(--light);line-height:1.65}
+  a{color:var(--blue)}
+  .site-header{background:#fff;box-shadow:0 2px 16px rgba(15,23,42,.10)}
+  .header-inner{max-width:900px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+  .logo img{display:block;height:46px;width:auto}
+  .nav-home{color:var(--navy);font-weight:600;text-decoration:none;font-size:.95rem}
+  main{max-width:900px;margin:0 auto;padding:28px 20px 56px}
+  h1{color:var(--navy);font-size:1.8rem;line-height:1.2;margin:.2em 0 .3em}
+  h2{color:var(--navy);font-size:1.2rem;margin:1.6em 0 .4em}
+  .maj{color:var(--grey);font-size:.9rem;margin:0 0 1.5em}
+  ul{padding-left:1.2em}li{margin:.3em 0}
+  table{width:100%;border-collapse:collapse;margin:1em 0;background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  th,td{border:1px solid var(--border);padding:10px 12px;text-align:left;font-size:.95rem;vertical-align:top}
+  th{background:var(--navy);color:#fff;font-weight:600}
+  .callout{background:#EFF4FF;border:1px solid #bfdbfe;border-radius:10px;padding:14px 16px;margin:1.2em 0;color:var(--navy)}
+  footer{max-width:900px;margin:0 auto;padding:22px 20px;color:var(--grey);font-size:.85rem;border-top:1px solid var(--border)}
+h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}.tableau td,.tableau th,.hero-price strong,.veh-price strong{font-variant-numeric:tabular-nums}</style>
+	<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","url":"https://www.tempo-assurance.com/documentation-connecteur-ia.html","dateModified":"2027-01-01","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Tempo-Assurance","url":"https://www.tempo-assurance.com/"}}
+	</script>
+	<style>a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,details:focus-visible,[tabindex]:focus-visible,.btn:focus-visible,.cta-btn:focus-visible,.cta-btn-modal:focus-visible,.card:focus-visible,.faq-q:focus-visible,.faq-chip:focus-visible,.hero-pill:focus-visible,.cg-tile:focus-visible,.menu-toggle:focus-visible,.nav-close:focus-visible,.nav a.nav-link:focus-visible,.nav .submenu a:focus-visible{outline:3px solid #1D4ED8;outline-offset:2px;border-radius:4px}.hero a:focus-visible,.hero button:focus-visible,.hero .btn:focus-visible,.hero-pill:focus-visible,.site-footer a:focus-visible,.faq-cta a:focus-visible,.gbox.price a:focus-visible,.quote-head:focus-visible,.sticky-cta a:focus-visible,.nav.open a.nav-link:focus-visible,.nav.open .submenu a:focus-visible,.nav.open .nav-close:focus-visible{outline-color:#ffffff}a:focus,button:focus,.faq-q:focus{outline-offset:2px}main a.cta-btn,main a.cta-btn:visited,main a.cta-btn-modal,main a.cta-btn-modal:visited{color:#ffffff !important;text-decoration:none}main a.cta-btn:hover,main a.cta-btn-modal:hover{color:#ffffff !important}:root{--grey:#5B6779 !important}.tableau th[scope="row"]{background:#ffffff;color:var(--navy);font-weight:600;text-align:left}.tableau tbody tr:nth-child(even) th[scope="row"]{background:#f8fafc}.footer-brand a[href*="trustpilot"] span[style*="00b67a"],.footer-brand a[href*="trustpilot"] span[style*="#00b67a"]{background:#00875a !important}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}.tableau.mentions{min-width:0}.btn:disabled,.cta-btn:disabled{opacity:.65;cursor:progress;transform:none}@media (min-width:640px){.cols-2{columns:2;column-gap:36px}.cols-2 li{break-inside:avoid}}.maillage{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 22px;margin:.4em 0 1.4em;box-shadow:var(--shadow)}.maillage-grid{display:grid;grid-template-columns:1fr;gap:16px 30px}@media (min-width:620px){.maillage-grid{grid-template-columns:repeat(3,1fr)}}.maillage-grid h3{margin:0 0 .5em;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--navy)}.maillage-grid ul{list-style:none;padding:0;margin:0}.maillage-grid li{margin:.3em 0;font-size:.93rem}.jump-tarif{display:none}@media (max-width:760px){.jump-tarif{display:block;margin:4px 0 8px}.jump-tarif a{display:block;text-align:center}}.menu-toggle,.nav-close{min-height:44px}.modal-header button{min-width:44px;min-height:44px}</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="/"><picture><source srcset="images/logo.avif" type="image/avif"><img src="images/logo.webp" alt="Tempo-Assurance"></picture></a>
+    <a class="nav-home" href="/">Retour au site</a>
+  </div>
+</header>
+
+<main>
+  <h1>Tempo Assurance MCP connector</h1>
+  <p class="maj">Technical documentation · Version 1.0.0 · Last updated: 1 January 2027</p>
+  <p>Read-only connector that returns live prices and conditions for temporary motor insurance in France. It never creates a
+  contract, a booking or a payment. Tool names, descriptions and answers are in French, because its users are French-speaking drivers.</p>
+
+  <h2>1. Connection</h2>
+  <div style="overflow-x:auto"><table><tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Endpoint</td><td><code>https://tempo-assurance-mcp.onrender.com/muse</code></td></tr>
+  <tr><td>Transport</td><td>MCP Streamable HTTP, <code>POST</code> with a JSON-RPC 2.0 body, JSON response. No server-sent event stream: <code>GET</code> returns 405.</td></tr>
+  <tr><td>Protocol versions</td><td>2025-06-18, 2025-03-26, 2024-11-05</td></tr>
+  <tr><td>Authentication</td><td>None. Public, read-only data. No account, no session.</td></tr>
+  <tr><td>Methods</td><td><code>initialize</code>, <code>ping</code>, <code>tools/list</code>, <code>tools/call</code></td></tr></table></div>
+
+  <h2>2. Tools</h2>
+  <div style="overflow-x:auto"><table><tr><th>Tool</th><th>Class</th><th>Purpose</th><th>Side effects</th></tr>
+  <tr><td><code>comparer_prix_assurance_temporaire</code></td><td>Read</td><td>Total price for 1 to 5 durations</td><td>None</td></tr>
+  <tr><td><code>conditions_assurance_temporaire</code></td><td>Read</td><td>Durations per vehicle, driver requirements, exclusions, general terms</td><td>None</td></tr></table></div>
+  <p>Both tools are safe to retry: the same request never changes anything.</p>
+
+  <h3>comparer_prix_assurance_temporaire: inputs</h3>
+  <div style="overflow-x:auto"><table><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+  <tr><td><code>categorie_vehi</code></td><td>string</td><td>Yes</td><td>Vehicle category, see section 3</td></tr>
+  <tr><td><code>age_vehicule</code></td><td>string</td><td>Yes</td><td><code>moins10</code> (under 10 years) or <code>plus10</code></td></tr>
+  <tr><td><code>puissance</code></td><td>string</td><td>Yes, except trailers and caravans</td><td>French fiscal horsepower: <code>inf30</code> (up to 30) or <code>sup30</code></td></tr>
+  <tr><td><code>pays_immatriculation</code></td><td>string</td><td>Yes</td><td>Country of registration, capital letters, for example <code>FRANCE METROPOLITAINE</code></td></tr>
+  <tr><td><code>pays_residence</code></td><td>string</td><td>Yes</td><td>Driver's country of residence, same format</td></tr>
+  <tr><td><code>age_conducteur</code></td><td>integer</td><td>Yes</td><td>Driver's age in years. A date of birth is never requested.</td></tr>
+  <tr><td><code>durees</code></td><td>array of integers</td><td>Yes</td><td>1 to 5 durations, in days</td></tr>
+  <tr><td><code>date_debut</code></td><td>string</td><td>No</td><td>Start date, <code>YYYY-MM-DD</code>, only copied into the quote link</td></tr></table></div>
+
+  <h3>conditions_assurance_temporaire: input</h3>
+  <p><code>categorie_vehi</code> (string, optional). Without it, the tool returns every category.</p>
+
+  <h2>3. Vehicle categories and durations</h2>
+  <div style="overflow-x:auto"><table><tr><th>Value</th><th>Vehicle</th><th>Days</th></tr><tr><td><code>VL-VL</code></td><td>Car</td><td>1 to 90</td></tr><tr><td><code>VL-VU</code></td><td>Van up to 3.5 t</td><td>1 to 90</td></tr><tr><td><code>QM-QM</code></td><td>Quad bike</td><td>1 to 90</td></tr><tr><td><code>CC-Cap</code></td><td>Camper van up to 3.5 t</td><td>1 to 90</td></tr><tr><td><code>CAM-Fou</code></td><td>Camper van over 3.5 t</td><td>1 to 15</td></tr><tr><td><code>CAM-CAM3</code></td><td>Truck over 3.5 t</td><td>1 to 15</td></tr><tr><td><code>TRA-TRA</code></td><td>Farm tractor</td><td>1 to 15</td></tr><tr><td><code>TCP-TCP</code></td><td>Bus or coach</td><td>1 to 15</td></tr><tr><td><code>REM-REM2</code></td><td>Trailer or semi-trailer</td><td>1 to 15</td></tr><tr><td><code>REM-REM3</code></td><td>Caravan</td><td>1 to 15</td></tr><tr><td><code>VSP-VSP</code></td><td>Licence-free microcar</td><td>10 to 30</td></tr><tr><td><code>QMQLEM-QMQLEM</code></td><td>Licence-free buggy</td><td>10 to 30</td></tr></table></div>
+  <p>Motorcycles and scooters are not covered. Camper vans may currently return <code>unavailable</code>.</p>
+
+  <h2>4. Example</h2>
+  <pre style="overflow-x:auto;background:#0F172A;color:#E2E8F0;padding:14px 16px;border-radius:10px;font-size:.85rem;line-height:1.5">POST /muse
+Content-Type: application/json
+
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
+  "name":"comparer_prix_assurance_temporaire",
+  "arguments":{"categorie_vehi":"VL-VL","age_vehicule":"moins10",
+    "puissance":"inf30","pays_immatriculation":"FRANCE METROPOLITAINE",
+    "pays_residence":"FRANCE METROPOLITAINE","age_conducteur":38,
+    "durees":[3,7]}}}</pre>
+  <p>The result contains a text summary in <code>content</code> and the same data in <code>structuredContent</code>:</p>
+  <pre style="overflow-x:auto;background:#0F172A;color:#E2E8F0;padding:14px 16px;border-radius:10px;font-size:.85rem;line-height:1.5">{"status":"quoted","vehicle":"Voiture (VP)",
+ "prices":[{"days":3,"status":"quoted","total_price":71.77,
+   "currency":"EUR","quote_url":"https://www.tempo-assurance.com/..."}],
+ "coverage":"...","not_covered":"...","seller":"MCJ COURTAGE ...",
+ "contract_status":"quote_only","message":"..."}</pre>
+  <p>Prices are live and may change. They include taxes and fees.</p>
+
+  <h2>5. Statuses and errors</h2>
+  <div style="overflow-x:auto"><table><tr><th>Status</th><th>Meaning</th><th>What to do</th></tr>
+  <tr><td><code>quoted</code></td><td>Price available</td><td>Show the total price and the coverage</td></tr>
+  <tr><td><code>no_price</code></td><td>None of the requested durations has a price</td><td>Read the status of each duration</td></tr>
+  <tr><td><code>not_offered</code></td><td>Duration or profile not offered</td><td>Suggest a duration within the limits</td></tr>
+  <tr><td><code>unavailable</code></td><td>The pricing service did not answer</td><td>Retry later. No estimated price is invented.</td></tr>
+  <tr><td><code>not_eligible</code></td><td>Driver under 21</td><td>Explain the requirement</td></tr>
+  <tr><td><code>missing_input</code></td><td>Required fields are missing, listed in <code>missing</code></td><td>Ask the user</td></tr>
+  <tr><td><code>invalid_input</code></td><td>Unknown value</td><td>Use one of the documented values</td></tr></table></div>
+  <p>Protocol errors use the standard JSON-RPC codes: <code>-32700</code> invalid JSON,
+  <code>-32601</code> unknown method, <code>-32602</code> unknown tool, <code>-32603</code> internal error.</p>
+
+  <h2>6. Limits</h2>
+  <ul>
+    <li>Up to 5 durations per call. Request bodies over 1 MB are dropped. The pricing service has 8 seconds to answer.</li>
+    <li>No fixed rate limit is published. Please avoid bulk extraction of prices.</li>
+    <li>Service area: France. The final price, the coverage and the product information document (IPID) are shown on the
+    website before payment.</li>
+  </ul>
+
+  <h2>7. Data and security</h2>
+  <p>No name, date of birth, contact details, plate number or document is requested. Inputs are processed in memory, sent to JL Assure
+  (pricing service, France) over TLS, and not stored by our application. See the
+  <a href="confidentialite-ia.html#muse">privacy policy</a> and the <a href="conditions-utilisation-ia.html">terms of use</a> (in French).</p>
+
+  <h2>8. Contact</h2>
+  <p>MCJ COURTAGE, insurance broker, ORIAS no. 26008651, 12 rue Clément Ader, 34290 Abeilhan, France.
+  Support: <a href="mailto:contact@mcj-courtage.com">contact@mcj-courtage.com</a>. Security:
+  <a href="mailto:technique@mcj-courtage.com">technique@mcj-courtage.com</a>.</p>
+</main>
+
+<footer>
+  © Tempo-Assurance — MCJ Courtage · <a href="/mentions-legales.html">Mentions légales</a> · <a href="/">Accueil</a>
+</footer>
+<script src="assets/site.js?v=22" defer></script>
+</body>
+</html>
