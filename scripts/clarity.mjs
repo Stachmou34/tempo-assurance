@@ -242,6 +242,8 @@ mkdirSync(DOSSIER, { recursive: true });
 const chemin = `${DOSSIER}/${snap.date}.json`;
 const r = resume(snap, snap.date);
 comparer(r);
-writeFileSync(chemin, JSON.stringify({ ...snap, url: compacter(snap.url), browser: compacter(snap.browser) }));
+/* Un lien pre-rempli peut porter une date de naissance : jamais dans le depot, qui est public. */
+const sansNaissance = s => s.replace(/(date_naissance=)[^&"\\]*/g, '$1masque');
+writeFileSync(chemin, sansNaissance(JSON.stringify({ ...snap, url: compacter(snap.url), browser: compacter(snap.browser) })));
 console.log(`\n  Instantane enregistre : ${chemin}`);
 console.log('  Clarity ne garde que 3 jours : ce fichier est le seul historique dont on disposera.\n');

@@ -1,3 +1,5 @@
+> **ARCHIVE, NE PAS SUIVRE** (marqué le 01/01/2027). Document dépassé, gardé pour l'historique. Référence : `docs/webmaster-playbook.md` et `docs/CONTEXTE.md`.
+
 # Cadrage — Application ChatGPT « Tempo Assurance »
 
 > Document interne. Créé : 2026-06-18.

@@ -1,8 +1,7 @@
 'use strict';
 /* Grille de tarifs indicatifs Tempo-Assurance (TTC, RC + Défense et Recours,
-   conducteur 23 ans et plus, frais de courtage inclus). Source : llms.txt.
-   MVP-light : prix indicatif. La V2 remplacera ce module par l'API jlassure
-   (voir docs/note-jlassure-api-tarif.md). */
+   conducteur 23 ans et plus, frais de courtage inclus). Source : tarifs.md.
+   Sert de repli quand l'API tarif de JL Assure ne répond pas (lib/jlassureApi.js). */
 
 /* Grilles prix par durée (jours -> € TTC) */
 const G = {

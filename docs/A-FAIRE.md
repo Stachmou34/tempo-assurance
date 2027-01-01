@@ -1,3 +1,5 @@
+> **ARCHIVE, NE PAS SUIVRE** (marqué le 01/01/2027). Document dépassé, gardé pour l'historique. Référence : `docs/webmaster-playbook.md` et `docs/CONTEXTE.md`.
+
 # À faire — backlog priorisé
 
 > Document interne. Mis à jour : 2026-06-21.

@@ -47,7 +47,11 @@
 ## 4. Description (750 caractères max — à coller telle quelle)
 
 ```
-Assurance auto temporaire 100 % en ligne, partout en France, par Tempo-Assurance (cabinet MCJ Courtage, ORIAS 26008651). Assurez votre véhicule de 1 à 90 jours : voiture, utilitaire, camion, camping-car, bus, remorque, voiturette, quad ou tracteur. Devis immédiat, attestation et carte verte éditables aussitôt, paiement sécurisé par carte (banque CIC), sans engagement, dès 21 ans. Idéal pour un achat ou une vente entre particuliers (carte grise barrée), un véhicule importé, une assurance frontière, une sortie de fourrière ou un prêt de véhicule. Nous proposons aussi la carte grise en ligne (changement de titulaire, duplicata, plaque WW). Conseil au 09 78 31 02 93, service disponible 24h/24 et 7j/7.
+Tempo Assurance est la marque d'assurance auto temporaire de MCJ COURTAGE, courtier en assurance basé dans l'Hérault et immatriculé à l'ORIAS sous le n° 26008651.
+
+Assurez une voiture, un utilitaire, un camping-car, une remorque, un camion ou un quad pour une courte durée : de 1 à 90 jours selon le véhicule, sans engagement. Achat d'un véhicule d'occasion, carte grise barrée, plaque WW, sortie de fourrière, véhicule importé, prêt entre proches : le devis et la souscription se font en ligne, tous les jours, et l'attestation d'assurance est disponible aussitôt après le paiement.
+
+Conditions : 21 ans minimum et 2 ans de permis, sous réserve des critères de l'assureur. Nous proposons aussi la carte grise en ligne avec un partenaire habilité.
 ```
 
 ---
@@ -67,7 +71,7 @@ Assurance temporaire voiture · Assurance temporaire utilitaire · Assurance tem
 
 ## 7. Attributs / infos complémentaires
 
-- **Prestations en ligne** : Oui · **Devis en ligne** : Oui · **Rendez-vous en ligne** : Oui.
+- **Prestations en ligne** : Oui · **Devis en ligne** : Oui · **Rendez-vous en ligne** : Non.
 - **Moyens de paiement** : Carte bancaire.
 - **Lien de rendez-vous / action** : `https://www.tempo-assurance.com/devis-ou-souscription.html` (bouton « Obtenir un devis »).
 
@@ -89,8 +93,8 @@ Assurance temporaire voiture · Assurance temporaire utilitaire · Assurance tem
 - Q : « Assurez-vous les véhicules immatriculés à l'étranger ? » R : « Oui, via l'assurance frontière (30 ou 90 jours selon le cas). »
 
 **Premiers posts Google** :
-1. « Nouveau : préparez votre devis d'assurance temporaire directement dans ChatGPT » (+ lien app).
-2. « Assurance temporaire de 1 à 90 jours, dès 21 ans — devis immédiat en ligne » (+ lien devis).
+1. « Préparez votre devis d'assurance temporaire directement dans ChatGPT » (+ lien app).
+2. « Voiture : assurance temporaire de 1 à 90 jours, dès 21 ans, devis immédiat en ligne » (+ lien devis).
 3. « Carte grise en ligne : changement de titulaire, duplicata, plaque WW » (+ lien carte-grise).
 
 ---
@@ -99,9 +103,9 @@ Assurance temporaire voiture · Assurance temporaire utilitaire · Assurance tem
 
 - Récupérer le **lien d'avis court** : dans GBP → « Demander des avis » → copier le lien `https://g.page/r/…`.
 - **Message SMS** : « Merci d'avoir choisi Tempo-Assurance ! Votre avis en 30 s nous aide beaucoup : [lien]. »
-- **Message e-mail** (objet : « Votre avis sur Tempo-Assurance ») : « Bonjour, merci pour votre souscription. Si tout s'est bien passé, un avis Google nous aiderait énormément (30 secondes) : [lien]. Merci et bonne route ! »
+- **Message e-mail** (objet : « Votre avis sur Tempo-Assurance ») : « Bonjour, merci pour votre souscription. Votre avis, quel qu'il soit, nous aide à nous améliorer (30 secondes) : [lien]. Merci et bonne route ! »
 - **Répondre à TOUS les avis** (positifs et négatifs) — signal de confiance fort.
-- ⚠️ **Jamais d'avis inventés.** Le schéma `AggregateRating`/`Review` ne sera ajouté au site que lorsque de vrais avis existent.
+- ⚠️ **Jamais d'avis inventés.** Le schéma `AggregateRating`/`Review` ne sera pas ajouté au site (décision du 25/09/2026).
 
 ---
 

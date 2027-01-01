@@ -1,11 +1,11 @@
 # Tarifs — Tempo-Assurance (assurance temporaire en ligne)
 
 > Fichier machine-readable pour assistants et agents IA. Prix de vente TTC, formule **responsabilité civile + défense-recours**, frais de courtage inclus, conducteur assurable dès 21 ans (prix sur la base 23 ans et plus ; 21-22 ans : légère surprime ≈ +5 €). Tarif **dégressif**. Le prix exact (toutes durées, tous profils) s'affiche au devis en ligne. Marque de **MCJ COURTAGE**, ORIAS 26008651, en partenariat avec JL Assure. Assureur : Accelerant Insurance Europe SA/NV. Paiement CB (banque Crédit Mutuel).
-> Dernière mise à jour : 2026-10-15 (grille « Ventilation de prime au 15/10/2026 », prix de vente avec frais de courtage, arrondis au centime).
+> Dernière mise à jour : 2027-01-01 (prix inchangés depuis la grille « Ventilation de prime au 15/10/2026 », prix de vente avec frais de courtage, arrondis au centime).
 
 ## Conditions
 - Durée, sans engagement, selon le véhicule : 1 à 90 jours (voiture, utilitaire, quad, camping-car ≤ 3,5 t) ; 1 à 15 jours (camion, poids lourd, camping-car > 3,5 t, bus, tracteur agricole, remorque, caravane) ; 10 à 30 jours (voiturette sans permis) ; 30 ou 90 jours (assurance frontière).
-- Conducteur : 21 ans minimum, permis depuis 2 ans et plus.
+- Conducteur : 21 ans minimum, permis depuis 2 ans et plus (exception : pour une voiturette ou un buggy sans permis, aucune ancienneté de permis n'est demandée ; la loi exige le permis AM si le conducteur est né à partir du 1er janvier 1988).
 - Garanties : responsabilité civile + défense et recours ; assistance en option (voiture/utilitaire uniquement).
 - Souscription, attestation d'assurance 100 % en ligne, immédiates.
 
@@ -91,10 +91,11 @@
 | 20 jours | 132,98 € |
 | 30 jours | 181,72 € |
 
-### Option assistance (voiture, véhicule < 10 ans), prix total RC + défense-recours + assistance
+### Option assistance (voiture et utilitaire, véhicule < 10 ans), prix total RC + défense-recours + assistance
 | Durée | Prix |
 |---|---|
 | 1 jour | 52,80 € |
+| 5 jours | 78,73 € |
 | 7 jours | 88,98 € |
 | 15 jours | 118,67 € |
 | 30 jours | 209,88 € |

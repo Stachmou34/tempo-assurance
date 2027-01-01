@@ -3,7 +3,7 @@
 <head>
 	<meta charset="utf-8" />
 	<title>Contacter l&#39;équipe de tempo-assurance - Tempo-assurance</title>
-	<meta name="description" content="Laissez nous un message concernant l&#39;assurance provisoire auto ou camion. Vous souhaitez être rappelé ou avez besoin d&#39;une information, cette page est là." />
+	<meta name="description" content="Laissez-nous un message concernant l&#39;assurance provisoire auto ou camion. Vous souhaitez être rappelé ou avez besoin d&#39;une information, cette page est là." />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<link rel="canonical" href="https://www.tempo-assurance.com/contact.html" />
 	<meta property="og:locale" content="fr_FR" />
@@ -15,7 +15,7 @@
 	<meta property="og:image:height" content="630" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta property="og:site_name" content="Tempo-assurance" />
-	<meta property="og:description" content="Laissez nous un message concernant l&#39;assurance provisoire auto ou camion. Vous souhaitez être rappelé ou avez besoin d&#39;une information, cette page est là." />
+	<meta property="og:description" content="Laissez-nous un message concernant l&#39;assurance provisoire auto ou camion. Vous souhaitez être rappelé ou avez besoin d&#39;une information, cette page est là." />
 	<link rel="icon" href="/favicon.ico?v=2" sizes="any" />
 	<link rel="icon" type="image/png" href="/favicon-32.png?v=2" sizes="32x32" media="(prefers-color-scheme:light)" />
 	<link rel="icon" type="image/png" href="/favicon-192.png?v=2" sizes="192x192" media="(prefers-color-scheme:light)" />
@@ -62,7 +62,7 @@
     "areaServed": "FR",
     "availableLanguage": "French"
   },
-  "priceRange": "de 50,74 € (1 jour) à 478,39 € (90 jours) — dégressif, dès 4,47 €/jour",
+  "priceRange": "de 50,74 € (1 jour) à 486,49 € (90 jours) — dégressif, dès 4,47 €/jour",
   "areaServed": "FR"
 }
 	</script>
@@ -209,6 +209,8 @@
 				/* Erreur serveur : afficher le message et repeupler les champs. */
 				if(location.search.indexOf('erreur=') > -1){
 					var err = document.getElementById('form-erreur');
+					if(err && location.search.indexOf('erreur=envoi') > -1) err.textContent = "Votre message n'a pas pu être envoyé. Réessayez dans quelques minutes, ou appelez-nous au 09 78 31 02 93.";
+					if(err && location.search.indexOf('erreur=longueur') > -1) err.textContent = 'Votre message est trop long : 5 000 caractères au maximum.';
 					if(err){ err.hidden = false; err.focus(); }
 					try {
 						var saved = JSON.parse(sessionStorage.getItem('contact-vals') || 'null');
@@ -259,7 +261,7 @@
 					<li><a href="a-propos.html">À propos</a></li>
 					<li><a href="mentions-legales.html">Mentions légales</a></li>
 						<li><a href="confidentialite-ia.html">Confidentialité IA</a></li>
-						<li><a href="cgu-ia.html">CGU assistants IA</a></li>
+						<li><a href="conditions-utilisation-ia.html">CGU assistants IA</a></li>
 				</ul>
 			</div>
 			<div class="footer-col">
@@ -273,6 +275,6 @@
 		<div class="footer-bottom">&copy; 2026 MCJ COURTAGE &mdash; Tous droits réservés</div>
 	</footer>
 
-	<script src="assets/site.js?v=22" defer></script>
+	<script src="assets/site.js?v=23" defer></script>
 </body>
 </html>

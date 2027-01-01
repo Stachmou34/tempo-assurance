@@ -1,3 +1,5 @@
+> **ARCHIVE, NE PAS SUIVRE** (marqué le 01/01/2027). Document dépassé, gardé pour l'historique. Référence : `docs/webmaster-playbook.md` et `docs/CONTEXTE.md`.
+
 # Guide pas-à-pas — Publier l'app Tempo dans ChatGPT
 
 > Pour : Christophe (MCJ Courtage). Le **code est prêt** (`chatgpt-app/`). Ce guide

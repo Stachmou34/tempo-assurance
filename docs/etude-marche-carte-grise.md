@@ -1,3 +1,5 @@
+> **ARCHIVE, NE PAS SUIVRE** (marqué le 01/01/2027). Document dépassé, gardé pour l'historique. Référence : `docs/webmaster-playbook.md` et `docs/CONTEXTE.md`.
+
 # Étude de marché & audit concurrentiel — Carte grise (cross-sell Tempo × Certimat)
 
 > Document interne. Créé : 2026-06-24. Sources : SDES/Ministère de la Transition écologique, Insee, AAA Data (via carte-grise.org / cartegrise.com), argumentaire APRIL/AssuCarteGrise, sites concurrents.

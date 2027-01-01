@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Politique de confidentialité — Assistant IA | Tempo-Assurance</title>
-<meta name="description" content="Politique de confidentialité de l'assistant IA Tempo-Assurance (ChatGPT et Muse) : données traitées, sous-traitants, conservation, droits RGPD.">
+<meta name="description" content="Politique de confidentialité de l'assistant IA Tempo-Assurance (ChatGPT, Claude et Muse) : données traitées, sous-traitants, conservation, droits RGPD.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://www.tempo-assurance.com/confidentialite-ia.html">
 <style>
@@ -63,7 +63,7 @@ h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}.tableau td,.tableau th,.hero-p
   <table>
     <tr><th>Donnée</th><th>Finalité</th></tr>
     <tr><td>Paramètres de tarification <strong>non personnels</strong> : type de véhicule, âge du véhicule, puissance, pays d'immatriculation et de résidence, durée, âge du conducteur</td><td>Calculer un tarif et préparer un lien de devis</td></tr>
-    <tr><td>Photo de <strong>carte grise</strong> (si le client en partage une)</td><td>Lecture par ChatGPT pour en extraire des <strong>champs techniques</strong> (genre, puissance, PTAC, date de 1ʳᵉ mise en circulation). L'assistant n'en récupère que ces champs et n'en conserve aucune copie.</td></tr>
+    <tr><td>Photo de <strong>carte grise</strong> (si le client en partage une)</td><td>Lecture par l'assistant pour en extraire des <strong>champs techniques</strong> (genre, puissance, PTAC, date de 1ʳᵉ mise en circulation). L'assistant n'en récupère que ces champs et n'en conserve aucune copie.</td></tr>
     <tr><td><strong>Pré-remplissage de la souscription</strong> (optionnel, avec votre <strong>consentement explicite</strong>) : photos du <strong>permis de conduire</strong> et de la <strong>carte grise</strong> → identité du conducteur (nom, prénom, date de naissance, n° et date de permis) et du véhicule (immatriculation, marque, modèle, châssis, coordonnées), ainsi que les <strong>photos elles-mêmes</strong>, jointes à votre dossier</td><td>Pré-remplir les pages « Conducteur » et « Véhicule » du tunnel de souscription et <strong>joindre vos justificatifs au dossier</strong> (vous n'avez plus à les re-téléverser). Données et photos sont transmises à JL Assure par un <strong>canal sécurisé de serveur à serveur</strong> (transit éphémère, aucune écriture disque chez l'assistant) ; le lien remis au client est à <strong>usage unique</strong>, à durée limitée (~30 min) et <strong>ne contient aucune donnée personnelle</strong>. Si la session expire sans souscription, JL Assure supprime automatiquement les pièces transmises.</td></tr>
   </table>
   <div class="callout">Sans votre demande expresse, l'assistant <strong>ne collecte pas</strong> de nom, adresse, e-mail,
@@ -74,18 +74,18 @@ h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}.tableau td,.tableau th,.hero-p
   <h2>3. Destinataires et sous-traitants</h2>
   <ul>
     <li><strong>Meta</strong>, fourniture de Muse, si vous utilisez notre connecteur dans Muse (voir le point 10).</li>
-    <li><strong>OpenAI</strong>, fourniture de l'interface ChatGPT (et lecture des images partagées).</li>
+    <li><strong>OpenAI</strong> (ChatGPT) ou <strong>Anthropic</strong> (Claude), fourniture de l'assistant que vous utilisez et lecture des images que vous partagez.</li>
     <li><strong>JL Assure</strong>, calcul du tarif et tunnel de souscription.</li>
     <li><strong>Hébergeur</strong> du serveur de l'assistant.</li>
   </ul>
 
   <h2>4. Conservation</h2>
   <p>L'assistant <strong>ne stocke pas</strong> les données : le traitement est éphémère, le temps de
-  préparer le devis. La conservation éventuelle par OpenAI et JL Assure relève de leurs propres
+  préparer le devis. La conservation éventuelle par l'assistant que vous utilisez (OpenAI, Anthropic ou Meta) et par JL Assure relève de leurs propres
   politiques.</p>
 
   <h2>5. Transferts hors Union européenne</h2>
-  <p>Certains prestataires (dont OpenAI) peuvent traiter des données aux États-Unis, encadré par des
+  <p>Certains prestataires (dont OpenAI, Anthropic et Meta) peuvent traiter des données aux États-Unis, encadré par des
   garanties appropriées (clauses contractuelles types / cadres de transfert en vigueur).</p>
 
   <h2>6. Base légale</h2>
@@ -101,8 +101,7 @@ h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}.tableau td,.tableau th,.hero-p
 
   <h2>8. Souscription et paiement</h2>
   <p>L'assistant <strong>ne réalise aucune souscription ni aucun paiement</strong>. Il prépare un devis et
-  redirige vers le tarificateur, où le client vérifie les informations, consulte l'IPID, téléverse ses
-  pièces et règle par carte.</p>
+  redirige vers le tarificateur, où le client vérifie les informations, consulte l'IPID, dépose ses pièces si besoin et règle par carte ou Apple Pay.</p>
 
   <h2>9. Pré-remplissage de la souscription (option)</h2>
   <p>Si vous le demandez, l'assistant peut lire votre <strong>permis de conduire</strong> et votre
@@ -132,6 +131,6 @@ h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}.tableau td,.tableau th,.hero-p
 <footer>
   © Tempo-Assurance — MCJ Courtage · <a href="/mentions-legales.html">Mentions légales</a> · <a href="/">Accueil</a>
 </footer>
-<script src="assets/site.js?v=22" defer></script>
+<script src="assets/site.js?v=23" defer></script>
 </body>
 </html>

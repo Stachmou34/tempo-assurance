@@ -1,3 +1,5 @@
+> **ARCHIVE, NE PAS SUIVRE** (marqué le 01/01/2027). Document dépassé, gardé pour l'historique. Référence : `docs/webmaster-playbook.md` et `docs/CONTEXTE.md`.
+
 # Cadrage — Carte grise en marque blanche (AssuCarteGrise) sur Tempo-Assurance
 
 > Document interne. Créé : 2026-06-24. Source : assucartegrise.com + argumentaire courtier APRIL Partenaires + presse (Wazari).

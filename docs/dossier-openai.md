@@ -1,3 +1,5 @@
+> **ARCHIVE, NE PAS SUIVRE** (marqué le 01/01/2027). Document dépassé, gardé pour l'historique. Référence : `docs/webmaster-playbook.md` et `docs/CONTEXTE.md`.
+
 # Dossier de soumission — App ChatGPT « Assurance temporaire » (Tempo-Assurance)
 
 > Tout le nécessaire pour la **revue OpenAI**. Phase 2 (zéro formulaire) **OFF** :

@@ -1,3 +1,5 @@
+> **ARCHIVE** : maquette non retenue, prix et garanties inventés. Ne rien reprendre d'ici.
+
 # Handoff : Tempo-Assurance — Page d'accueil, piste « E · Plein champ »
 
 ## Vue d'ensemble

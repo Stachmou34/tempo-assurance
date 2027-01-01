@@ -1,3 +1,5 @@
+> **ARCHIVE, NE PAS SUIVRE** (marqué le 01/01/2027). Document dépassé, gardé pour l'historique. Référence : `docs/webmaster-playbook.md` et `docs/CONTEXTE.md`.
+
 # Demande à JL Assure — téléversement des pièces (permis + carte grise) via API
 
 > Destinataire : christophe.p@jlassure.com — Compte : BLA1905B / id=43. Créé : 2026-07-02.

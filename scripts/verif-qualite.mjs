@@ -103,6 +103,43 @@ if (existsSync(`${R}/sitemap.xml`)) {
     .forEach(u => { if (!existsSync(`${R}/${u}`)) err.push(`sitemap.xml : reference une page absente (${u})`); });
 }
 
+// 9. erreurs trouvees par l'audit du 01/01/2027 (docs/audit-2027-01-01.md) : elles ne doivent pas revenir
+const nu = t => t.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;|\u00a0/g, ' ')
+  .replace(/&#x27;|&#39;|’/g, "'").replace(/&amp;/g, '&').replace(/&euro;/g, '€').replace(/\s+/g, ' ');
+const PERIME = [
+  [/matemporaire\.com/, 'ancienne adresse e-mail'], [/paiement[^.]{0,40}\bCIC\b/i, 'la banque est le Credit Mutuel (Monetico)'],
+  [/420,21 ?€|4,67 ?€/, 'ancien prix de 90 jours'], [/dur[ée]e minimale[^.]{0,80}(?:[ée]tranger|hors de France|fronti[èe]re)/i, 'aucune duree minimale a l\'etranger'],
+  [/avec l'assistance selon la formule|assistance selon la formule/i, 'assistance : option, voiture et utilitaire seulement'],
+  [/v[ée]hicule de soci[ée]t[ée] immobilis/i, 'vehicules de societe exclus (conditions generales, 3.1)'],
+  [/sous 24 (?:à|-|–) ?72 ?h/i, 'delai de carte grise non garanti'], [/plaques? (?:d'exportation|export)[^.]{0,20}jaunes?/i, 'les plaques d\'exportation allemandes ont une bande rouge'],
+];
+const versions = new Set();
+for (const f of pages) {
+  const h = readFileSync(`${R}/${f}`, 'utf8'), t = nu(h);
+  for (const [re, raison] of PERIME) if (re.test(t)) err.push(`${f} : ${raison} (« ${t.match(re)[0].slice(0, 70)} »)`);
+  if (f !== 'documentation-assurance-tempo.html' && /\bHDI\b/.test(t)) err.push(`${f} : HDI n'est plus l'assureur depuis octobre 2026`);
+  (h.match(/assets\/site\.js\?v=\d+/g) || []).forEach(v => versions.add(v));
+  const compact = x => x.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    let d; try { d = JSON.parse(m[1]); } catch (_) { err.push(`${f} : donnees JSON-LD illisibles`); continue; }
+    if (d['@type'] !== 'FAQPage') continue;
+    for (const q of d.mainEntity) if (!compact(t).includes(compact(nu(q.name)))) err.push(`${f} : question envoyee aux robots mais absente de la page (« ${q.name.slice(0, 70)} »)`);
+  }
+}
+if (versions.size > 1) err.push(`versions de site.js differentes selon les pages : ${[...versions].join(', ')}`);
+
+// 9bis. prix : chaque prix de tarifs.md present dans llms.txt ne doit pas diverger
+if (existsSync(`${R}/tarifs.md`) && existsSync(`${R}/llms.txt`)) {
+  const grille = new Set(readFileSync(`${R}/tarifs.md`, 'utf8').match(/\d+,\d\d/g));
+  const bloc = (readFileSync(`${R}/llms.txt`, 'utf8').match(/## Tarifs indicatifs par cat[\s\S]*?\nNotes/) || [''])[0];
+  for (const x of new Set(bloc.match(/\d+,\d\d(?= €)/g) || [])) if (!grille.has(x)) err.push(`llms.txt : prix ${x} € absent de tarifs.md`);
+}
+
+// 9ter. rien de personnel dans les releves, et dossiers internes fermes au public
+for (const d of ['donnees/clarity']) if (existsSync(`${R}/${d}`))
+  readdirSync(`${R}/${d}`).forEach(f => { if (/date_naissance=\d/.test(readFileSync(`${R}/${d}/${f}`, 'utf8'))) err.push(`${d}/${f} : date de naissance dans une adresse`); });
+if (!/RedirectMatch 404 .*docs\|donnees\|scripts\|chatgpt-app\|design/.test(readFileSync(`${R}/.htaccess`, 'utf8'))) err.push('.htaccess : les dossiers internes ne sont plus fermes au public');
+
 console.log(`Pages analysees : ${pages.length}`);
 if (warn.length) { console.log(`\nAvertissements (${warn.length}) :`); warn.forEach(w => console.log('  - ' + w)); }
 if (err.length) { console.log(`\nERREURS BLOQUANTES (${err.length}) :`); err.forEach(e => console.log('  - ' + e)); process.exit(1); }

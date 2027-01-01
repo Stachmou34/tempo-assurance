@@ -172,7 +172,8 @@ vraie requête de marque est « tempo assurance », 1 725 impressions.
 
 ## 3. Règles produit à ne jamais enfreindre
 
-- Durées **1 à 90 jours**. Conducteur **21 ans minimum**, permis depuis **2 ans et plus**.
+- Durées **selon le véhicule** : 1 à 90 jours au maximum (voir `tarifs.md`). Conducteur **21 ans minimum, 90 maximum**, permis depuis
+  **2 ans et plus, sauf voiturette et buggy sans permis**.
   Les tarifs affichés valent pour **23 ans et plus** (légère surprime entre 21 et 22).
 - Garanties réelles : **RC + défense et recours**. Assistance en option, **voiture et utilitaire uniquement**.
 - **NON couverts** : vol, bris de glace, dommages au véhicule. **Il n'existe pas de formule tous risques.**
@@ -185,8 +186,8 @@ vraie requête de marque est « tempo assurance », 1 725 impressions.
   propriétaire le 27/12/2026). La règle « permis depuis 2 ans » ne s'y applique donc pas. La loi exige le permis AM
   pour les personnes nées à partir du 01/01/1988. Permis B suspendu ou annulé : accepté aussi (confirmé le
   27/12/2026), à condition que le juge n'ait pas interdit les véhicules sans permis. Toujours dire cette condition.
-- **Ne jamais citer de critère d'antécédents chiffré** (nombre d'accidents, sinistres, condamnations) tant que les
-  conditions générales Accelerant n'ont pas été lues : ceux du site venaient des CG HDI et ont été retirés le 15/10.
+- **Ne jamais citer de critère d'antécédents chiffré** (nombre d'accidents, sinistres, condamnations) sans
+  accord du propriétaire : les conditions générales Accelerant sont lues (26/12), ceux du site venaient de HDI et ont été retirés.
 - Interdits absolus : moto, « camion < 3,5 t », annoncer 23 ans comme minimum, prix 90 j à 290,16 €.
 - **Aucun prix inventé.** Source unique de vérité : `tarifs.md` (8 grilles par catégorie).
   Attention : la voiturette démarre à 10 jours, les poids lourds s'arrêtent à 15 jours, **le camping-car de
@@ -424,7 +425,9 @@ coûte de l'argent réel, donc plafond dur écrit dans le code.
 
 ## 8. Git
 
-Branche de travail `claude/upbeat-cerf-yjyYC`, PR vers `main`, déploiement par `git pull` sur le serveur.
+Branche de travail `claude/upbeat-cerf-yjyYC`, PR vers `main`, déploiement par le propriétaire, **toujours avec le
+compte du site, jamais en root** (cause de la panne PHP du 04/11) :
+`su -s /bin/bash tempoass -c 'cd /home/tempoass/public_html && git pull origin main'`
 Quand la PR est mergée, repartir de `origin/main` (ne jamais empiler sur de l'historique déjà mergé).
 
 ### Vérifier l'état de la PR AVANT chaque push
@@ -496,7 +499,7 @@ pour l'historique ; ne plus en ajouter ici. Modèle et règles : `docs/releves/R
    du contrat si l'assuré cache des faits qui ne correspondent pas à ces critères. La
    correction du propriétaire (« ça n'empêche pas la temporaire ») vaut donc pour un
    résilié pour non-paiement, pas pour un malussé lourd. Ne jamais écrire que la temporaire
-   est ouverte « quel que soit votre passé ». Écrire « ne demande pas de relevé
+   est ouverte « quel que soit votre passé ». *(Consigne annulée le 15/10/2026 : ces critères venaient de HDI.)* Écrire « ne demande pas de relevé
    d'information » et rappeler les critères. À faire confirmer par JL Assure (portée exacte
    pour le conducteur principal, période de référence des 3 accidents). Corrigé dans
    l'article le 03/10 après vérification par un agent.
@@ -1259,3 +1262,7 @@ investir pour le SEO.
   norme) ; `/.well-known/oauth-*/muse` et `openid-configuration` renvoyaient le jeton OpenAI au lieu de 404. Réponses en
   `no-transform`, pour garder leur longueur. Le deuxième audit de Muse disait encore `robots.txt`, `llms.txt`, FAQ et e-mail non
   corrigés et citait « 20 avenue de Béziers » : vérifié, tout est en ligne et cette adresse n'existe nulle part chez nous.
+- **01/01/2027 (audit complet du dépôt)** : chaque fichier ouvert et contrôlé, trace fichier par fichier dans
+  `docs/audit-2027-01-01.md`. Contrôles permanents ajoutés à `verif-qualite.mjs` et `chatgpt-app/test-regles.js`. `site.js` v23.
+  **Leçon** : un fait produit ne doit être écrit qu'après lecture de `tarifs.md` et des conditions générales, et une page datée se met à
+  jour quand l'actualité change (Wakam, loi Montagne).

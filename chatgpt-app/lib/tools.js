@@ -33,7 +33,7 @@ const READONLY = { readOnlyHint: true, openWorldHint: false, destructiveHint: fa
 const devisOutputSchema = {
   type: 'object', additionalProperties: true,
   properties: {
-    source: { type: 'string', enum: ['jlassure_api', 'indicatif'] },
+    source: { type: 'string', enum: ['jlassure_api', 'indicatif', 'incomplet', 'refus'] },
     categorie: { type: ['string', 'null'] },
     tarif: { type: ['object', 'null'] },
     tarif_indicatif: { type: ['object', 'null'] },

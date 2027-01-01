@@ -154,7 +154,7 @@
     var priceBlock = p
       ? '<div class="price-row"><span class="price">' + esc(p.price) + '</span>' +
         '<span class="per">pour ' + esc(p.duree) + ' jour' + (Number(p.duree) > 1 ? 's' : '') + '</span>' + badge + '</div>' +
-        '<p class="cover">Responsabilité civile + Défense et Recours, frais de courtage inclus.</p>'
+        '<p class="cover">' + esc((d.tarif && d.tarif.garanties) || 'Responsabilité civile + Défense et Recours, frais inclus') + '.</p>'
       : '<p class="cover empty">Choisissez une durée pour afficher votre tarif.</p>';
 
     var segs = durees.map(function (n) {
@@ -172,7 +172,7 @@
         '<div class="trust">' +
           '<span>' + CHECK + 'Attestation immédiate</span>' +
           '<span>' + CHECK + 'Sans engagement</span>' +
-          '<span>' + CHECK + 'Paiement sécurisé (CIC)</span>' +
+          '<span>' + CHECK + 'Paiement sécurisé (Crédit Mutuel)</span>' +
         '</div>' +
         '<a class="cta" href="' + esc(link) + '" target="_blank" rel="noopener">Souscrire en ligne <span class="arw">&rarr;</span></a>' +
         (d.souscription_disponible ? '<p class="note" style="color:var(--ink-soft)">&#9889; Encore plus rapide : envoyez votre <strong>permis + carte grise</strong> dans la conversation, je pré-remplis tout et je joins vos pièces au dossier.</p>' : '') +

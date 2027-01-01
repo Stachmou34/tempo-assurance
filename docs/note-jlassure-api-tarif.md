@@ -1,3 +1,5 @@
+> **ARCHIVE, NE PAS SUIVRE** (marqué le 01/01/2027). Document dépassé, gardé pour l'historique. Référence : `docs/webmaster-playbook.md` et `docs/CONTEXTE.md`.
+
 # Note à JL Assure — endpoint de tarification pour application conversationnelle
 
 > Document interne (brouillon à envoyer). Créé : 2026-06-18.

@@ -1,3 +1,5 @@
+> **ARCHIVE, NE PAS SUIVRE** (marqué le 01/01/2027). Document dépassé, gardé pour l'historique. Référence : `docs/webmaster-playbook.md` et `docs/CONTEXTE.md`.
+
 # Note à JL Assure — première page du tarificateur (marque blanche)
 
 **De :** MCJ COURTAGE / Tempo-Assurance (client marque blanche `id=43`, `cd=BLA1905B`)

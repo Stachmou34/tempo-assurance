@@ -5,6 +5,10 @@
 > à écrire.** Claude et ChatGPT parlent le **même protocole (MCP)** — le serveur
 > `chatgpt-app/` est déjà compatible. On réutilise la **même URL `/mcp`** déjà déployée
 > sur Render pour l'app ChatGPT.
+>
+> **Corrigé le 01/01/2027** : le serveur expose 3 outils en production, dont `preparer_session_souscription`, qui reçoit des
+> données d'identité et des photos avec l'accord du client. Ne jamais déclarer « lecture seule » ni « aucune donnée personnelle »
+> dans une soumission pour `/mcp`. C'est vrai seulement pour `/muse`.
 
 ## Pourquoi ça marche sans recoder
 
@@ -29,6 +33,7 @@ Deux petits réglages ont été ajoutés pour une compatibilité propre (déjà 
 |---|---|
 | `devis_assurance_temporaire(profil)` | Tarif (réel via API jlassure, sinon indicatif) + lien de devis pré-rempli |
 | `tarifs_par_categorie(categorie_vehi)` | Grille de prix indicatifs par durée |
+| `preparer_session_souscription(conducteur, vehicule, …)` | Dossier pré-rempli et pièces jointes, avec accord du client (pas en lecture seule) |
 
 Aucune souscription ni paiement n'est effectué : l'outil **prépare**, le client
 finalise sur le tarificateur (conformité DDA/ACPR — modèle de redirection).
@@ -38,17 +43,17 @@ finalise sur le tarificateur (conformité DDA/ACPR — modèle de redirection).
 Le serveur tourne déjà sur Render à une URL HTTPS, p. ex. :
 
 ```
-https://tempo-mcp.onrender.com/mcp        ← remplace par TON URL Render réelle
+https://tempo-assurance-mcp.onrender.com/mcp        ← remplace par TON URL Render réelle
 ```
 
 Vérifier qu'il répond :
 
 ```bash
 # health-check
-curl https://tempo-mcp.onrender.com/
+curl https://tempo-assurance-mcp.onrender.com/
 
 # handshake MCP
-curl -X POST https://tempo-mcp.onrender.com/mcp \
+curl -X POST https://tempo-assurance-mcp.onrender.com/mcp \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}'
 ```
@@ -66,7 +71,7 @@ connecteurs personnalisés) :
    (*Add custom connector*).
 2. **Nom** : `Tempo-Assurance` · **URL du serveur** : `https://…/mcp` (ton URL Render).
 3. **Authentification** : aucune (nos outils sont publics, en lecture seule).
-4. Valider → Claude appelle `initialize` puis `tools/list` et affiche les 2 outils.
+4. Valider → Claude appelle `initialize` puis `tools/list` et affiche les 3 outils.
 5. Dans une conversation, activer le connecteur et tester :
    « Prépare-moi un devis d'assurance temporaire pour une voiture, 15 jours,
    à partir du 1er juillet, conducteur né le 12/05/1990. »
@@ -78,16 +83,16 @@ connecteurs personnalisés) :
 
 Pour la **découvrabilité** (être trouvé sans coller l'URL à la main), on peut
 soumettre le connecteur à l'**annuaire** Anthropic (*connector directory*), de la
-même logique que la revue OpenAI : description, périmètre, conformité (lecture seule,
-aucune donnée personnelle transmise, redirection pour la souscription). Réutiliser le
+même logique que la revue OpenAI : description, périmètre, conformité (données d'identité
+transmises à JL Assure avec accord du client, aucune conservation, redirection pour la souscription et le paiement). Réutiliser le
 dossier `chatgpt-app/chatgpt-app-submission.json` comme base.
 
 ## Conformité (identique à l'app ChatGPT)
 
-- **Lecture seule** : `readOnlyHint: true`, `openWorldHint: false`, `destructiveHint: false`.
+- **Lecture seule** pour les 2 outils de devis ; `preparer_session_souscription` a `readOnlyHint: false`.
 - **Aucune donnée personnelle** transmise par les outils de devis (pas de nom,
-  adresse, immatriculation, châssis). La Phase 2 (pré-remplissage avec données perso)
-  reste **OFF** (`ENABLE_PREFILL_SESSION`) tant que le feu vert RGPD n'est pas donné.
+  adresse, immatriculation, châssis). Le pré-remplissage avec données personnelles
+  est **actif** (`ENABLE_PREFILL_SESSION=1`), sur demande du client seulement.
 - **Souscription/paiement** uniquement sur le tarificateur jlassure (le client finalise).
 
 ## Récap

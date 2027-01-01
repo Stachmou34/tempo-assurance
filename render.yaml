@@ -17,3 +17,7 @@ services:
     envVars:
       - key: JLASSURE_API_KEY
         sync: false        # secret : à saisir manuellement dans le dashboard Render
+      - key: ENABLE_PREFILL_SESSION     # 1 = outil de souscription pre-remplie actif (c'est le cas en production)
+        sync: false
+      - key: OPENAI_DOMAIN_VERIFICATION # jeton de verification du domaine par OpenAI
+        sync: false

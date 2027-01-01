@@ -21,7 +21,8 @@ function bornes(cat) {
   return [1, 15];
 }
 /* L'API tarif renvoie, pour ces catégories, un prix qui inclut l'assistance (constaté le 01/01/2027). */
-function avecAssistance(cat) { return cat === 'VL-VL' || cat === 'VL-VU'; }
+function avecAssistance(cat, age) { return (cat === 'VL-VL' || cat === 'VL-VU') && age === 'moins10'; }
+function assistanceIncertaine(cat, age) { return (cat === 'VL-VL' || cat === 'VL-VU') && age !== 'moins10'; }
 
 /* Voiturette et buggy sans permis : aucune ancienneté de permis exigée (confirmé par le propriétaire le 27/12/2026). */
 function sansPermis(cat) { return cat === 'VSP-VSP' || cat === 'QMQLEM-QMQLEM'; }
@@ -50,7 +51,7 @@ async function comparerPrix(args, opts) {
   const manque = REQUIS.concat(remorque ? [] : ['puissance']).filter(function (k) { return p[k] === undefined || p[k] === null || p[k] === ''; });
   if (manque.length) return { status: 'missing_input', missing: manque, message: 'Informations manquantes pour calculer un prix : ' + manque.join(', ') + '.' };
   const age = Number(p.age_conducteur);
-  if (!(age >= 21)) return { status: 'not_eligible', message: 'Conducteur non accepté. Condition pour ce véhicule : ' + critereConducteur(p.categorie_vehi) + '.' };
+  if (!(age >= 21 && age <= 90)) return { status: 'not_eligible', message: 'Conducteur non accepté. Condition pour ce véhicule : ' + critereConducteur(p.categorie_vehi) + '.' };
   const b = bornes(p.categorie_vehi);
   const voulu = (Array.isArray(p.durees) ? p.durees : [p.durees]).map(Number)
     .filter(function (d, i, a) { return Number.isInteger(d) && a.indexOf(d) === i; }).slice(0, MAX_DUREES);
@@ -67,8 +68,8 @@ async function comparerPrix(args, opts) {
   }));
   const ok = prix.filter(function (x) { return x.status === 'quoted'; });
   const euro = function (n) { return n.toFixed(2).replace('.', ',') + ' €'; };
-  const garanties = avecAssistance(p.categorie_vehi)
-    ? 'Responsabilité civile, défense et recours, assistance au véhicule selon son âge.'
+  const garanties = avecAssistance(p.categorie_vehi, p.age_vehicule) ? 'Responsabilité civile, défense et recours, assistance au véhicule.'
+    : assistanceIncertaine(p.categorie_vehi, p.age_vehicule) ? 'Responsabilité civile, défense et recours. Une éventuelle assistance est indiquée sur le tarificateur.'
     : 'Responsabilité civile, défense et recours.';
   const L = ['Assurance temporaire, ' + LABELS[p.categorie_vehi] + ', conducteur de ' + age + ' ans.'];
   prix.forEach(function (x) {
@@ -82,7 +83,7 @@ async function comparerPrix(args, opts) {
     L.push('Le service de tarif ne répond pas. Réessayer plus tard, ou consulter ' + SITE);
   }
   return { status: ok.length ? 'quoted' : 'no_price', vehicle: LABELS[p.categorie_vehi], prices: prix,
-    coverage: ok.length ? garanties : undefined, not_covered: ok.length ? 'Dommages au véhicule assuré (ni vol, ni tous risques).' : undefined,
+    coverage: ok.length ? garanties : undefined, not_covered: ok.length ? 'Dommages au véhicule assuré (ni vol, ni incendie, ni bris de glace, ni tous risques).' : undefined,
     seller: 'MCJ COURTAGE (Tempo Assurance), courtier en assurance, ORIAS 26008651', contract_status: 'quote_only', message: L.join('\n') };
 }
 
@@ -91,13 +92,13 @@ function conditions(args) {
   if (cat && !LABELS[cat]) return { status: 'invalid_input', message: 'categorie_vehi inconnue : ' + cat, valid_values: CATEGORIES };
   const d = (cat ? [cat] : CATEGORIES).map(function (c) { const b = bornes(c); return { vehicle: LABELS[c], min_days: b[0], max_days: b[1] }; });
   const driver = [cat ? critereConducteur(cat) : '21 ans minimum et 2 ans de permis (voiturette et buggy sans permis : ' + critereConducteur('VSP-VSP') + ')', 'autres critères de l\'assureur (sinistres, suspension ou annulation du permis, condamnations) détaillés dans les conditions générales'];
-  const notCovered = ['dommages au véhicule assuré', 'vol et tous risques', 'deux-roues et trois-roues motorisés'];
+  const notCovered = ['dommages au véhicule assuré', 'vol, incendie, bris de glace et tous risques', 'deux-roues et trois-roues motorisés'];
   return { status: 'ok', durations: d, driver_requirements: driver, not_covered: notCovered, renewable: false,
     general_conditions_url: CG, information_url: SITE + 'documentation-assurance-tempo.html',
     seller: 'MCJ COURTAGE (Tempo Assurance), courtier en assurance, ORIAS 26008651',
     message: 'Durées : ' + d.map(function (x) { return x.vehicle + ' ' + x.min_days + ' à ' + x.max_days + ' jours'; }).join(' ; ') +
       '.\nConducteur : ' + driver.join(' ; ') + '.\nNon couvert : ' + notCovered.join(' ; ') +
-      '.\nLe contrat ne se renouvelle pas et s\'arrête à la date prévue.\nConditions générales : ' + CG };
+      '.\nLe contrat ne se renouvelle pas et s\'arrête à la date prévue.\nVéhicule immatriculé hors de l\'Espace économique européen : assurance frontière, 30 ou 90 jours, tarif au devis.\nConditions générales : ' + CG };
 }
 
 const categorie = { type: 'string', enum: CATEGORIES, description: 'Catégorie : ' + CATEGORIES.map(function (c) { return c + ' = ' + LABELS[c]; }).join(', ') };

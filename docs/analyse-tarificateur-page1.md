@@ -1,3 +1,5 @@
+> **ARCHIVE, NE PAS SUIVRE** (marqué le 01/01/2027). Document dépassé, gardé pour l'historique. Référence : `docs/webmaster-playbook.md` et `docs/CONTEXTE.md`.
+
 # Analyse profonde — page 1 du tarificateur marque blanche (JL Assure)
 
 Fichier analysé : `assure_tempo_rapide_mb2.php` (version **mise à jour**, 4 207 lignes, CSS + 16 blocs `<script>` en ligne).

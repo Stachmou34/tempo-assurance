@@ -1,6 +1,6 @@
 # Tempo-Assurance — serveur MCP (app ChatGPT + connecteur Claude)
 
-Serveur **MCP** (le socle de l'**Apps SDK** d'OpenAI) exposant 2 outils pour préparer
+Serveur **MCP** (le socle de l'**Apps SDK** d'OpenAI) qui aide à préparer
 un devis d'assurance temporaire dans une conversation IA.
 
 > **Multi-LLM** : MCP est un protocole standard. Ce même serveur sert d'**app ChatGPT**
@@ -9,7 +9,7 @@ un devis d'assurance temporaire dans une conversation IA.
 > Procédure Claude : `../docs/guide-connecteur-claude.md`.
 
 > **Tarif réel** via l'**API jlassure** si la clé `JLASSURE_API_KEY` est configurée,
-> sinon **repli automatique** sur la grille indicative (`llms.txt`). Dans tous les cas,
+> sinon **repli automatique** sur la grille (`lib/tarifs.js`, copie de `tarifs.md`). Dans tous les cas,
 > souscription et paiement restent sur le tarificateur jlassure (conformité DDA/ACPR —
 > modèle de redirection identique à APRIL Moto). Voir `../docs/cadrage-app-chatgpt.md`.
 
@@ -20,22 +20,26 @@ export ENABLE_PREFILL_SESSION=1                          # Phase 2 (données per
 ```
 ⚠️ `ENABLE_PREFILL_SESSION` active l'outil `preparer_session_souscription` (pré-remplissage
 des pages identité/véhicule). **À n'activer qu'après validation RGPD** (consentement client) —
-voir `../docs/rgpd-checklist-ocr.md`. OFF par défaut.
+voir `../docs/rgpd-checklist-ocr.md`. OFF par défaut dans le code, **activé en production**.
 Endpoint : `POST https://www.jlassure.com/sousfiche/api_tarif_tempo.php`
 (`Authorization: Bearer <clé>`). Sans clé, l'app fonctionne en tarif indicatif.
 
 ## Outils exposés
-| Outil | Rôle |
-|---|---|
-| `devis_assurance_temporaire(profil)` | Tarif indicatif + lien pré-rempli vers le tarificateur |
-| `tarifs_par_categorie(categorie_vehi)` | Grille de prix indicatifs par durée |
+| Adresse | Outil | Rôle | Lecture seule |
+|---|---|---|---|
+| `/mcp` (ChatGPT, Claude) | `devis_assurance_temporaire` | Tarif en direct (repli : grille) et lien pré-rempli | oui |
+| `/mcp` | `tarifs_par_categorie` | Grille par durée | oui |
+| `/mcp` | `preparer_session_souscription` | Dossier pré-rempli et pièces jointes, avec accord du client | **non** |
+| `/muse` (Meta) | `comparer_prix_assurance_temporaire` | Prix en direct pour 1 à 5 durées | oui |
+| `/muse` | `conditions_assurance_temporaire` | Durées, critères, exclusions | oui |
 
-Aucune souscription / aucun paiement n'est effectué par l'app : elle **prépare**, le client finalise.
+Aucune souscription ni aucun paiement n'est effectué par le serveur : il **prépare**, le client finalise.
+Pour une voiture ou un utilitaire de moins de 10 ans, le prix de l'API **inclut l'assistance** (constaté le 01/01/2027).
 
 ## Lancer / tester
 ```bash
 cd chatgpt-app
-node test.js          # 24 tests (logique, API mockée, repli, stdio, HTTP /mcp)
+npm test              # logique, API simulée, repli, transports, /muse, règles de l'audit
 node server.js        # transport stdio (MCP Inspector / client local)
 node server-http.js   # transport HTTP Apps SDK -> http://localhost:8788/mcp
 ```
@@ -66,12 +70,13 @@ Fichiers :
 - `lib/tarifs.js` — grille de prix indicatifs + mapping catégorie → grille.
 - `lib/devis.js` — construction du lien pré-rempli + calcul du devis.
 - `lib/jlassureApi.js` — client de l'API tarif jlassure (tarif réel).
-- `lib/tools.js` — déclaration des 2 outils MCP (schémas + annotations + `_meta` widget).
+- `lib/tools.js` — déclaration des outils de `/mcp` (schémas + annotations + `_meta` widget).
 - `lib/resources.js` — ressource widget UI (Apps SDK).
 - `lib/rpc.js` — dispatch MCP partagé (tools + resources).
 - `server.js` / `server-http.js` — transports stdio / HTTP.
 - `web/devis.html` — widget UI (carte de devis) affiché dans ChatGPT.
-- `test.js` — tests (28).
+- `lib/muse.js` — les 2 outils de `/muse`. `lib/prefill.js` — pré-remplissage et pièces.
+- `test.js`, `test-muse.js`, `test-regles.js` — tests, lancés aussi par GitHub à chaque PR.
 
 ### Aperçu du widget
 Ouvrir `web/devis.html` dans un navigateur affiche la **carte de devis** avec des
@@ -83,16 +88,6 @@ données d'exemple (en ChatGPT, les données réelles arrivent via `ui/notificat
   (`readOnlyHint: true`, `openWorldHint: false`, `destructiveHint: false` — outils de
   préparation, lecture seule, cible bornée).
 - Tarif **réel** via l'API jlassure (validé en réel : HTTP 200, prix + durées + prefill_url).
-
-## De ce prototype à la publication dans ChatGPT
-1. **Déployer `server-http.js` derrière TLS** (HTTPS) sur un domaine joignable par OpenAI
-   (faible latence sur `/mcp`, logs/metrics). ⚠️ nouvelle brique : le site est statique.
-2. **Renseigner `JLASSURE_API_KEY`** en variable d'environnement de l'hôte.
-3. (Optionnel) **Composant UI** (widget) via `openai/outputTemplate` + `_meta` pour un
-   rendu enrichi dans ChatGPT (sinon ChatGPT affiche `structuredContent`/texte).
-4. **Enregistrer le connecteur** (URL `/mcp`) dans ChatGPT (mode développeur), valider
-   avec le **MCP Inspector**.
-5. **Vérification de domaine** (tempo-assurance.com) + **soumission à la revue OpenAI**.
 
 ## Conformité
 L'app n'effectue **aucune** souscription ni paiement. Elle fournit un tarif indicatif et

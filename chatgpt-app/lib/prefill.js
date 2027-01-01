@@ -167,9 +167,11 @@ function buildProfil(args) {
     }
   }
   if (!prof.age_vehicule && v.date_premiere_mec) {
-    const m = String(v.date_premiere_mec).match(/(\d{4})/);
-    if (m) prof.age_vehicule = (new Date().getFullYear() - Number(m[1])) < 10 ? 'moins10' : 'plus10';
+    const jeune = require('./devis').moinsDe10Ans(v.date_premiere_mec);
+    if (jeune !== null) prof.age_vehicule = jeune ? 'moins10' : 'plus10';
   }
+  /* Remorque, semi-remorque, caravane : pas de puissance, le tarif attend 0 */
+  if (prof.categorie_vehi === 'REM-REM2' || prof.categorie_vehi === 'REM-REM3') prof.puissance = '0';
   return prof;
 }
 
@@ -191,15 +193,18 @@ function buildSessionPayload(args) {
    confirmer/corriger (par écrit ou nouvelle photo) plutôt que de deviner. */
 function estVide(v) { return v === undefined || v === null || String(v).trim() === ''; }
 const DATE_ISO = /^\d{4}-\d{2}-\d{2}$/;
-const TYPES_PERMIS = ['B', 'C1', 'C', 'D1', 'D', 'BE', 'C1E', 'CE', 'D1E', 'DE'];
+const TYPES_PERMIS = ['AM', 'B1', 'B', 'C1', 'C', 'D1', 'D', 'BE', 'C1E', 'CE', 'D1E', 'DE'];
 
 function champsAConfirmer(payload) {
   const c = payload.conducteur || {}, v = payload.vehicule || {};
   const out = [];
+  /* Voiturette et buggy sans permis : un conducteur né avant 1988 peut n'avoir aucun permis. */
+  const cat = (payload.profil_tarifaire || {}).categorie_vehi || v.genre;
+  const sansPermis = cat === 'VSP-VSP' || cat === 'QMQLEM-QMQLEM';
   /* Présence des champs clés (issus du permis + carte grise) */
   [['nom', 'le nom du conducteur'], ['prenom', 'le prénom du conducteur'],
-   ['date_naissance', 'la date de naissance'], ['num_permis', 'le numéro de permis']
-  ].forEach(function (f) { if (estVide(c[f[0]])) out.push({ champ: f[1], raison: 'non lu ou manquant' }); });
+   ['date_naissance', 'la date de naissance']
+  ].concat(sansPermis ? [] : [['num_permis', 'le numéro de permis']]).forEach(function (f) { if (estVide(c[f[0]])) out.push({ champ: f[1], raison: 'non lu ou manquant' }); });
   if (estVide(v.immatriculation)) out.push({ champ: "l'immatriculation du véhicule", raison: 'non lue ou manquante' });
   /* Cohérence de format (une date/valeur mal lue = à confirmer) */
   if (!estVide(c.date_naissance) && !DATE_ISO.test(c.date_naissance)) out.push({ champ: 'la date de naissance', raison: 'format illisible (attendu JJ/MM/AAAA)' });
@@ -310,7 +315,7 @@ const conducteurSchema = {
     email: { type: 'string', format: 'email' },
     num_permis: { type: 'string' }, date_permis: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' },
     pays_permis: { type: 'string', description: 'Pays du permis (nationalité du permis) en MAJUSCULES, ex. FRANCE METROPOLITAINE' },
-    type_permis: { type: 'string', enum: ['B', 'C1', 'C', 'D1', 'D', 'BE', 'C1E', 'CE', 'D1E', 'DE'], description: 'Catégorie du permis (rubrique 9/12 du permis) mappée depuis la catégorie du véhicule : voiture/utilitaire -> B · poids lourd -> C1 ou C · car/bus -> D1 ou D · avec remorque -> ajouter E. Pour l\'assurance temporaire, généralement B.' }
+    type_permis: { type: 'string', enum: ['AM', 'B1', 'B', 'C1', 'C', 'D1', 'D', 'BE', 'C1E', 'CE', 'D1E', 'DE'], description: 'Catégorie du permis (rubrique 9/12 du permis) mappée depuis la catégorie du véhicule : voiture/utilitaire -> B · poids lourd -> C1 ou C · car/bus -> D1 ou D · avec remorque -> ajouter E. Pour l\'assurance temporaire, généralement B.' }
   }
 };
 const vehiculeSchema = {
@@ -404,8 +409,8 @@ const prefillTool = {
     properties: {
       success: { type: 'boolean' }, disabled: { type: 'boolean' },
       besoin_confirmation: { type: ['array', 'null'], items: { type: 'object' } },
-      session_url: { type: 'string' }, expires_at: { type: 'string' },
-      ttl_seconds: { type: 'integer' },
+      session_url: { type: 'string' }, expires_at: { type: ['string', 'null'] },
+      ttl_seconds: { type: ['integer', 'null'] },
       vehicule_label: { type: ['string', 'null'] }, duree: { type: ['integer', 'null'] },
       pieces_jointes: { type: 'array', items: { type: 'string' } },
       pieces_en_echec: { type: ['array', 'null'], items: { type: 'object' } },
