@@ -1248,5 +1248,5 @@ investir pour le SEO.
   téléphone, horaires 9 h-23 h, défense et recours « sur appel », fautes), JSON-LD aligné, questions et ancres inchangées.
   ORIAS visible sur l'accueil, robots Meta nommés, `llms.txt` complété. `/mcp` annonce l'assistance quand le prix l'inclut
   (voiture et utilitaire de moins de 10 ans). **Assureur non ajouté sur l'accueil** : la confirmation écrite demandée à JL
-  Assure le 15/10 n'est pas consignée. En attente du propriétaire : e-mail unique, note Trustpilot affichée (4,3/5, 25 avis).
+  Assure le 15/10 n'est pas consignée. En attente du propriétaire : e-mail unique, tandis que la note Trustpilot est passée à 4,2/5 et 27 avis (capture du 01/01 ; à vérifier chaque mois).
   **Leçon** : vérifier chaque affirmation d'un audit d'IA contre les fichiers avant de l'appliquer.
