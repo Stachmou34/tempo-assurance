@@ -7,10 +7,13 @@
    - POST /mcp : un message JSON-RPC -> réponse JSON-RPC (application/json).
    - GET  /mcp : flux SSE (server->client) ; non utilisé par ces outils
                  synchrones, on garde la connexion ouverte par compat.
+   - /muse     : même transport, outils réduits pour Muse (Meta), voir lib/muse.js.
    - GET  /    : health-check. */
 
 const http = require('http');
 const { dispatch, SERVER_INFO } = require('./lib/rpc');
+const muse = require('./lib/muse');
+const PROFIL_MUSE = { tools: muse.TOOLS, serverInfo: muse.SERVER_INFO };
 
 const PORT = process.env.PORT || 8788;
 const MAX_BODY = 1 << 20; /* 1 Mo */
@@ -45,7 +48,7 @@ const server = http.createServer(function (req, res) {
     return res.end(tok);
   }
 
-  if (url !== '/mcp') { res.writeHead(404); return res.end('Not found'); }
+  if (url !== '/mcp' && url !== '/muse') { res.writeHead(404); return res.end('Not found'); }
 
   /* GET /mcp : ouverture du canal SSE (aucun message proactif à émettre ici) */
   if (req.method === 'GET') {
@@ -67,7 +70,7 @@ const server = http.createServer(function (req, res) {
     let msg;
     try { msg = JSON.parse(body); }
     catch (e) { return json(res, 400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'JSON invalide' } }); }
-    Promise.resolve(dispatch(msg)).then(function (r) {
+    Promise.resolve(url === '/muse' ? dispatch(msg, PROFIL_MUSE) : dispatch(msg)).then(function (r) {
       if (!r) { res.writeHead(202); return res.end(); } /* notification : 202 sans corps */
       json(res, 200, r);
     }).catch(function (e) {

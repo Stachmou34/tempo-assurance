@@ -1235,3 +1235,10 @@ investir pour le SEO.
   `noel.js` : aucun effet sur le CLS, mais 1,9 à 2,3 s de travail processeur contre 0,4 à 0,5 s sans lui. Fin automatique
   le 07/01 ; retirer ensuite le fichier et ses appels. Logo AVIF : type inconnu du serveur, donc ni type ni cache ;
   corrigé dans `.htaccess` (cache 1 an, comme le PNG : **renommer le fichier si le logo change**).
+- **01/01/2027 (Muse, l'assistant de Meta)** : ouvert dans l'UE depuis décembre 2026, il accepte des connecteurs MCP et un
+  annuaire (platform.muse.ai). Ajout de `/muse` sur le serveur Render : 2 outils en lecture seule (prix pour 1 à 5 durées,
+  conditions), sans date de naissance ni pièce ; `/mcp` (ChatGPT, Claude) inchangé. Nouvelle page
+  `conditions-utilisation-ia.html`, point 10 ajouté à `confidentialite-ia.html`, dossier dans `docs/dossier-muse.md`.
+  Constat : pour voiture et utilitaire, l'API tarif JL renvoie un prix **avec assistance** (7 jours, moins de 10 ans :
+  88,99 €, contre 83,58 € sans), alors que l'application ChatGPT annonce « RC + Défense et Recours ». À confirmer par JL
+  Assure, puis corriger le texte de `/mcp`. Camping-car : l'API ne répondait pas ce jour-là.

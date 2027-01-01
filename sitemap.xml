@@ -356,7 +356,12 @@
 	</url>
 	<url>
 		<loc>https://www.tempo-assurance.com/confidentialite-ia.html</loc>
-		<lastmod>2026-09-25</lastmod>
+		<lastmod>2027-01-01</lastmod>
+		<priority>0.3</priority>
+	</url>
+	<url>
+		<loc>https://www.tempo-assurance.com/conditions-utilisation-ia.html</loc>
+		<lastmod>2027-01-01</lastmod>
 		<priority>0.3</priority>
 	</url>
 	<url>
