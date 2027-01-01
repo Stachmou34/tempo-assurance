@@ -1242,3 +1242,11 @@ investir pour le SEO.
   Constat : pour voiture et utilitaire, l'API tarif JL renvoie un prix **avec assistance** (7 jours, moins de 10 ans :
   88,99 €, contre 83,58 € sans), alors que l'application ChatGPT annonce « RC + Défense et Recours ». À confirmer par JL
   Assure, puis corriger le texte de `/mcp`. Camping-car : l'API ne répondait pas ce jour-là.
+- **01/01/2027 (audit de citation fait par Muse, vérifié point par point)** : **faux** sur `llms.txt` (il annonçait un e-mail
+  contact@tempo-assurance.com, un 06, Saint-Martin-d'Hères et du tous risques : rien de tout ça dans le fichier en ligne ; le
+  remplacer aurait supprimé barème, recette du lien et pages). **Juste** sur la FAQ : 11 réponses réécrites (paiement par
+  téléphone, horaires 9 h-23 h, défense et recours « sur appel », fautes), JSON-LD aligné, questions et ancres inchangées.
+  ORIAS visible sur l'accueil, robots Meta nommés, `llms.txt` complété. `/mcp` annonce l'assistance quand le prix l'inclut
+  (voiture et utilitaire de moins de 10 ans). **Assureur non ajouté sur l'accueil** : la confirmation écrite demandée à JL
+  Assure le 15/10 n'est pas consignée. En attente du propriétaire : e-mail unique, note Trustpilot affichée (4,3/5, 25 avis).
+  **Leçon** : vérifier chaque affirmation d'un audit d'IA contre les fichiers avant de l'appliquer.

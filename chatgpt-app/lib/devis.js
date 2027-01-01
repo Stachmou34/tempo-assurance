@@ -129,6 +129,15 @@ function missingTarifFields(p) {
   return miss;
 }
 
+/* Garanties du prix renvoyé par l'API. Voiture et utilitaire de moins de 10 ans : le prix INCLUT l'assistance
+   (constaté le 01/01/2027 : 15, 30 et 90 jours = grille « option assistance » de tarifs.md, au centime).
+   Plus de 10 ans : composition non confirmée par JL Assure, donc non affirmée. */
+function garantiesApi(p) {
+  if (p.categorie_vehi !== 'VL-VL' && p.categorie_vehi !== 'VL-VU') return 'RC + Défense et Recours, frais inclus';
+  return p.age_vehicule === 'moins10' ? 'RC + Défense et Recours + assistance, frais inclus'
+    : 'frais inclus ; garanties détaillées sur le tarificateur avant paiement';
+}
+
 /* Outil 1 : prépare un devis (tarif réel via API si possible, sinon indicatif). */
 async function devisAssuranceTemporaire(params, opts) {
   params = params || {};
@@ -173,7 +182,7 @@ async function devisAssuranceTemporaire(params, opts) {
     const lignes = [];
     lignes.push('Assurance temporaire' + (cat ? ' — ' + LABELS[cat] : '') + ' sur Tempo-Assurance.');
     if (data.prix_vente != null && d != null) {
-      lignes.push('Tarif : ' + euro(data.prix_vente) + ' pour ' + d + ' jour(s) (prix réel, RC + Défense et Recours, frais inclus).');
+      lignes.push('Tarif : ' + euro(data.prix_vente) + ' pour ' + d + ' jour(s) (prix réel, ' + garantiesApi(params) + ').');
     } else if (Array.isArray(data.durees)) {
       lignes.push('Durées disponibles (jours) : ' + data.durees.join(', ') + '. Précisez la durée pour un tarif.');
     }

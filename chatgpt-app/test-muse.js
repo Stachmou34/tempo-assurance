@@ -29,3 +29,13 @@ const faux = { apiKey: 'k', fetchImpl: async function (u, o) { const b = JSON.pa
   ok(m.conditions({}).durations.length === 12 && /acl\.pdf/i.test(m.conditions({}).general_conditions_url), 'conditions : 12 catégories');
   console.log('\n==== ' + n + ' tests Muse OK ====');
 })().catch(function (e) { console.error(e); process.exit(1); });
+/* /mcp : le libellé des garanties suit le prix réellement renvoyé */
+(async function () {
+  const { devisAssuranceTemporaire } = require('./lib/devis');
+  const b = { puissance: 'inf30', pays_immatriculation: 'FRANCE METROPOLITAINE', pays_residence: 'FRANCE METROPOLITAINE', age_conducteur: 38, duree: 7 };
+  const t = async function (c, a) { return (await devisAssuranceTemporaire(Object.assign({ categorie_vehi: c, age_vehicule: a }, b), faux)).message; };
+  assert.ok(/Recours \+ assistance/.test(await t('VL-VL', 'moins10')));
+  assert.ok(!/assistance|RC \+/.test((await t('VL-VL', 'plus10')).split('\n')[1]));
+  assert.ok(/RC \+ Défense et Recours, frais/.test(await t('CAM-CAM3', 'moins10')));
+  console.log('  ✓ /mcp : garanties annoncées selon le véhicule');
+})().catch(function (e) { console.error(e); process.exit(1); });

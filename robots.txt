@@ -38,6 +38,14 @@ Allow: /
 User-agent: Meta-ExternalAgent
 Allow: /
 
+# Citations dans les reponses de Meta AI et Muse
+User-agent: Meta-WebIndexer
+Allow: /
+
+# Pages ouvertes a la demande d'un utilisateur de Meta AI ou Muse
+User-agent: Meta-ExternalFetcher
+Allow: /
+
 User-agent: CCBot
 Allow: /
 
