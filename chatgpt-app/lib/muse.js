@@ -23,6 +23,13 @@ function bornes(cat) {
 /* L'API tarif renvoie, pour ces catégories, un prix qui inclut l'assistance (constaté le 01/01/2027). */
 function avecAssistance(cat) { return cat === 'VL-VL' || cat === 'VL-VU'; }
 
+/* Voiturette et buggy sans permis : aucune ancienneté de permis exigée (confirmé par le propriétaire le 27/12/2026). */
+function sansPermis(cat) { return cat === 'VSP-VSP' || cat === 'QMQLEM-QMQLEM'; }
+function critereConducteur(cat) {
+  return sansPermis(cat) ? '21 ans minimum, sans ancienneté de permis ; la loi demande le permis AM aux personnes nées à partir du 1er janvier 1988'
+    : '21 ans minimum et 2 ans de permis';
+}
+
 /* Lien vers le devis : aucune donnée sur le conducteur dans l'adresse. */
 function lien(p, duree) {
   const q = { categorie_vehi: p.categorie_vehi, age_vehicule: p.age_vehicule, puissance: p.puissance,
@@ -43,7 +50,7 @@ async function comparerPrix(args, opts) {
   const manque = REQUIS.concat(remorque ? [] : ['puissance']).filter(function (k) { return p[k] === undefined || p[k] === null || p[k] === ''; });
   if (manque.length) return { status: 'missing_input', missing: manque, message: 'Informations manquantes pour calculer un prix : ' + manque.join(', ') + '.' };
   const age = Number(p.age_conducteur);
-  if (!(age >= 21)) return { status: 'not_eligible', message: 'Le conducteur doit avoir au moins 21 ans et 2 ans de permis.' };
+  if (!(age >= 21)) return { status: 'not_eligible', message: 'Conducteur non accepté. Condition pour ce véhicule : ' + critereConducteur(p.categorie_vehi) + '.' };
   const b = bornes(p.categorie_vehi);
   const voulu = (Array.isArray(p.durees) ? p.durees : [p.durees]).map(Number)
     .filter(function (d, i, a) { return Number.isInteger(d) && a.indexOf(d) === i; }).slice(0, MAX_DUREES);
@@ -83,7 +90,7 @@ function conditions(args) {
   const cat = (args || {}).categorie_vehi;
   if (cat && !LABELS[cat]) return { status: 'invalid_input', message: 'categorie_vehi inconnue : ' + cat, valid_values: CATEGORIES };
   const d = (cat ? [cat] : CATEGORIES).map(function (c) { const b = bornes(c); return { vehicle: LABELS[c], min_days: b[0], max_days: b[1] }; });
-  const driver = ['21 ans minimum', '2 ans de permis minimum', 'autres critères de l\'assureur (sinistres, suspension ou annulation du permis, condamnations) détaillés dans les conditions générales'];
+  const driver = [cat ? critereConducteur(cat) : '21 ans minimum et 2 ans de permis (voiturette et buggy sans permis : ' + critereConducteur('VSP-VSP') + ')', 'autres critères de l\'assureur (sinistres, suspension ou annulation du permis, condamnations) détaillés dans les conditions générales'];
   const notCovered = ['dommages au véhicule assuré', 'vol et tous risques', 'deux-roues et trois-roues motorisés'];
   return { status: 'ok', durations: d, driver_requirements: driver, not_covered: notCovered, renewable: false,
     general_conditions_url: CG, information_url: SITE + 'documentation-assurance-tempo.html',

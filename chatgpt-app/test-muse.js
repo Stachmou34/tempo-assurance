@@ -27,6 +27,8 @@ const faux = { apiKey: 'k', fetchImpl: async function (u, o) { const b = JSON.pa
   const ko = await m.comparerPrix(BASE, { apiKey: 'k', fetchImpl: async function () { return { ok: false, status: 500 }; } });
   ok(ko.status === 'no_price' && !/\d,\d\d €/.test(ko.message), 'service en panne : aucun prix inventé');
   ok(m.conditions({}).durations.length === 12 && /acl\.pdf/i.test(m.conditions({}).general_conditions_url), 'conditions : 12 catégories');
+  const vsp = m.conditions({ categorie_vehi: 'VSP-VSP' }).message;
+  ok(/sans ancienneté de permis/.test(vsp) && /permis AM/.test(vsp) && !/2 ans de permis/.test(vsp) && /2 ans de permis/.test(m.conditions({ categorie_vehi: 'VL-VL' }).message), 'voiturette : pas de condition de 2 ans de permis');
   console.log('\n==== ' + n + ' tests Muse OK ====');
 })().catch(function (e) { console.error(e); process.exit(1); });
 /* /mcp : le libellé des garanties suit le prix réellement renvoyé */
