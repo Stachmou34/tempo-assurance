@@ -1253,3 +1253,9 @@ investir pour le SEO.
   destinataire de `contact-form.php`, avec copie à mcj-courtage). Note Trustpilot : 4,2/5, 27 avis (capture du 01/01 ; à
   vérifier chaque mois).
   **Leçon** : vérifier chaque affirmation d'un audit d'IA contre les fichiers avant de l'appliquer.
+- **01/01/2027 (coupures du serveur MCP signalées par Muse à 18 h 28)** : non reproduites à 18 h 48 (55 appels sur 55). Trois
+  fragilités trouvées et corrigées dans `chatgpt-app/server-http.js` : Node fermait les connexions après 5 s alors que le
+  proxy de Render les réutilise (porté à 120 s) ; `GET /muse` ouvrait un canal muet, coupé par le proxy (405, prévu par la
+  norme) ; `/.well-known/oauth-*/muse` et `openid-configuration` renvoyaient le jeton OpenAI au lieu de 404. Réponses en
+  `no-transform`, pour garder leur longueur. Le deuxième audit de Muse disait encore `robots.txt`, `llms.txt`, FAQ et e-mail non
+  corrigés et citait « 20 avenue de Béziers » : vérifié, tout est en ligne et cette adresse n'existe nulle part chez nous.
