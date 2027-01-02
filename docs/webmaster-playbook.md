@@ -205,6 +205,11 @@ vraie requête de marque est « tempo assurance », 1 725 impressions.
   par page, parce que c'est le mot que les visiteurs cherchent. Le contrôle `verif-qualite.mjs`
   bloque toute autre page qui la mentionne (liste blanche `CV_AUTORISEES`).
 
+- **Carte grise barrée et export** (ajouté le 02/01/2027) : on ne peut pas circuler à l'étranger avec une carte grise
+  barrée. Un véhicule acheté en France pour l'export part sous certificat provisoire WW, valable selon l'accord du pays
+  traversé (service-public, fiche F116). Ne jamais laisser entendre que l'assurance temporaire suffit pour passer la
+  frontière avec une carte grise barrée.
+
 ## 4. Règles de rédaction
 
 - Apostrophes **droites** (`'`), jamais typographiques.
